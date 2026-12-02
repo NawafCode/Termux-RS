@@ -1,0 +1,33 @@
+# Android-specific build settings for the Termux Rust crates.
+#
+# Android 15 devices may use 16 KB memory pages, so every shared library must be
+# linked with a 16 KB maximum page size to remain loadable. See:
+# https://developer.android.com/guide/practices/page-sizes
+#
+# The NDK linkers are provided by the build script (`build-android.sh`) through
+# the CARGO_TARGET_*_LINKER environment variables, so no absolute paths are
+# committed here.
+
+[target.aarch64-linux-android]
+rustflags = [
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-C", "link-arg=-Wl,-z,common-page-size=16384",
+]
+
+[target.armv7-linux-androideabi]
+rustflags = [
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-C", "link-arg=-Wl,-z,common-page-size=16384",
+]
+
+[target.i686-linux-android]
+rustflags = [
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-C", "link-arg=-Wl,-z,common-page-size=16384",
+]
+
+[target.x86_64-linux-android]
+rustflags = [
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-C", "link-arg=-Wl,-z,common-page-size=16384",
+]

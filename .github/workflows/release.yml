@@ -51,8 +51,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Rust
+        run: |
+          toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' native/rust-toolchain.toml)"
+          rustup toolchain install "$toolchain" --profile minimal \
+            --target aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
       - name: Install signing tools
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;$BUILD_TOOLS_VERSION"'
+        run: |
+          NDK_VERSION="$(grep -m1 '^ndkVersion=' gradle.properties | cut -d= -f2)"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" "build-tools;$BUILD_TOOLS_VERSION"
 
       - name: Set build version
         run: |

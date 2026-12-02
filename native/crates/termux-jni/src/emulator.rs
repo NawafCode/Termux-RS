@@ -1,0 +1,1104 @@
+//! JNI facade for the Rust terminal emulator — the native side of the
+//! drop-in replacement for the Java `TerminalEmulator`.
+//!
+//! The Java side keeps the public `TerminalEmulator` API and delegates to the
+//! native functions below. Data flows:
+//!
+//! * input bytes in (`emulatorAppend`/`emulatorAppendBuffer`), and
+//! * state out via pull-based getters and the row snapshots used by the
+//!   renderer (`emulatorSyncRow`).
+//!
+//! Every emulator is owned by a global registry keyed by a `jlong` handle.
+//! Calls may arrive from the session reader thread and the UI thread, so each
+//! emulator is wrapped in a mutex.
+
+use std::collections::HashMap;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use jni::objects::{
+    JBooleanArray, JByteArray, JByteBuffer, JCharArray, JClass, JIntArray, JLongArray, JObject,
+    JString,
+};
+use jni::sys::{jboolean, jint, jlong, jstring};
+use jni::JNIEnv;
+
+use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator, TerminalOutput};
+
+use crate::{read_java_string, throw_runtime};
+
+/// One registered native emulator with its pull-based output buffer.
+struct NativeEmulator {
+    emulator: TerminalEmulator,
+    output: Arc<Mutex<BufferedOutput>>,
+}
+
+/// Forwards [`TerminalOutput`] calls into the shared [`BufferedOutput`].
+struct SharedOutput(Arc<Mutex<BufferedOutput>>);
+
+impl TerminalOutput for SharedOutput {
+    fn write(&mut self, data: &[u8]) {
+        self.0.lock().unwrap().write(data);
+    }
+
+    fn title_changed(&mut self, old_title: Option<String>, new_title: Option<String>) {
+        self.0.lock().unwrap().title_changed(old_title, new_title);
+    }
+
+    fn on_copy_text_to_clipboard(&mut self, text: String) {
+        self.0.lock().unwrap().on_copy_text_to_clipboard(text);
+    }
+
+    fn on_paste_text_from_clipboard(&mut self) {}
+
+    fn on_bell(&mut self) {
+        self.0.lock().unwrap().on_bell();
+    }
+
+    fn on_colors_changed(&mut self) {
+        self.0.lock().unwrap().on_colors_changed();
+    }
+}
+
+fn registry() -> &'static Mutex<HashMap<i64, Arc<Mutex<NativeEmulator>>>> {
+    static REGISTRY: OnceLock<Mutex<HashMap<i64, Arc<Mutex<NativeEmulator>>>>> = OnceLock::new();
+    REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
+
+/// Looks up an emulator and calls `f` with it while holding its lock.
+fn with_emulator<T>(handle: i64, f: impl FnOnce(&mut NativeEmulator) -> T) -> Result<T, String> {
+    let entry = registry()
+        .lock()
+        .map_err(|_| "the emulator registry lock is poisoned".to_string())?
+        .get(&handle)
+        .cloned()
+        .ok_or_else(|| format!("no emulator with handle {handle}"))?;
+    let mut guard = entry
+        .lock()
+        .map_err(|_| format!("the lock of emulator {handle} is poisoned"))?;
+    Ok(f(&mut guard))
+}
+
+/// Runs a closure over the registry and converts failures to a thrown
+/// `RuntimeException`, mirroring the style of the original native code.
+fn call_or_throw<T: Default>(env: &mut JNIEnv, result: Result<T, String>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(message) => {
+            throw_runtime(env, &message);
+            T::default()
+        }
+    }
+}
+
+/// Like [`call_or_throw`] for functions which return nothing on success.
+fn call_or_throw_unit(env: &mut JNIEnv, result: Result<(), String>) {
+    if let Err(message) = result {
+        throw_runtime(env, &message);
+    }
+}
+
+/// Encodes code points as UTF-16 code units (Java `char` values).
+fn encode_utf16(text: &[char]) -> Vec<u16> {
+    let mut result = Vec::new();
+    for &c in text {
+        let mut buffer = [0u16; 2];
+        result.extend_from_slice(c.encode_utf16(&mut buffer));
+    }
+    result
+}
+
+/// Creates a native emulator and returns its handle.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_createEmulator(
+    mut env: JNIEnv,
+    _class: JClass,
+    columns: jint,
+    rows: jint,
+    transcript_rows: jint,
+    cell_width_pixels: jint,
+    cell_height_pixels: jint,
+) -> jlong {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let output = Arc::new(Mutex::new(BufferedOutput::default()));
+        let emulator = TerminalEmulator::new(
+            Box::new(SharedOutput(output.clone())),
+            columns,
+            rows,
+            cell_width_pixels,
+            cell_height_pixels,
+            Some(transcript_rows),
+            Box::new(NoopClient),
+        );
+        let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+        registry().lock().unwrap().insert(
+            handle,
+            Arc::new(Mutex::new(NativeEmulator { emulator, output })),
+        );
+        handle
+    }));
+
+    match result {
+        Ok(handle) => handle,
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while creating the emulator");
+            0
+        }
+    }
+}
+
+/// Destroys a native emulator.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_destroyEmulator(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        registry()
+            .lock()
+            .map_err(|_| "the emulator registry lock is poisoned".to_string())?
+            .remove(&emulator);
+        Ok(())
+    }));
+    call_or_throw(
+        &mut env,
+        result.unwrap_or_else(|_| Err("native panic while destroying the emulator".to_string())),
+    );
+}
+
+/// Appends input bytes to the emulator.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppend(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    buffer: JByteArray,
+    length: jint,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if buffer.as_raw().is_null() {
+            return Err("buffer must not be null".to_string());
+        }
+        let bytes = env
+            .convert_byte_array(&buffer)
+            .map_err(|error| format!("failed to read input bytes: {error}"))?;
+        let length = (length as usize).min(bytes.len());
+        with_emulator(emulator, |native| native.emulator.append(&bytes[..length]))
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while appending input".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Appends input bytes from a direct `ByteBuffer` (the fast path used by the
+/// session reader thread).
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppendBuffer(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    buffer: JObject,
+    length: jint,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if buffer.as_raw().is_null() {
+            return Err("buffer must not be null".to_string());
+        }
+        let buffer = JByteBuffer::from(buffer);
+        let address = env
+            .get_direct_buffer_address(&buffer)
+            .map_err(|error| format!("the buffer is not a direct ByteBuffer: {error}"))?;
+        if address.is_null() {
+            return Err("the direct buffer has a null address".to_string());
+        }
+        let capacity = env
+            .get_direct_buffer_capacity(&buffer)
+            .map_err(|error| format!("failed to read the buffer capacity: {error}"))?;
+        let length = (length as usize).min(capacity);
+        // SAFETY: the JVM guarantees the direct buffer memory stays valid and
+        // readable for as long as the buffer is alive, which is the case for
+        // the duration of this call.
+        let bytes = unsafe { std::slice::from_raw_parts(address as *const u8, length) };
+        with_emulator(emulator, |native| native.emulator.append(bytes))
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while appending input".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Copies pending emulator output into the direct `dst` buffer, returning the
+/// number of bytes copied. The caller loops until zero is returned.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorDrainOutput(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    dst: JObject,
+) -> jint {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if dst.as_raw().is_null() {
+            return Err("dst must not be null".to_string());
+        }
+        let dst = JByteBuffer::from(dst);
+        let address = env
+            .get_direct_buffer_address(&dst)
+            .map_err(|error| format!("dst is not a direct ByteBuffer: {error}"))?;
+        if address.is_null() {
+            return Err("the direct buffer has a null address".to_string());
+        }
+        let capacity = env
+            .get_direct_buffer_capacity(&dst)
+            .map_err(|error| format!("failed to read the buffer capacity: {error}"))?;
+
+        with_emulator(emulator, |native| {
+            let mut output = native.output.lock().unwrap();
+            let pending = output.take_output();
+            let copied = pending.len().min(capacity);
+            if copied > 0 {
+                // SAFETY: the JVM guarantees the direct buffer memory stays
+                // valid and writable for as long as the buffer is alive.
+                let target = unsafe { std::slice::from_raw_parts_mut(address, capacity) };
+                target[..copied].copy_from_slice(&pending[..copied]);
+                if copied < pending.len() {
+                    // Put back the bytes which did not fit.
+                    output.write(&pending[copied..]);
+                }
+            }
+            copied as jint
+        })
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while draining output".to_string()));
+    call_or_throw(&mut env, result)
+}
+
+/// The current terminal title, or null.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetTitle(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| native.emulator.get_title())
+    }));
+    match result {
+        Ok(Ok(Some(title))) => match env.new_string(&title) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Ok(None)) => std::ptr::null_mut(),
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while reading the title");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Returns and clears the number of times the bell has rung.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorDrainBellCount(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jint {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.output.lock().unwrap().take_bell_count() as jint
+        })
+    }));
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while draining the bell count".to_string()));
+    call_or_throw(&mut env, result)
+}
+
+/// Returns the next pending clipboard copy or null.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorDrainClipboard(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.output.lock().unwrap().take_clipboard()
+        })
+    }));
+    match result {
+        Ok(Ok(Some(text))) => match env.new_string(&text) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Ok(None)) => std::ptr::null_mut(),
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while draining the clipboard");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Returns and clears the number of times the colors changed.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorDrainColorsChangedCount(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jint {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.output.lock().unwrap().take_colors_changed_count() as jint
+        })
+    }));
+    let result = result.unwrap_or_else(|_| {
+        Err("native panic while draining the colors-changed count".to_string())
+    });
+    call_or_throw(&mut env, result)
+}
+
+/// Resizes the emulator.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorResize(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    columns: jint,
+    rows: jint,
+    cell_width_pixels: jint,
+    cell_height_pixels: jint,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native
+                .emulator
+                .resize(columns, rows, cell_width_pixels, cell_height_pixels)
+        })
+    }));
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while resizing the emulator".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Pastes text, handling bracketed paste mode.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorPaste(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    text: JString,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let text = read_java_string(&mut env, &text)?;
+        with_emulator(emulator, |native| native.emulator.paste(&text))
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while pasting".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Sends a mouse event.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSendMouseEvent(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    button: jint,
+    column: jint,
+    row: jint,
+    pressed: jboolean,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native
+                .emulator
+                .send_mouse_event(button, column, row, pressed != 0)
+        })
+    }));
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while sending a mouse event".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Resets the emulator.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorReset(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| native.emulator.reset())
+    }));
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while resetting the emulator".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Replaces the 259-entry color table.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSetColors(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    colors: JIntArray,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if colors.as_raw().is_null() {
+            return Err("colors must not be null".to_string());
+        }
+        let mut values = [0i32; 259];
+        env.get_int_array_region(&colors, 0, &mut values)
+            .map_err(|error| format!("failed to read colors: {error}"))?;
+        with_emulator(emulator, |native| {
+            native.emulator.colors.current_colors = values;
+        })
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while setting colors".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Reads the 259-entry color table.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetColors(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    colors: JIntArray,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if colors.as_raw().is_null() {
+            return Err("colors must not be null".to_string());
+        }
+        with_emulator(emulator, |native| {
+            env.set_int_array_region(&colors, 0, &native.emulator.colors.current_colors)
+                .map_err(|error| format!("failed to write colors: {error}"))
+        })
+    }));
+    let result = result
+        .unwrap_or_else(|_| Err("native panic while reading colors".to_string()))
+        .and_then(|inner| inner);
+    call_or_throw_unit(&mut env, result);
+}
+
+macro_rules! emulator_getter {
+    ($name:ident, $jni_name:ident, $ret:ty, $default:expr, |$emulator:ident| $body:expr) => {
+        #[no_mangle]
+        pub extern "system" fn $jni_name(mut env: JNIEnv, _class: JClass, emulator: jlong) -> $ret {
+            let result = catch_unwind(AssertUnwindSafe(|| {
+                with_emulator(emulator, |native| {
+                    let $emulator = &native.emulator;
+                    $body
+                })
+            }));
+            let result =
+                result.unwrap_or_else(|_| Err(stringify!($name).to_string() + " panicked"));
+            call_or_throw(&mut env, result)
+        }
+    };
+}
+
+emulator_getter!(
+    cursor_row,
+    Java_com_termux_terminal_JNI_emulatorGetCursorRow,
+    jint,
+    0,
+    |emulator| emulator.get_cursor_row()
+);
+emulator_getter!(
+    cursor_col,
+    Java_com_termux_terminal_JNI_emulatorGetCursorCol,
+    jint,
+    0,
+    |emulator| emulator.get_cursor_col()
+);
+emulator_getter!(
+    cursor_style,
+    Java_com_termux_terminal_JNI_emulatorGetCursorStyle,
+    jint,
+    0,
+    |emulator| emulator.get_cursor_style()
+);
+emulator_getter!(
+    is_cursor_enabled,
+    Java_com_termux_terminal_JNI_emulatorIsCursorEnabled,
+    jboolean,
+    0,
+    |emulator| emulator.is_cursor_enabled() as jboolean
+);
+emulator_getter!(
+    should_cursor_be_visible,
+    Java_com_termux_terminal_JNI_emulatorShouldCursorBeVisible,
+    jboolean,
+    0,
+    |emulator| emulator.should_cursor_be_visible() as jboolean
+);
+emulator_getter!(
+    is_mouse_tracking_active,
+    Java_com_termux_terminal_JNI_emulatorIsMouseTrackingActive,
+    jboolean,
+    0,
+    |emulator| emulator.is_mouse_tracking_active() as jboolean
+);
+emulator_getter!(
+    is_alternate_buffer_active,
+    Java_com_termux_terminal_JNI_emulatorIsAlternateBufferActive,
+    jboolean,
+    0,
+    |emulator| emulator.is_alternate_buffer_active() as jboolean
+);
+emulator_getter!(
+    is_keypad_application_mode,
+    Java_com_termux_terminal_JNI_emulatorIsKeypadApplicationMode,
+    jboolean,
+    0,
+    |emulator| emulator.is_keypad_application_mode() as jboolean
+);
+emulator_getter!(
+    is_cursor_keys_application_mode,
+    Java_com_termux_terminal_JNI_emulatorIsCursorKeysApplicationMode,
+    jboolean,
+    0,
+    |emulator| emulator.is_cursor_keys_application_mode() as jboolean
+);
+emulator_getter!(
+    is_reverse_video,
+    Java_com_termux_terminal_JNI_emulatorIsReverseVideo,
+    jboolean,
+    0,
+    |emulator| emulator.is_reverse_video() as jboolean
+);
+emulator_getter!(
+    top_row,
+    Java_com_termux_terminal_JNI_emulatorGetTopRow,
+    jint,
+    0,
+    |emulator| emulator.get_top_row()
+);
+emulator_getter!(
+    scroll_counter,
+    Java_com_termux_terminal_JNI_emulatorGetScrollCounter,
+    jint,
+    0,
+    |emulator| emulator.get_scroll_counter()
+);
+emulator_getter!(
+    is_auto_scroll_disabled,
+    Java_com_termux_terminal_JNI_emulatorIsAutoScrollDisabled,
+    jboolean,
+    0,
+    |emulator| emulator.is_auto_scroll_disabled() as jboolean
+);
+emulator_getter!(
+    active_rows,
+    Java_com_termux_terminal_JNI_emulatorGetActiveRows,
+    jint,
+    0,
+    |emulator| emulator.get_screen().active_rows() as jint
+);
+emulator_getter!(
+    active_transcript_rows,
+    Java_com_termux_terminal_JNI_emulatorGetActiveTranscriptRows,
+    jint,
+    0,
+    |emulator| emulator.get_screen().active_transcript_rows() as jint
+);
+
+macro_rules! emulator_setter {
+    ($name:ident, $jni_name:ident, |$emulator:ident, $value:ident| $body:expr) => {
+        #[no_mangle]
+        pub extern "system" fn $jni_name(
+            mut env: JNIEnv,
+            _class: JClass,
+            emulator: jlong,
+            value: jint,
+        ) {
+            let result = catch_unwind(AssertUnwindSafe(|| {
+                with_emulator(emulator, |native| {
+                    let $emulator = &mut native.emulator;
+                    let $value = value;
+                    $body
+                })
+            }));
+            let result =
+                result.unwrap_or_else(|_| Err(stringify!($name).to_string() + " panicked"));
+            call_or_throw_unit(&mut env, result);
+        }
+    };
+}
+
+emulator_setter!(
+    set_top_row,
+    Java_com_termux_terminal_JNI_emulatorSetTopRow,
+    |emulator, value| emulator.set_top_row(value)
+);
+emulator_setter!(
+    set_cursor_style,
+    Java_com_termux_terminal_JNI_emulatorSetCursorStyle,
+    |emulator, value| emulator.set_cursor_style_from_client(if value < 0 {
+        None
+    } else {
+        Some(value)
+    })
+);
+
+/// Clears the scroll counter.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorClearScrollCounter(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| native.emulator.clear_scroll_counter())
+    }));
+    let result = result
+        .unwrap_or_else(|_| Err("native panic while clearing the scroll counter".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+/// Toggles the auto-scroll-disabled flag.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorToggleAutoScrollDisabled(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.emulator.toggle_auto_scroll_disabled()
+        })
+    }));
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while toggling auto scroll".to_string()));
+    call_or_throw_unit(&mut env, result);
+}
+
+macro_rules! emulator_bool_setter {
+    ($name:ident, $jni_name:ident, |$emulator:ident, $value:ident| $body:expr) => {
+        #[no_mangle]
+        pub extern "system" fn $jni_name(
+            mut env: JNIEnv,
+            _class: JClass,
+            emulator: jlong,
+            value: jboolean,
+        ) {
+            let result = catch_unwind(AssertUnwindSafe(|| {
+                with_emulator(emulator, |native| {
+                    let $emulator = &mut native.emulator;
+                    let $value = value != 0;
+                    $body
+                })
+            }));
+            let result =
+                result.unwrap_or_else(|_| Err(stringify!($name).to_string() + " panicked"));
+            call_or_throw_unit(&mut env, result);
+        }
+    };
+}
+
+emulator_bool_setter!(
+    set_cursor_blinking_enabled,
+    Java_com_termux_terminal_JNI_emulatorSetCursorBlinkingEnabled,
+    |emulator, value| emulator.set_cursor_blinking_enabled(value)
+);
+emulator_bool_setter!(
+    set_cursor_blink_state,
+    Java_com_termux_terminal_JNI_emulatorSetCursorBlinkState,
+    |emulator, value| emulator.set_cursor_blink_state(value)
+);
+
+/// Maps an external row to the internal ring-buffer index, or `-1` if the
+/// row is out of range.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorExternalToInternalRow(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    external_row: jint,
+) -> jint {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            let screen = native.emulator.get_screen();
+            if external_row < -(screen.active_transcript_rows() as i32)
+                || external_row > screen.screen_rows() as i32
+            {
+                -1
+            } else {
+                screen.external_to_internal_row(external_row) as jint
+            }
+        })
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while mapping a row".to_string()));
+    call_or_throw(&mut env, result)
+}
+
+/// The transcript text of the current screen.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetTranscriptText(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.emulator.get_screen().get_transcript_text()
+        })
+    }));
+    match result {
+        Ok(Ok(text)) => match env.new_string(&text) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while reading the transcript");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// The selected text between two screen coordinates.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetSelectedText(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    sel_x1: jint,
+    sel_y1: jint,
+    sel_x2: jint,
+    sel_y2: jint,
+    join_back_lines: jboolean,
+    join_full_lines: jboolean,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.emulator.get_screen().get_selected_text_full(
+                sel_x1,
+                sel_y1,
+                sel_x2,
+                sel_y2,
+                join_back_lines != 0,
+                join_full_lines != 0,
+            )
+        })
+    }));
+    match result {
+        Ok(Ok(text)) => match env.new_string(&text) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while selecting text");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// The word at the given screen location.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetWordAtLocation(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    x: jint,
+    y: jint,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.emulator.get_screen().get_word_at_location(x, y)
+        })
+    }));
+    match result {
+        Ok(Ok(text)) => match env.new_string(&text) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while reading a word");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// The transcript text of the current screen without joining wrapped lines.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetTranscriptTextWithoutJoinedLines(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native
+                .emulator
+                .get_screen()
+                .get_transcript_text_without_joined_lines()
+        })
+    }));
+    match result {
+        Ok(Ok(text)) => match env.new_string(&text) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while reading the transcript");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// The transcript text of the current screen with full wrapped lines joined.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetTranscriptTextWithFullLinesJoined(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native
+                .emulator
+                .get_screen()
+                .get_transcript_text_with_full_lines_joined()
+        })
+    }));
+    match result {
+        Ok(Ok(text)) => match env.new_string(&text) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Err(message)) => {
+            throw_runtime(&mut env, &message);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_runtime(&mut env, "native panic while reading the transcript");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Fills the Java-side row snapshot arrays for the given external row.
+/// Returns true if the row is allocated and was copied.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSyncRow(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    external_row: jint,
+    text: JCharArray,
+    text_length: JIntArray,
+    styles: JLongArray,
+    line_wrap: JBooleanArray,
+) -> jboolean {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if text.as_raw().is_null()
+            || text_length.as_raw().is_null()
+            || styles.as_raw().is_null()
+            || line_wrap.as_raw().is_null()
+        {
+            return Err("snapshot arrays must not be null".to_string());
+        }
+        with_emulator(emulator, |native| {
+            match native.emulator.export_row(external_row) {
+                None => Ok(false),
+                Some(row) => {
+                    let text_units = encode_utf16(&row.text);
+                    env.set_char_array_region(&text, 0, &text_units)
+                        .map_err(|error| format!("failed to write row text: {error}"))?;
+                    env.set_int_array_region(&text_length, 0, &[text_units.len() as jint])
+                        .map_err(|error| format!("failed to write row text length: {error}"))?;
+                    let style_values: Vec<jlong> =
+                        row.styles.iter().map(|&style| style as jlong).collect();
+                    env.set_long_array_region(&styles, 0, &style_values)
+                        .map_err(|error| format!("failed to write row styles: {error}"))?;
+                    env.set_boolean_array_region(&line_wrap, 0, &[u8::from(row.line_wrap)])
+                        .map_err(|error| format!("failed to write line wrap: {error}"))?;
+                    Ok(true)
+                }
+            }
+        })
+    }));
+    let result = result
+        .unwrap_or_else(|_| Err("native panic while syncing a row".to_string()))
+        .and_then(|inner| inner);
+    call_or_throw(&mut env, result) as jboolean
+}
+
+/// Fills the row snapshot arrays for the given internal ring-buffer row.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSyncRowInternal(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    internal_row: jint,
+    text: JCharArray,
+    text_length: JIntArray,
+    styles: JLongArray,
+    line_wrap: JBooleanArray,
+) -> jboolean {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if internal_row < 0 {
+            return Err("internalRow must not be negative".to_string());
+        }
+        if text.as_raw().is_null()
+            || text_length.as_raw().is_null()
+            || styles.as_raw().is_null()
+            || line_wrap.as_raw().is_null()
+        {
+            return Err("snapshot arrays must not be null".to_string());
+        }
+        with_emulator(emulator, |native| {
+            match native.emulator.export_row_internal(internal_row as usize) {
+                None => Ok(false),
+                Some(row) => {
+                    let text_units = encode_utf16(&row.text);
+                    let text_capacity = env
+                        .get_array_length(&text)
+                        .map_err(|error| format!("failed to read the text array length: {error}"))?
+                        as usize;
+                    let copied_units = text_units.len().min(text_capacity);
+                    env.set_char_array_region(&text, 0, &text_units[..copied_units])
+                        .map_err(|error| format!("failed to write row text: {error}"))?;
+                    // The full length is reported so the Java side can grow
+                    // its array and retry when the text does not fit.
+                    env.set_int_array_region(&text_length, 0, &[text_units.len() as jint])
+                        .map_err(|error| format!("failed to write row text length: {error}"))?;
+                    let style_values: Vec<jlong> =
+                        row.styles.iter().map(|&style| style as jlong).collect();
+                    env.set_long_array_region(&styles, 0, &style_values)
+                        .map_err(|error| format!("failed to write row styles: {error}"))?;
+                    env.set_boolean_array_region(&line_wrap, 0, &[u8::from(row.line_wrap)])
+                        .map_err(|error| format!("failed to write line wrap: {error}"))?;
+                    Ok(true)
+                }
+            }
+        })
+    }));
+    let result = result.unwrap_or_else(|_| Err("native panic while syncing a row".to_string()));
+    call_or_throw(&mut env, result.and_then(|inner| inner)) as jboolean
+}
+
+/// Copies the RGBA pixels of the bitmap cell with the given style into the
+/// direct `dst` buffer, returning the number of bytes copied.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetSixelPixels(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    style: jlong,
+    dst: JObject,
+) -> jint {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if dst.as_raw().is_null() {
+            return Err("dst must not be null".to_string());
+        }
+        let dst = JByteBuffer::from(dst);
+        let address = env
+            .get_direct_buffer_address(&dst)
+            .map_err(|error| format!("dst is not a direct ByteBuffer: {error}"))?;
+        if address.is_null() {
+            return Err("the direct buffer has a null address".to_string());
+        }
+        let capacity = env
+            .get_direct_buffer_capacity(&dst)
+            .map_err(|error| format!("failed to read the buffer capacity: {error}"))?;
+
+        with_emulator(emulator, |native| {
+            let screen = native.emulator.get_screen();
+            match screen.get_terminal_bitmap(style as u64) {
+                None => 0,
+                Some(image) => {
+                    let copied = image.pixels.len().min(capacity);
+                    if copied > 0 {
+                        // SAFETY: the JVM guarantees the direct buffer memory
+                        // stays valid and writable for as long as the buffer
+                        // is alive.
+                        let target = unsafe { std::slice::from_raw_parts_mut(address, capacity) };
+                        target[..copied].copy_from_slice(&image.pixels[..copied]);
+                    }
+                    copied as jint
+                }
+            }
+        })
+    }));
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while reading sixel pixels".to_string()));
+    call_or_throw(&mut env, result)
+}
+
+/// Fills the pixel rectangle `[left, top, right, bottom]` of the bitmap cell
+/// with the given style. Returns false if the style is not a bitmap.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetSixelRect(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    style: jlong,
+    rect: JIntArray,
+) -> jboolean {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if rect.as_raw().is_null() {
+            return Err("rect must not be null".to_string());
+        }
+        with_emulator(emulator, |native| {
+            let screen = native.emulator.get_screen();
+            match screen.get_sixel_rect(style as u64) {
+                None => Ok(false),
+                Some((left, top, right, bottom)) => {
+                    let (width, height) = screen
+                        .get_terminal_bitmap(style as u64)
+                        .map(|image| (image.width as jint, image.height as jint))
+                        .unwrap_or((0, 0));
+                    env.set_int_array_region(&rect, 0, &[left, top, right, bottom, width, height])
+                        .map_err(|error| format!("failed to write the sixel rect: {error}"))?;
+                    Ok(true)
+                }
+            }
+        })
+    }));
+    let result = result
+        .unwrap_or_else(|_| Err("native panic while reading a sixel rect".to_string()))
+        .and_then(|inner| inner);
+    call_or_throw(&mut env, result) as jboolean
+}
+
+/// The generation counter of the loaded images, bumped whenever images are
+/// added or removed.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetBitmapsGeneration(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jlong {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| {
+            native.emulator.get_screen().bitmaps_generation() as jlong
+        })
+    }));
+    let result = result
+        .unwrap_or_else(|_| Err("native panic while reading the bitmap generation".to_string()));
+    call_or_throw(&mut env, result)
+}

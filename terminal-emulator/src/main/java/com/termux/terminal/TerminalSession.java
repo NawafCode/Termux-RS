@@ -3,26 +3,24 @@ package com.termux.terminal;
 import android.annotation.SuppressLint;
 import android.os.Handler;
 import android.os.Message;
-import android.system.ErrnoException;
-import android.system.Os;
-import android.system.OsConstants;
 
 import java.io.File;
-import java.io.FileDescriptor;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Field;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 /**
  * A terminal session, consisting of a process coupled to a terminal interface.
  * <p>
- * The subprocess will be executed by the constructor, and when the size is made known by a call to
- * {@link #updateSize(int, int, int, int)} terminal emulation will begin and threads will be spawned to handle the subprocess I/O.
- * All terminal emulation and callback methods will be performed on the main thread.
+ * The subprocess will be executed by {@link #initializeEmulator}, and when the size is made known by a call to
+ * {@link #updateSize(int, int, int, int)} terminal emulation will begin.
+ * <p>
+ * All terminal emulation and callback methods will be performed on the main thread: the IO threads
+ * (reader, writer, waiter) and the PTY descriptor live in the Rust core
+ * (`native/crates/termux-core/src/session.rs`) and are reached through {@link JNI}; a single Java
+ * poller thread forwards native events (input available, process exited) to the main handler, which
+ * pulls the output bytes and feeds the emulator.
  * <p>
  * The child process may be exited forcefully by using the {@link #finishIfRunning()} method.
  * <p>
@@ -30,25 +28,15 @@ import java.util.UUID;
  */
 public final class TerminalSession extends TerminalOutput {
 
-    private static final int MSG_NEW_INPUT = 1;
-    private static final int MSG_PROCESS_EXITED = 4;
+    private static final int MSG_NEW_INPUT = JNI.EVENT_INPUT_AVAILABLE;
+    private static final int MSG_PROCESS_EXITED = JNI.EVENT_PROCESS_EXITED;
 
     public final String mHandle = UUID.randomUUID().toString();
 
     TerminalEmulator mEmulator;
 
-    /**
-     * A queue written to from a separate thread when the process outputs, and read by main thread to process by
-     * terminal emulator.
-     */
-    final ByteQueue mProcessToTerminalIOQueue = new ByteQueue(64 * 1024);
-    /**
-     * A queue written to from the main thread due to user interaction, and read by another thread which forwards by
-     * writing to the {@link #mTerminalFileDescriptor}.
-     */
-    final TerminalInputQueue mTerminalToProcessIOQueue = new TerminalInputQueue();
-    /** Buffer to write translate code points into utf8 before writing to mTerminalToProcessIOQueue */
-    private final byte[] mUtf8InputBuffer = new byte[5];
+    /** The native session handle, 0 before {@link #initializeEmulator}. */
+    private long mNativeSession;
 
     /** Callback which gets notified when a session finishes or changes title. */
     TerminalSessionClient mClient;
@@ -56,14 +44,11 @@ public final class TerminalSession extends TerminalOutput {
     /** The pid of the shell process. 0 if not started and -1 if finished running. */
     int mShellPid;
 
-    /** The exit status of the shell process. Only valid if ${@link #mShellPid} is -1. */
+    /** The exit status of the shell process. Only valid if {@link #mShellPid} is -1. */
     int mShellExitStatus;
 
-    /**
-     * The file descriptor referencing the master half of a pseudo-terminal pair, resulting from calling
-     * {@link JNI#createSubprocess(String, String, String[], String[], int[], int, int, int, int)}.
-     */
-    private int mTerminalFileDescriptor;
+    /** Buffer to write translate code points into utf8 before writing to the process. */
+    private final byte[] mUtf8InputBuffer = new byte[5];
 
     /** Set by the application for user identification of session, not by terminal. */
     public String mSessionName;
@@ -88,6 +73,18 @@ public final class TerminalSession extends TerminalOutput {
         this.mClient = client;
     }
 
+    @Override
+    protected void finalize() throws Throwable {
+        try {
+            if (mNativeSession != 0) {
+                JNI.sessionDestroy(mNativeSession);
+                mNativeSession = 0;
+            }
+        } finally {
+            super.finalize();
+        }
+    }
+
     /**
      * @param client The {@link TerminalSessionClient} interface implementation to allow
      *               for communication between {@link TerminalSession} and its client.
@@ -104,7 +101,7 @@ public final class TerminalSession extends TerminalOutput {
         if (mEmulator == null) {
             initializeEmulator(columns, rows, cellWidthPixels, cellHeightPixels);
         } else {
-            JNI.setPtyWindowSize(mTerminalFileDescriptor, rows, columns, cellWidthPixels, cellHeightPixels);
+            JNI.sessionResize(mNativeSession, rows, columns, cellWidthPixels, cellHeightPixels);
             mEmulator.resize(columns, rows, cellWidthPixels, cellHeightPixels);
         }
     }
@@ -124,60 +121,33 @@ public final class TerminalSession extends TerminalOutput {
         mEmulator = new TerminalEmulator(this, columns, rows, cellWidthPixels, cellHeightPixels, mTranscriptRows, mClient);
 
         int[] processId = new int[1];
-        mTerminalFileDescriptor = JNI.createSubprocess(mShellPath, mCwd, mArgs, mEnv, processId, rows, columns, cellWidthPixels, cellHeightPixels);
+        int terminalFileDescriptor = JNI.createSubprocess(mShellPath, mCwd, mArgs, mEnv, processId, rows, columns, cellWidthPixels, cellHeightPixels);
         mShellPid = processId[0];
+
+        mNativeSession = JNI.sessionCreate(terminalFileDescriptor, mShellPid);
+        if (mNativeSession == 0) {
+            // On failure the native side has already closed the descriptor.
+            throw new IllegalStateException("Failed to create the native terminal session");
+        }
+
         mClient.setTerminalShellPid(this, mShellPid);
 
-        final FileDescriptor terminalFileDescriptorWrapped = wrapFileDescriptor(mTerminalFileDescriptor, mClient);
-
-        new Thread("TermSessionInputReader[pid=" + mShellPid + "]") {
+        new Thread("TermSessionPoller[pid=" + mShellPid + "]") {
             @Override
             public void run() {
-                try (InputStream termIn = new FileInputStream(terminalFileDescriptorWrapped)) {
-                    final byte[] buffer = new byte[4096];
-                    while (true) {
-                        int read = termIn.read(buffer);
-                        if (read == -1) return;
-                        if (!mProcessToTerminalIOQueue.write(buffer, 0, read)) return;
-                        mMainThreadHandler.sendEmptyMessage(MSG_NEW_INPUT);
-                    }
-                } catch (Exception e) {
-                    // Ignore, just shutting down.
+                while (true) {
+                    int event = JNI.sessionWaitEvent(mNativeSession);
+                    if (event == JNI.EVENT_CLOSED) return;
+                    mMainThreadHandler.sendEmptyMessage(event);
                 }
             }
         }.start();
-
-        new Thread("TermSessionOutputWriter[pid=" + mShellPid + "]") {
-            @Override
-            public void run() {
-                try (FileOutputStream termOut = new FileOutputStream(terminalFileDescriptorWrapped)) {
-                    while (true) {
-                        byte[] buffer = mTerminalToProcessIOQueue.read();
-                        if (buffer == null) return;
-                        termOut.write(buffer);
-                    }
-                } catch (IOException | InterruptedException e) {
-                    // Ignore.
-                } finally {
-                    mTerminalToProcessIOQueue.close();
-                }
-            }
-        }.start();
-
-        new Thread("TermSessionWaiter[pid=" + mShellPid + "]") {
-            @Override
-            public void run() {
-                int processExitCode = JNI.waitFor(mShellPid);
-                mMainThreadHandler.sendMessage(mMainThreadHandler.obtainMessage(MSG_PROCESS_EXITED, processExitCode));
-            }
-        }.start();
-
     }
 
     /** Write data to the shell process. */
     @Override
     public void write(byte[] data, int offset, int count) {
-        if (mShellPid > 0) mTerminalToProcessIOQueue.write(data, offset, count);
+        if (mShellPid > 0) JNI.sessionWrite(mNativeSession, data, offset, count);
     }
 
     /** Write the Unicode code point to the terminal encoded in UTF-8. */
@@ -235,11 +205,7 @@ public final class TerminalSession extends TerminalOutput {
     /** Finish this terminal session by sending SIGKILL to the shell. */
     public void finishIfRunning() {
         if (isRunning()) {
-            try {
-                Os.kill(mShellPid, OsConstants.SIGKILL);
-            } catch (ErrnoException e) {
-                Logger.logWarn(mClient, LOG_TAG, "Failed sending SIGKILL: " + e.getMessage());
-            }
+            JNI.sessionFinish(mNativeSession);
         }
     }
 
@@ -250,10 +216,8 @@ public final class TerminalSession extends TerminalOutput {
             mShellExitStatus = exitStatus;
         }
 
-        // Stop the reader and writer threads, and close the I/O streams
-        mTerminalToProcessIOQueue.close();
-        mProcessToTerminalIOQueue.close();
-        JNI.close(mTerminalFileDescriptor);
+        // Stop the native reader/writer/waiter threads and close the PTY.
+        JNI.sessionShutdown(mNativeSession);
     }
 
     @Override
@@ -315,49 +279,40 @@ public final class TerminalSession extends TerminalOutput {
         return null;
     }
 
-    private static FileDescriptor wrapFileDescriptor(int fileDescriptor, TerminalSessionClient client) {
-        FileDescriptor result = new FileDescriptor();
-        try {
-            Field descriptorField;
-            try {
-                descriptorField = FileDescriptor.class.getDeclaredField("descriptor");
-            } catch (NoSuchFieldException e) {
-                // For desktop java:
-                descriptorField = FileDescriptor.class.getDeclaredField("fd");
-            }
-            descriptorField.setAccessible(true);
-            descriptorField.set(result, fileDescriptor);
-        } catch (NoSuchFieldException | IllegalAccessException | IllegalArgumentException e) {
-            Logger.logStackTraceWithMessage(client, LOG_TAG, "Error accessing FileDescriptor#descriptor private field", e);
-            System.exit(1);
-        }
-        return result;
-    }
-
     @SuppressLint("HandlerLeak")
     class MainThreadHandler extends Handler {
 
-        final byte[] mReceiveBuffer = new byte[64 * 1024];
+        final ByteBuffer mReceiveBuffer = ByteBuffer.allocateDirect(64 * 1024);
 
-        @Override
-        public void handleMessage(Message msg) {
-            int bytesRead = mProcessToTerminalIOQueue.read(mReceiveBuffer, false);
-            if (bytesRead > 0) {
+        /** Pulls all queued output into the emulator on the main thread. */
+        private void drainOutput() {
+            int bytesRead;
+            while ((bytesRead = JNI.sessionReadAvailableBuffer(mNativeSession, mReceiveBuffer, mReceiveBuffer.capacity())) > 0) {
                 mEmulator.append(mReceiveBuffer, bytesRead);
                 notifyScreenUpdate();
             }
+        }
 
-            if (msg.what == MSG_PROCESS_EXITED) {
-                int exitCode = (Integer) msg.obj;
-                cleanupResources(exitCode);
+        @Override
+        public void handleMessage(Message msg) {
+            if (msg.what == MSG_NEW_INPUT) {
+                drainOutput();
+            } else if (msg.what == MSG_PROCESS_EXITED) {
+                // The reader may have queued the last output before the exit
+                // event; drain it before the session is shut down, matching
+                // the original handler which read the queue on every message.
+                drainOutput();
+
+                int exitStatus = JNI.sessionGetExitStatus(mNativeSession);
+                cleanupResources(exitStatus);
 
                 String exitDescription = "\r\n[Process completed";
-                if (exitCode > 0) {
+                if (exitStatus > 0) {
                     // Non-zero process exit.
-                    exitDescription += " (code " + exitCode + ")";
-                } else if (exitCode < 0) {
+                    exitDescription += " (code " + exitStatus + ")";
+                } else if (exitStatus < 0) {
                     // Negated signal.
-                    exitDescription += " (signal " + (-exitCode) + ")";
+                    exitDescription += " (signal " + (-exitStatus) + ")";
                 }
                 exitDescription += " - press Enter]";
 

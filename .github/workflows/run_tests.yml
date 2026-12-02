@@ -25,6 +25,16 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '17'
-    - name: Execute tests
+    - name: Setup Rust
+      run: |
+        toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' native/rust-toolchain.toml)"
+        rustup toolchain install "$toolchain" --profile minimal
+    - name: Execute Rust tests
+      working-directory: native
+      run: |
+        cargo fmt --all -- --check
+        cargo clippy --all-targets -- -D warnings
+        cargo test
+    - name: Execute Java tests
       run: |
         ./gradlew test

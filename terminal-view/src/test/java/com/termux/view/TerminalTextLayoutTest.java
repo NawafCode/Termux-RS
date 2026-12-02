@@ -2,7 +2,6 @@ package com.termux.view;
 
 import com.termux.terminal.TerminalRow;
 import com.termux.terminal.TextStyle;
-import com.termux.terminal.WcWidth;
 
 import org.junit.Test;
 
@@ -10,17 +9,11 @@ import static org.junit.Assert.*;
 
 public class TerminalTextLayoutTest {
     private static TerminalRow row(String text, int columns) {
-        long style = 0;
-        TerminalRow row = new TerminalRow(columns, style);
-        int column = 0;
-        for (int i = 0; i < text.length();) {
-            int cp = text.codePointAt(i);
-            int width = WcWidth.width(cp);
-            row.setChar(width == 0 ? column - 1 : column, cp, style);
-            column += width;
-            i += Character.charCount(cp);
-        }
-        return row;
+        return TerminalRow.detached(text.toCharArray(), new long[columns]);
+    }
+
+    private static TerminalRow row(String text, int columns, long[] styles) {
+        return TerminalRow.detached(text.toCharArray(), styles);
     }
 
     @Test
@@ -68,8 +61,9 @@ public class TerminalTextLayoutTest {
     @Test
     public void ltrRowsKeepFastPathAndBitmapCoordinatesStayFixed() {
         assertNull(TerminalTextLayout.forRow(row("ascii 界 😀", 20), 20));
-        TerminalRow row = row("سلام سلام", 12);
-        row.setChar(4, ' ', TextStyle.encodeTerminalBitmap(0, 0, 0));
+        long[] styles = new long[12];
+        styles[4] = TextStyle.encodeTerminalBitmap(0, 0, 0);
+        TerminalRow row = row("سلام سلام", 12, styles);
         TerminalTextLayout layout = TerminalTextLayout.forRow(row, 12);
         assertEquals(4, layout.logicalColumn(4));
         assertEquals(3, layout.logicalColumn(0));

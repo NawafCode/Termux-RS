@@ -1,0 +1,162 @@
+//! Current terminal colors — port of `TerminalColors.java` and the default
+//! color table of `TerminalColorScheme.java`.
+
+use super::color_scheme_defaults::DEFAULT_COLORSCHEME;
+use crate::screen::text_style::NUM_INDEXED_COLORS;
+
+/// Current terminal colors (if different from default).
+pub struct TerminalColors {
+    /// The current terminal colors, normally set from the color theme, but
+    /// possibly set dynamically with the OSC 4 control sequence.
+    pub current_colors: [i32; NUM_INDEXED_COLORS as usize],
+}
+
+impl Default for TerminalColors {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl TerminalColors {
+    /// Creates a new instance with default colors from the theme.
+    pub fn new() -> Self {
+        let mut colors = Self {
+            current_colors: [0; NUM_INDEXED_COLORS as usize],
+        };
+        colors.reset();
+        colors
+    }
+
+    /// Resets a particular indexed color with the default color from the
+    /// color theme.
+    pub fn reset_index(&mut self, index: i32) {
+        self.current_colors[index as usize] = DEFAULT_COLORSCHEME[index as usize];
+    }
+
+    /// The default color at `index` from the color theme.
+    pub fn default_color(index: i32) -> i32 {
+        DEFAULT_COLORSCHEME[index as usize]
+    }
+
+    /// The complete default color table from the color theme.
+    pub fn default_colors() -> &'static [i32; NUM_INDEXED_COLORS as usize] {
+        &DEFAULT_COLORSCHEME
+    }
+
+    /// Resets all indexed colors with the default color from the color theme.
+    pub fn reset(&mut self) {
+        self.current_colors.copy_from_slice(&DEFAULT_COLORSCHEME);
+    }
+
+    /// Tries to parse a color from a text parameter into a specified index.
+    pub fn try_parse_color(&mut self, into_index: i32, text_parameter: &str) {
+        if let Some(color) = Self::parse(text_parameter) {
+            self.current_colors[into_index as usize] = color;
+        }
+    }
+
+    /// Parses a color according to XParseColor
+    /// (http://manpages.ubuntu.com/manpages/intrepid/man3/XQueryColor.3.html).
+    ///
+    /// Supports `#RGB`, `#RRGGBB`, `#RRRGGGBBB`, `#RRRRGGGGBBBB` and
+    /// `rgb:<red>/<green>/<blue>` specifications.
+    pub fn parse(text: &str) -> Option<i32> {
+        let chars: Vec<char> = text.chars().collect();
+        let (skip_initial, skip_between);
+        if chars.first() == Some(&'#') {
+            skip_initial = 1;
+            skip_between = 0;
+        } else if text.starts_with("rgb:") {
+            skip_initial = 4;
+            skip_between = 1;
+        } else {
+            return None;
+        }
+
+        let chars_for_colors = chars.len() - skip_initial - 2 * skip_between;
+        if chars_for_colors % 3 != 0 {
+            return None; // Unequal lengths.
+        }
+        let component_length = chars_for_colors / 3;
+        let mult = 255.0 / ((2f64).powi((component_length * 4) as i32) - 1.0);
+
+        let mut current_position = skip_initial;
+        let r_string: String = chars[current_position..current_position + component_length]
+            .iter()
+            .collect();
+        current_position += component_length + skip_between;
+        let g_string: String = chars[current_position..current_position + component_length]
+            .iter()
+            .collect();
+        current_position += component_length + skip_between;
+        let b_string: String = chars[current_position..current_position + component_length]
+            .iter()
+            .collect();
+
+        let r = (u32::from_str_radix(&r_string, 16).ok()? as f64 * mult) as i32;
+        let g = (u32::from_str_radix(&g_string, 16).ok()? as f64 * mult) as i32;
+        let b = (u32::from_str_radix(&b_string, 16).ok()? as f64 * mult) as i32;
+
+        Some((0xFFu32 << 24) as i32 | r << 16 | g << 8 | b)
+    }
+
+    /// The perceived brightness of the color based on its RGB components.
+    ///
+    /// https://www.nbdtech.com/Blog/archive/2008/04/27/Calculating-the-Perceived-Brightness-of-a-Color.aspx
+    ///
+    /// Returns a value between 0-255.
+    pub fn perceived_brightness(color: i32) -> i32 {
+        let red = ((color >> 16) & 0xFF) as f64;
+        let green = ((color >> 8) & 0xFF) as f64;
+        let blue = (color & 0xFF) as f64;
+
+        (red * red * 0.241 + green * green * 0.691 + blue * blue * 0.068)
+            .sqrt()
+            .floor() as i32
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_hex_shorthand() {
+        assert_eq!(Some(0xFF_00_00_FFu32 as i32), TerminalColors::parse("#00F"));
+        assert_eq!(Some(0xFF_FF_FF_00u32 as i32), TerminalColors::parse("#FF0"));
+        assert_eq!(
+            Some(0xFF_12_34_56u32 as i32),
+            TerminalColors::parse("#123456")
+        );
+        assert_eq!(Some(0xFF_00_00_00u32 as i32), TerminalColors::parse("#000"));
+    }
+
+    #[test]
+    fn parse_rgb_specification() {
+        assert_eq!(
+            Some(0xFF_FF_00_00u32 as i32),
+            TerminalColors::parse("rgb:ff/00/00")
+        );
+        assert_eq!(
+            Some(0xFF_FF_00_00u32 as i32),
+            TerminalColors::parse("rgb:f/0/0")
+        );
+    }
+
+    #[test]
+    fn parse_invalid() {
+        assert_eq!(None, TerminalColors::parse(""));
+        assert_eq!(None, TerminalColors::parse("#12"));
+        assert_eq!(None, TerminalColors::parse("red"));
+        assert_eq!(None, TerminalColors::parse("rgb:00/11"));
+    }
+
+    #[test]
+    fn resets_to_defaults() {
+        let mut colors = TerminalColors::new();
+        colors.try_parse_color(5, "#00FF00");
+        assert_eq!(colors.current_colors[5], 0xFF00_FF00u32 as i32);
+        colors.reset();
+        assert_eq!(colors.current_colors[5], DEFAULT_COLORSCHEME[5]);
+    }
+}

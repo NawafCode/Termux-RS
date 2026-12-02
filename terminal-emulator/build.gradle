@@ -1,6 +1,11 @@
 apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
 
+// Native code lives in the Cargo workspace under `native/`. The Rust build
+// produces libtermux.so for each ABI and Gradle packages them as JNI libraries.
+def rustSourceDir = rootProject.file("native")
+def rustJniLibsDir = file("$buildDir/rustJniLibs")
+
 android {
     namespace "com.termux.emulator"
 
@@ -10,12 +15,6 @@ android {
     defaultConfig {
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
-
-        externalNativeBuild {
-            ndkBuild {
-                cFlags "-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector", "-Wl,--gc-sections"
-            }
-        }
 
         ndk {
             abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
@@ -29,9 +28,9 @@ android {
         }
     }
 
-    externalNativeBuild {
-        ndkBuild {
-            path "src/main/jni/Android.mk"
+    sourceSets {
+        main {
+            jniLibs.srcDirs += rustJniLibsDir
         }
     }
 
@@ -50,6 +49,68 @@ android {
             withJavadocJar()
             allVariants()
         }
+    }
+}
+
+// Resolve the NDK for the Rust build. Prefer the directory AGP resolves for
+// `android.ndkVersion` (accessing `ndkDirectory` triggers AGP's automatic NDK
+// download, which is what JitPack relies on), then ANDROID_NDK_HOME, then the
+// newest NDK installed in the SDK. Resolution is deferred to task execution so
+// configuration-only builds (for example `test`) do not require an NDK.
+def resolveAndroidNdk() {
+    def configuredVersion = project.properties.ndkVersion?.toString()
+    if (configuredVersion != null) {
+        try {
+            // Triggers the automatic NDK install when it is missing.
+            def agpDir = android.ndkDirectory
+            if (agpDir != null && agpDir.isDirectory()) return agpDir
+        } catch (Throwable ignored) {
+            // Fall through to the manual lookup below.
+        }
+        def configured = new File(android.sdkDirectory, "ndk/${configuredVersion}")
+        if (configured.isDirectory()) return configured
+    }
+    def fromEnv = System.getenv("ANDROID_NDK_HOME")
+    if (fromEnv != null) {
+        def envDir = new File(fromEnv)
+        if (envDir.isDirectory()) return envDir
+    }
+    def ndkRoot = new File(android.sdkDirectory, "ndk")
+    if (ndkRoot.isDirectory()) {
+        def installed = ndkRoot.listFiles().findAll { it.isDirectory() }.sort { a, b -> b.name <=> a.name }
+        if (!installed.isEmpty()) return installed[0]
+    }
+    throw new GradleException("Android NDK not found. Install it with sdkmanager or set ANDROID_NDK_HOME.")
+}
+
+tasks.register("buildRustJniLibs", Exec) {
+    group = "build"
+    description = "Builds libtermux.so from the Rust workspace for the supported ABIs."
+    workingDir rustSourceDir
+    inputs.files(fileTree(rustSourceDir) {
+        include "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "build-android.sh"
+        include ".cargo/**"
+        include "crates/**/*.rs"
+        include "crates/**/Cargo.toml"
+    })
+    outputs.dir(rustJniLibsDir)
+    doFirst {
+        def ndkDir = resolveAndroidNdk()
+        if (ndkDir.name != project.properties.ndkVersion?.toString()) {
+            logger.lifecycle("Rust build: NDK ${project.properties.ndkVersion} is not installed; using NDK ${ndkDir.name} from ${ndkDir}")
+        }
+        environment "ANDROID_NDK_HOME", ndkDir.absolutePath
+        commandLine "bash", "build-android.sh",
+            "--ndk", ndkDir.absolutePath,
+            "--api", project.properties.minSdkVersion.toString(),
+            "--out", rustJniLibsDir.absolutePath
+    }
+}
+
+// Make sure every variant packages the freshly built Rust libraries.
+tasks.configureEach { task ->
+    if (task.name.startsWith("merge") && task.name.endsWith("JniLibFolders")) {
+        task.dependsOn("buildRustJniLibs")
     }
 }
 

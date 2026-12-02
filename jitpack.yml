@@ -2,5 +2,7 @@ jdk:
   - openjdk17
 env:
   JITPACK_NDK_VERSION: "29.0.14206865"
+before_install:
+  - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
 install:
-  - ./gradlew :terminal-emulator:publishToMavenLocal :terminal-view:publishToMavenLocal :termux-shared:publishToMavenLocal --console=plain --stacktrace
+  - source "$HOME/.cargo/env" && toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' native/rust-toolchain.toml)" && rustup toolchain install "$toolchain" --profile minimal --target aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android && ./gradlew :terminal-emulator:publishToMavenLocal :terminal-view:publishToMavenLocal :termux-shared:publishToMavenLocal --console=plain --stacktrace
