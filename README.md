@@ -19,6 +19,8 @@ Keeping emulation on the main thread was on purpose. Pushing it to a background 
 
 It matches upstream behavior as far as the tests can tell. The port was checked with 191 host tests (including the converted Java ones), a differential test that replays 56 escape-sequence inputs through the old Java implementation and demands bit-identical screens, styles, cursors, transcripts and output, and 28 instrumentation tests on a real Samsung S921B running Android 16 — facade calls, Arabic and RTL cell data, Sixel pixels, resize under load, colors and session lifecycle.
 
+The CI runs the host tests on every push that touches the code, so a broken port shows up before a release.
+
 Two things are still not perfect. Combining marks are counted per code point instead of UTF-16 units, which the ported tests document. And `TerminalSession` still releases its native handle from `finalize()`; the service shuts sessions down first, so it works, but a real `close()` would be cleaner.
 
 ## Building
