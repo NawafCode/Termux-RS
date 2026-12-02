@@ -5,9 +5,35 @@ on:
     branches:
       - master
       - 'github-releases/**'
+    paths:
+      - 'app/**'
+      - 'terminal-emulator/**'
+      - 'terminal-view/**'
+      - 'termux-shared/**'
+      - 'native/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - '.github/workflows/debug_build.yml'
   pull_request:
     branches:
       - master
+    paths:
+      - 'app/**'
+      - 'terminal-emulator/**'
+      - 'terminal-view/**'
+      - 'termux-shared/**'
+      - 'native/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - '.github/workflows/debug_build.yml'
   workflow_dispatch:
 
 permissions:

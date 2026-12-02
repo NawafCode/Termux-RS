@@ -3,6 +3,18 @@ name: Automatic Dependency Submission
 on:
   push:
     branches: [ 'master' ]
+    paths:
+      - 'app/**'
+      - 'terminal-emulator/**'
+      - 'terminal-view/**'
+      - 'termux-shared/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - '.github/workflows/dependency-submission.yml'
   workflow_dispatch:
 
 permissions:

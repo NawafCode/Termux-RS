@@ -5,10 +5,36 @@ on:
     branches:
       - master
       - android-10
+    paths:
+      - 'app/**'
+      - 'terminal-emulator/**'
+      - 'terminal-view/**'
+      - 'termux-shared/**'
+      - 'native/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - '.github/workflows/run_tests.yml'
   pull_request:
     branches:
       - master
       - android-10
+    paths:
+      - 'app/**'
+      - 'terminal-emulator/**'
+      - 'terminal-view/**'
+      - 'termux-shared/**'
+      - 'native/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - '.github/workflows/run_tests.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +54,8 @@ jobs:
     - name: Setup Rust
       run: |
         toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' native/rust-toolchain.toml)"
-        rustup toolchain install "$toolchain" --profile minimal
+        rustup toolchain install "$toolchain" --profile minimal \
+          --component rustfmt --component clippy
     - name: Execute Rust tests
       working-directory: native
       run: |
