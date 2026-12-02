@@ -1,11 +1,40 @@
-# Termux application
+# Termux — Rust core fork
 
-[![Build status](https://github.com/termux/termux-app/workflows/Build/badge.svg)](https://github.com/termux/termux-app/actions)
-[![Testing status](https://github.com/termux/termux-app/workflows/Unit%20tests/badge.svg)](https://github.com/termux/termux-app/actions)
-[![Join the chat at https://gitter.im/termux/termux](https://badges.gitter.im/termux/termux.svg)](https://gitter.im/termux/termux)
-[![Join the Termux discord server](https://img.shields.io/discord/641256914684084234.svg?label=&logo=discord&logoColor=ffffff&color=5865F2)](https://discord.gg/HXpF69X)
-[![Termux library releases at Jitpack](https://jitpack.io/v/termux/termux-app.svg)](https://jitpack.io/#termux/termux-app)
+[![Build status](https://github.com/NawafCode/termux/workflows/Build/badge.svg)](https://github.com/NawafCode/termux/actions)
+[![Testing status](https://github.com/NawafCode/termux/workflows/Unit%20tests/badge.svg)](https://github.com/NawafCode/termux/actions)
 
+This is my fork of Termux. The app looks and behaves like upstream, but the terminal internals are written in Rust now.
+
+Why go through that? The old Java emulator and the small C JNI shim worked, but both lean on hand-managed memory and a lot of shared mutable state. One bad index in the parser or a stale pointer in the PTY code takes down the whole app mid-session. Rust gives bounds-checked buffers, ownership and no GC in the hot paths, which is a big deal on a phone where a crash means losing whatever you were doing.
+
+What actually moved:
+
+- The C `termux.c` is gone. `fork`/`exec`, window size, UTF-8 mode and `waitpid` live in `native/crates/termux-core/src/pty.rs`. The exported JNI names are the same as before, so the old callers still line up.
+- The emulator moved too. State machine, screen buffer, colors, key handling, Sixel and iTerm image placement are in Rust under `native/crates/termux-core`. `TerminalEmulator`, `TerminalBuffer` and `TerminalRow` are thin facades over JNI and keep their public API.
+- Sessions: the reader, writer and waiter threads plus the PTY descriptor are in Rust. Emulation still runs on the main thread — a native poller hands events to the main handler, which pulls the output and feeds the emulator.
+
+Keeping emulation on the main thread was on purpose. Pushing it to a background thread is possible, but the view reads the screen all the time and I didn't want to add locking between the two without a measured win. Current numbers on an 80x24 screen are about 0.08 ms per frame for a full row sync and ~9 MB/s through the whole session pipeline, which is nowhere near a bottleneck.
+
+## Status
+
+It matches upstream behavior as far as the tests can tell. The port was checked with 191 host tests (including the converted Java ones), a differential test that replays 56 escape-sequence inputs through the old Java implementation and demands bit-identical screens, styles, cursors, transcripts and output, and 28 instrumentation tests on a real Samsung S921B running Android 16 — facade calls, Arabic and RTL cell data, Sixel pixels, resize under load, colors and session lifecycle.
+
+Two things are still not perfect. Combining marks are counted per code point instead of UTF-16 units, which the ported tests document. And `TerminalSession` still releases its native handle from `finalize()`; the service shuts sessions down first, so it works, but a real `close()` would be cleaner.
+
+## Building
+
+Rust (the channel is pinned in `native/rust-toolchain.toml`) and an Android NDK r27+ are needed. Gradle builds the library through the `buildRustJniLibs` task, or you can run the script yourself:
+
+```sh
+cd native
+./build-android.sh --ndk "$ANDROID_NDK_HOME" --api 21 --out target/jniLibs
+```
+
+Then `./gradlew assembleDebug` as usual. More in [`native/README.md`](native/README.md). Host tests: `cd native && cargo test`.
+
+APKs from this fork are signed with the upstream test key, so treat them as their own install source and don't mix them with F-Droid or Play Store copies.
+
+---
 
 [Termux](https://termux.dev) is an Android terminal application and Linux environment.
 
@@ -15,6 +44,8 @@ Quick how-to about Termux package management is available at [Package Management
 
 **We are looking for Termux Android application maintainers.**
 
+The rest of the file is the upstream README: installation, uninstallation, community links, debugging, contribution rules. All of it still applies unless noted above.
+
 ***
 
 **NOTICE: Termux may be unstable on Android 12+.** Android OS will kill any (phantom) processes greater than 32 (limit is for all apps combined) and also kill any processes using excessive CPU. You may get `[Process completed (signal 9) - press Enter]` message in the terminal without actually exiting the shell process yourself. Check the related issue [#2366](https://github.com/termux/termux-app/issues/2366), [issue tracker](https://issuetracker.google.com/u/1/issues/205156966), [phantom cached and empty processes docs](https://github.com/agnostic-apollo/Android-Docs/blob/master/en/docs/apps/processes/phantom-cached-and-empty-processes.md) and [this TLDR comment](https://github.com/termux/termux-app/issues/2366#issuecomment-1237468220) on how to disable trimming of phantom and excessive cpu usage processes. A proper docs page will be added later. An option to disable the killing should be available in Android 12L or 13, so upgrade at your own risk if you are on Android 11, specially if you are not rooted.
@@ -22,6 +53,8 @@ Quick how-to about Termux package management is available at [Package Management
 ***
 
 ## Contents
+- [Status](#status)
+- [Building](#building)
 - [Termux App and Plugins](#termux-app-and-plugins)
 - [Installation](#installation)
 - [Uninstallation](#uninstallation)
