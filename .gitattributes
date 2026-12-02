@@ -3,3 +3,10 @@
 *.gradle    text eol=lf
 *.mk        text eol=lf
 *.sh        text eol=lf
+
+# Language statistics (GitHub Linguist)
+# The legacy Java tests are a non-compiled historical reference, not source.
+terminal-emulator/src/legacy-tests/** linguist-documentation
+# Generated tables are produced by native/tools; keep them out of the stats.
+native/crates/termux-core/src/wcwidth_tables.rs linguist-generated
+native/crates/termux-core/src/emulator/color_scheme_defaults.rs linguist-generated
