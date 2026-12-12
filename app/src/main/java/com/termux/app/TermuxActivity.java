@@ -62,6 +62,7 @@ import com.termux.view.TerminalViewClient;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
@@ -318,6 +319,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         // Check if a crash happened on last run of the app or if a plugin crashed and show a
         // notification with the crash details if it did
         TermuxCrashUtils.notifyAppCrashFromCrashLogFile(this, LOG_TAG);
+
+        requestNotificationPermissionIfNeeded();
 
         mIsOnResumeAfterOnCreate = false;
     }
@@ -789,6 +792,18 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }.start();
     }
 
+    /**
+     * Requests the POST_NOTIFICATIONS runtime permission on Android 13+ so the foreground
+     * service notification stays visible while sessions run in the background.
+     */
+    private void requestNotificationPermissionIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            !PermissionUtils.checkPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)) {
+            PermissionUtils.requestPermission(this, android.Manifest.permission.POST_NOTIFICATIONS,
+                PermissionUtils.REQUEST_GRANT_NOTIFICATION_PERMISSION);
+        }
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -912,6 +927,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         // Make sure that terminal styling is always applied.
         Intent stylingIntent = new Intent(TERMUX_ACTIVITY.ACTION_RELOAD_STYLE);
         stylingIntent.putExtra(TERMUX_ACTIVITY.EXTRA_RECREATE_ACTIVITY, recreateActivity);
+        // Restrict the broadcast to our own package: the receiver is registered
+        // as not-exported (Android 13+), so only the app itself should receive it.
+        stylingIntent.setPackage(context.getPackageName());
         context.sendBroadcast(stylingIntent);
     }
 
@@ -921,7 +939,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         intentFilter.addAction(TERMUX_ACTIVITY.ACTION_RELOAD_STYLE);
         intentFilter.addAction(TERMUX_ACTIVITY.ACTION_REQUEST_PERMISSIONS);
 
-        registerReceiver(mTermuxActivityBroadcastReceiver, intentFilter);
+        // Register as not-exported on every API level. Android still allows
+        // broadcasts from the same UID (including termux-reload-settings and
+        // Termux:Styling via sharedUserId) while blocking third-party apps.
+        ContextCompat.registerReceiver(this, mTermuxActivityBroadcastReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private void unregisterTermuxActivityBroadcastReceiver() {

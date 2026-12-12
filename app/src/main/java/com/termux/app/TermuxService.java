@@ -102,6 +102,15 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
     private PowerManager.WakeLock mWakeLock;
     private WifiManager.WifiLock mWifiLock;
 
+    /**
+     * Wake lock held automatically while background tasks ({@link AppShell})
+     * are running, so long commands (e.g. those started by programming agents
+     * through RUN_COMMAND) keep the CPU awake when the screen turns off. Kept
+     * separate from {@link #mWakeLock} so it never interferes with the user's
+     * explicit {@code termux-wake-lock}/{@code termux-wake-unlock} control.
+     */
+    private PowerManager.WakeLock mBackgroundTasksWakeLock;
+
     /** If the user has executed the {@link TERMUX_SERVICE#ACTION_STOP_SERVICE} intent. */
     boolean mWantsToStop = false;
 
@@ -172,6 +181,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         TermuxShellUtils.clearTermuxTMPDIR(true);
 
         actionReleaseWakeLock(false);
+        releaseBackgroundTasksWakeLock();
         if (!mWantsToStop)
             killAllTermuxExecutionCommands();
 
@@ -354,6 +364,38 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         Logger.logDebug(LOG_TAG, "WakeLocks released successfully");
     }
 
+    /**
+     * Keeps the background-tasks wake lock in sync with the number of running
+     * {@link AppShell} tasks: acquired while at least one task is running and
+     * released once the last one finishes.
+     */
+    @SuppressLint({"WakelockTimeout", "BatteryLife"})
+    private synchronized void updateBackgroundTasksWakeLock() {
+        boolean hasTasks = !mShellManager.mTermuxTasks.isEmpty();
+
+        if (hasTasks && mBackgroundTasksWakeLock == null) {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                mBackgroundTasksWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                    TermuxConstants.TERMUX_APP_NAME.toLowerCase() + ":background-tasks-wakelock");
+                mBackgroundTasksWakeLock.acquire();
+                Logger.logDebug(LOG_TAG, "Background-tasks wake lock acquired");
+            }
+        } else if (!hasTasks && mBackgroundTasksWakeLock != null) {
+            releaseBackgroundTasksWakeLock();
+        }
+    }
+
+    private synchronized void releaseBackgroundTasksWakeLock() {
+        if (mBackgroundTasksWakeLock != null) {
+            if (mBackgroundTasksWakeLock.isHeld()) {
+                mBackgroundTasksWakeLock.release();
+            }
+            mBackgroundTasksWakeLock = null;
+            Logger.logDebug(LOG_TAG, "Background-tasks wake lock released");
+        }
+    }
+
     /** Process {@link TERMUX_SERVICE#ACTION_SERVICE_EXECUTE} intent to execute a shell command in
      * a foreground TermuxSession or in a background TermuxTask. */
     private void actionServiceExecute(Intent intent) {
@@ -498,6 +540,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         if (executionCommand.isPluginExecutionCommand)
             mShellManager.mPendingPluginExecutionCommands.remove(executionCommand);
 
+        updateBackgroundTasksWakeLock();
         updateNotification();
 
         return newTermuxTask;
@@ -519,6 +562,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
                 mShellManager.mTermuxTasks.remove(termuxTask);
             }
 
+            updateBackgroundTasksWakeLock();
             updateNotification();
         });
     }
@@ -648,6 +692,17 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
                 TermuxPluginUtils.processPluginExecutionCommandResult(this, LOG_TAG, executionCommand);
 
             mShellManager.mTermuxSessions.remove(termuxSession);
+
+            // Release the native emulator memory deterministically now that the
+            // session has been removed (TerminalView guards against closed emulators).
+            TerminalSession terminalSession = termuxSession.getTerminalSession();
+            if (terminalSession != null) {
+                terminalSession.close();
+                TerminalEmulator emulator = terminalSession.getEmulator();
+                if (emulator != null) {
+                    emulator.close();
+                }
+            }
 
             // Notify {@link TermuxSessionsListViewController} that sessions list has been updated if
             // activity in is foreground
@@ -784,7 +839,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
 
         // Set pending intent to be launched when notification is clicked
         Intent notificationIntent = TermuxActivity.newInstance(this);
-        PendingIntent contentIntent = PendingIntent.getActivity(this, 0, notificationIntent, 0);
+        PendingIntent contentIntent = PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
 
         // Set notification text
@@ -827,7 +882,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
 
         // Set Exit button action
         Intent exitIntent = new Intent(this, TermuxService.class).setAction(TERMUX_SERVICE.ACTION_STOP_SERVICE);
-        builder.addAction(android.R.drawable.ic_delete, res.getString(R.string.notification_action_exit), PendingIntent.getService(this, 0, exitIntent, 0));
+        builder.addAction(android.R.drawable.ic_delete, res.getString(R.string.notification_action_exit), PendingIntent.getService(this, 0, exitIntent, PendingIntent.FLAG_IMMUTABLE));
 
 
         // Set Wakelock button actions
@@ -835,7 +890,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         Intent toggleWakeLockIntent = new Intent(this, TermuxService.class).setAction(newWakeAction);
         String actionTitle = res.getString(wakeLockHeld ? R.string.notification_action_wake_unlock : R.string.notification_action_wake_lock);
         int actionIcon = wakeLockHeld ? android.R.drawable.ic_lock_idle_lock : android.R.drawable.ic_lock_lock;
-        builder.addAction(actionIcon, actionTitle, PendingIntent.getService(this, 0, toggleWakeLockIntent, 0));
+        builder.addAction(actionIcon, actionTitle, PendingIntent.getService(this, 0, toggleWakeLockIntent, PendingIntent.FLAG_IMMUTABLE));
 
 
         return builder.build();

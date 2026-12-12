@@ -243,10 +243,21 @@ public class RunCommandService extends Service {
         }
 
         // Start TERMUX_SERVICE and pass it execution intent
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            this.startForegroundService(execIntent);
-        } else {
-            this.startService(execIntent);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                this.startForegroundService(execIntent);
+            } else {
+                this.startService(execIntent);
+            }
+        } catch (Exception e) {
+            // Android 12+ may refuse to start the foreground service while the
+            // app is in background. Report the failure to the caller instead of
+            // crashing the service.
+            errmsg = this.getString(R.string.error_termux_service_start_failed_bg);
+            Logger.logStackTraceWithMessage(LOG_TAG, errmsg, e);
+            executionCommand.setStateFailed(Errno.ERRNO_FAILED.getCode(), errmsg);
+            TermuxPluginUtils.processPluginExecutionCommandError(this, LOG_TAG, executionCommand, false);
+            return stopService();
         }
 
         return stopService();

@@ -21,7 +21,7 @@ It matches upstream behavior as far as the tests can tell. The port was checked 
 
 The CI runs the host tests on every push that touches the code, so a broken port shows up before a release.
 
-Two things are still not perfect. Combining marks are counted per code point instead of UTF-16 units, which the ported tests document. And `TerminalSession` still releases its native handle from `finalize()`; the service shuts sessions down first, so it works, but a real `close()` would be cleaner.
+One minor difference remains: combining marks are counted per code point instead of UTF-16 units, which the ported tests document. Both `TerminalSession` and `TerminalEmulator` implement `AutoCloseable` and release their native handles deterministically when sessions exit or are removed.
 
 ## Building
 

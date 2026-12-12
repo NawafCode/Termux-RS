@@ -31,6 +31,15 @@ import java.util.List;
  */
 public class TermuxSession {
 
+    /**
+     * Environment variable understood by the native terminal core
+     * ({@code native/crates/termux-core/src/pty.rs}). When set for the default
+     * login shell, a failure to execute it (permission denied, missing file)
+     * makes the core fall back to the given system shell.
+     */
+    public static final String ENV_EXEC_FALLBACK = "TERMUX_APP_EXEC_FALLBACK";
+
+
     private final TerminalSession mTerminalSession;
     private final ExecutionCommand mExecutionCommand;
     private final TermuxSessionClient mTermuxSessionClient;
@@ -138,6 +147,15 @@ public class TermuxSession {
             executionCommand);
         if (additionalEnvironment != null)
             environment.putAll(additionalEnvironment);
+
+        // On some devices (e.g. Samsung One UI on Android 15+) the SELinux policy
+        // denies executing files from the app data directory for apps targeting
+        // SDK 34+. If the default login shell therefore fails to start, the native
+        // core prints the diagnostic and falls back to the system shell so that
+        // the terminal remains usable instead of the session dying instantly.
+        if (isLoginShell)
+            environment.put(ENV_EXEC_FALLBACK, "/system/bin/sh");
+
         List<String> environmentList = ShellEnvironmentUtils.convertEnvironmentToEnviron(environment);
         Collections.sort(environmentList);
         String[] environmentArray = environmentList.toArray(new String[0]);
