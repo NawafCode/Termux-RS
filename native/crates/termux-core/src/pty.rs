@@ -349,7 +349,12 @@ unsafe fn exec_child(
 
     let slave = libc::open(slave_path, libc::O_RDWR);
     if slave < 0 {
-        write_literal(libc::STDERR_FILENO, b"open(pty slave) failed\n");
+        let errno = last_os_error();
+        write_literal(libc::STDERR_FILENO, b"open(pty slave) failed: errno=");
+        write_errno(libc::STDERR_FILENO, errno);
+        write_literal(libc::STDERR_FILENO, b" (");
+        write_literal(libc::STDERR_FILENO, errno_description(errno));
+        write_literal(libc::STDERR_FILENO, b")\n");
         libc::_exit(1);
     }
 
@@ -381,11 +386,134 @@ unsafe fn exec_child(
     libc::execvp(command, argv);
 
     // execvp only returns when the command could not be run. Report the
-    // failure on the terminal, like the C implementation did.
+    // failure and the errno on the terminal, like the C implementation did.
+    let errno = last_os_error();
     write_literal(libc::STDERR_FILENO, b"exec(\"");
     write_c_string(libc::STDERR_FILENO, command);
-    write_literal(libc::STDERR_FILENO, b"\") failed\n");
+    write_literal(libc::STDERR_FILENO, b"\") failed: errno=");
+    write_errno(libc::STDERR_FILENO, errno);
+    write_literal(libc::STDERR_FILENO, b" (");
+    write_literal(libc::STDERR_FILENO, errno_description(errno));
+    write_literal(libc::STDERR_FILENO, b")\n");
+
+    // Java sets TERMUX_APP_EXEC_FALLBACK only for the default login shell.
+    // When running it is refused (e.g. device SELinux policy blocks executing
+    // files from the app data directory) or it does not exist, fall back to
+    // the system shell so the terminal remains usable. Arbitrary commands are
+    // never replaced: they simply fail with the diagnostic above.
+    let fallback = find_env_value(env, b"TERMUX_APP_EXEC_FALLBACK");
+    if !fallback.is_null()
+        && *fallback != 0
+        && (errno == libc::EACCES || errno == libc::ENOENT || errno == libc::ENOEXEC)
+    {
+        let fallback_argv = [fallback, ptr::null()];
+        libc::execvp(fallback, fallback_argv.as_ptr());
+
+        let fallback_errno = last_os_error();
+        write_literal(libc::STDERR_FILENO, b"fallback exec(\"");
+        write_c_string(libc::STDERR_FILENO, fallback);
+        write_literal(libc::STDERR_FILENO, b"\") failed: errno=");
+        write_errno(libc::STDERR_FILENO, fallback_errno);
+        write_literal(libc::STDERR_FILENO, b" (");
+        write_literal(libc::STDERR_FILENO, errno_description(fallback_errno));
+        write_literal(libc::STDERR_FILENO, b")\n");
+    }
     libc::_exit(1);
+}
+
+/// Async-signal-safe human-readable descriptions for common `open`/`exec`
+/// errno values. Avoids `libc::strerror`, which is not async-signal-safe and
+/// must not be called between `fork` and `exec` in a multithreaded process.
+fn errno_description(errno: i32) -> &'static [u8] {
+    match errno {
+        libc::EPERM => b"Operation not permitted",
+        libc::ENOENT => b"No such file or directory",
+        libc::EIO => b"I/O error",
+        libc::ENXIO => b"No such device or address",
+        libc::E2BIG => b"Argument list too long",
+        libc::ENOEXEC => b"Exec format error",
+        libc::EBADF => b"Bad file descriptor",
+        libc::ENOMEM => b"Out of memory",
+        libc::EACCES => b"Permission denied",
+        libc::EFAULT => b"Bad address",
+        libc::ENOTDIR => b"Not a directory",
+        libc::EISDIR => b"Is a directory",
+        libc::EINVAL => b"Invalid argument",
+        libc::ENFILE => b"File table overflow",
+        libc::EMFILE => b"Too many open files",
+        libc::ETXTBSY => b"Text file busy",
+        libc::ENAMETOOLONG => b"File name too long",
+        libc::ELOOP => b"Too many symbolic links",
+        _ => b"OS error",
+    }
+}
+
+/// Returns a pointer to the value of `name=` in the NUL-terminated `env`
+/// pointer array, or null when there is no such entry. Allocation-free so it
+/// is safe to call in the post-fork child.
+///
+/// # Safety
+///
+/// `env` must be null or point to a NUL-terminated array of NUL-terminated
+/// strings, and `name` must be non-empty and contain no `=`.
+unsafe fn find_env_value(env: *const *mut c_char, name: &[u8]) -> *const c_char {
+    if env.is_null() {
+        return ptr::null();
+    }
+    let mut index = 0usize;
+    loop {
+        let entry = *env.add(index);
+        if entry.is_null() {
+            return ptr::null();
+        }
+        let mut position = 0usize;
+        let mut matches = true;
+        while position < name.len() {
+            let byte = *entry.add(position);
+            if byte == 0 || byte != name[position] as c_char {
+                matches = false;
+                break;
+            }
+            position += 1;
+        }
+        if matches && *entry.add(position) == b'=' as c_char {
+            return entry.add(position + 1);
+        }
+        index += 1;
+    }
+}
+
+/// Reads the current errno without allocating, so it is safe to call in the
+/// post-fork child where the Rust allocator may be in an inconsistent state.
+fn last_os_error() -> i32 {
+    std::io::Error::last_os_error().raw_os_error().unwrap_or(0)
+}
+
+/// Writes a decimal representation of `value` with plain `write(2)` calls.
+///
+/// # Safety
+///
+/// Only used in the post-fork child where no allocation is allowed.
+unsafe fn write_errno(fd: c_int, mut value: i32) {
+    let negative = value < 0;
+    let mut digits = [0u8; 16];
+    let mut count = 0usize;
+    if value == 0 {
+        write_literal(fd, b"0");
+        return;
+    }
+    while value != 0 {
+        digits[count] = b'0' + (value % 10).unsigned_abs() as u8;
+        count += 1;
+        value /= 10;
+    }
+    if negative {
+        write_literal(fd, b"-");
+    }
+    while count > 0 {
+        count -= 1;
+        let _ = libc::write(fd, &digits[count] as *const u8 as *const libc::c_void, 1);
+    }
 }
 
 /// Writes all bytes with `write(2)`, ignoring transient failures.

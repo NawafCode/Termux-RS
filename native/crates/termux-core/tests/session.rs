@@ -260,3 +260,26 @@ fn resizes_the_pty_window() {
     assert_eq!(exit_status, 0);
     assert_eq!(normalize(&output).trim(), "40 100");
 }
+
+#[test]
+fn shutdown_unblocks_stalled_writer_and_kills_grandchildren() {
+    // Spawn a shell that starts a long-lived grandchild holding the slave PTY
+    // and never reads stdin; flood the writer with data larger than the kernel
+    // PTY buffer and verify shutdown still returns promptly.
+    let (session, events) = spawn_session("sleep 30 & sleep 30");
+
+    let chunk = vec![b'a'; 64 * 1024];
+    for _ in 0..8 {
+        let _ = session.write(&chunk);
+    }
+
+    let start = Instant::now();
+    session.shutdown();
+    assert!(
+        start.elapsed() < Duration::from_secs(3),
+        "shutdown stalled for {:?}",
+        start.elapsed()
+    );
+    wait_for_closed(&events);
+    assert!(session.is_closed());
+}

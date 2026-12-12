@@ -163,4 +163,54 @@ mod tests {
         assert_eq!(zero_width_chars_count(&text, 4, 9), 0);
         assert_eq!(zero_width_chars_count(&text, 9, 10), 0);
     }
+
+    #[test]
+    fn tables_match_java_wcwidth_source() {
+        let java_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../terminal-emulator/src/main/java/com/termux/terminal/WcWidth.java");
+        let Ok(src) = std::fs::read_to_string(&java_path) else {
+            return;
+        };
+
+        fn parse_java_table(src: &str, name: &str) -> Vec<(u32, u32)> {
+            let marker = format!("int[][] {name}");
+            let start = src
+                .find(&marker)
+                .unwrap_or_else(|| panic!("missing {name} in WcWidth.java"));
+            let body_start = start + src[start..].find('{').unwrap() + 1;
+            let body_end = body_start + src[body_start..].find("};").unwrap();
+            let body = &src[body_start..body_end];
+            let mut pairs = Vec::new();
+            let mut cursor = body;
+            while let Some(open) = cursor.find('{') {
+                cursor = &cursor[open + 1..];
+                let close = cursor.find('}').unwrap();
+                let entry = &cursor[..close];
+                let mut parts = entry.split(',').map(|p| {
+                    let s = p.trim();
+                    let hex = s
+                        .strip_prefix("0x")
+                        .or_else(|| s.strip_prefix("0X"))
+                        .unwrap();
+                    u32::from_str_radix(hex, 16).unwrap()
+                });
+                let lo = parts.next().unwrap();
+                let hi = parts.next().unwrap();
+                pairs.push((lo, hi));
+                cursor = &cursor[close + 1..];
+            }
+            pairs
+        }
+
+        assert_eq!(
+            parse_java_table(&src, "ZERO_WIDTH"),
+            ZERO_WIDTH,
+            "ZERO_WIDTH out of sync with WcWidth.java — re-run native/tools/generate_wcwidth_tables.py"
+        );
+        assert_eq!(
+            parse_java_table(&src, "WIDE_EASTASIAN"),
+            WIDE_EASTASIAN,
+            "WIDE_EASTASIAN out of sync with WcWidth.java — re-run native/tools/generate_wcwidth_tables.py"
+        );
+    }
 }

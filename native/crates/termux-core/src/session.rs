@@ -26,7 +26,7 @@
 //! destructor of the owning handle.
 
 use std::io;
-use std::os::fd::{AsRawFd, RawFd};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -57,9 +57,10 @@ pub enum SessionEvent {
 /// session can be shared as an `Arc` between the IO threads and the embedder.
 pub struct TerminalSession {
     /// The PTY master descriptor; dropped (and closed) on shutdown.
-    master: Mutex<Option<std::os::fd::OwnedFd>>,
-    /// The cancellation descriptor waking the reader thread; closed on shutdown.
-    cancel_fd: i32,
+    master: Mutex<Option<OwnedFd>>,
+    /// The cancellation descriptor waking the reader and writer threads;
+    /// dropped (and closed) on shutdown after joining the IO threads.
+    cancel_fd: Mutex<Option<OwnedFd>>,
     /// The writer channel; released on shutdown so the writer thread exits.
     writer_tx: Mutex<Option<Sender<Vec<u8>>>>,
     /// The child process id, or -1 once the waiter has reaped it.
@@ -75,38 +76,46 @@ pub struct TerminalSession {
     events_tx: Sender<SessionEvent>,
     events_rx: Mutex<Receiver<SessionEvent>>,
     /// Set on the first shutdown; makes it idempotent.
-    closed: AtomicBool,
+    closed: Arc<AtomicBool>,
     threads: Mutex<Option<Vec<JoinHandle<()>>>>,
 }
 
 impl TerminalSession {
     /// Takes ownership of the PTY master descriptor and starts the three IO
     /// threads. The given process id must belong to the PTY's child process.
-    pub fn new(master: std::os::fd::OwnedFd, pid: i32) -> io::Result<Self> {
+    pub fn new(master: OwnedFd, pid: i32) -> io::Result<Self> {
         let master_fd = master.as_raw_fd();
+        set_nonblocking(master_fd)?;
         let cancel_fd = create_cancel_descriptor()?;
+        let cancel_raw = cancel_fd.as_raw_fd();
         let (writer_tx, writer_rx) = mpsc::channel::<Vec<u8>>();
         let (events_tx, events_rx) = mpsc::channel();
         let pid = Arc::new(AtomicI32::new(pid));
         let exit_status = Arc::new(AtomicI32::new(0));
         let input = Arc::new(ByteQueue::new(INPUT_QUEUE_SIZE));
+        let closed = Arc::new(AtomicBool::new(false));
 
         let threads = vec![
-            start_reader(master_fd, cancel_fd, input.clone(), events_tx.clone()),
-            start_writer(master_fd, writer_rx),
-            start_waiter(pid.clone(), exit_status.clone(), events_tx.clone()),
+            start_reader(master_fd, cancel_raw, input.clone(), events_tx.clone()),
+            start_writer(master_fd, cancel_raw, writer_rx),
+            start_waiter(
+                pid.clone(),
+                exit_status.clone(),
+                closed.clone(),
+                events_tx.clone(),
+            ),
         ];
 
         Ok(Self {
             master: Mutex::new(Some(master)),
-            cancel_fd,
+            cancel_fd: Mutex::new(Some(cancel_fd)),
             writer_tx: Mutex::new(Some(writer_tx)),
             pid,
             exit_status,
             input,
             events_tx,
             events_rx: Mutex::new(events_rx),
-            closed: AtomicBool::new(false),
+            closed,
             threads: Mutex::new(Some(threads)),
         })
     }
@@ -183,11 +192,11 @@ impl TerminalSession {
         }
     }
 
-    /// Sends SIGKILL to the shell process if it is still running.
+    /// Sends SIGKILL to the shell process group (and process) if it is still running.
     pub fn finish(&self) {
         let pid = self.pid.load(Ordering::SeqCst);
         if pid > 0 {
-            let _ = unsafe { libc::kill(pid, libc::SIGKILL) };
+            kill_session_process(pid);
         }
     }
 
@@ -198,31 +207,36 @@ impl TerminalSession {
             return;
         }
 
-        // Kill the child so the waiter unblocks.
+        // Unblock any thread waiting in wait_event before killing the child so
+        // Closed is not raced by a late Exited event.
+        let _ = self.events_tx.send(SessionEvent::Closed);
+
+        // Kill the child process group so the waiter unblocks and no grandchild
+        // keeps the slave PTY open.
         let pid = self.pid.load(Ordering::SeqCst);
         if pid > 0 {
-            let _ = unsafe { libc::kill(pid, libc::SIGKILL) };
+            kill_session_process(pid);
         }
 
         // Close the input queue so a reader blocked on a full queue (the main
         // thread may be the one draining it, right now) wakes up and exits.
         self.input.close();
 
-        // Wake the reader thread.
-        let value: u64 = 1;
-        let _ = unsafe {
-            libc::write(
-                self.cancel_fd,
-                (&value as *const u64).cast(),
-                std::mem::size_of::<u64>(),
-            )
-        };
+        // Wake the reader and writer threads. Because eventfd stays readable
+        // until read, both poll loops observe POLLIN and exit immediately.
+        if let Some(cancel) = self.cancel_fd.lock().unwrap().as_ref() {
+            let value: u64 = 1;
+            let _ = unsafe {
+                libc::write(
+                    cancel.as_raw_fd(),
+                    (&value as *const u64).cast(),
+                    std::mem::size_of::<u64>(),
+                )
+            };
+        }
 
-        // Release the writer channel so the writer thread exits.
+        // Release the writer channel so the writer thread exits if idle.
         self.writer_tx.lock().unwrap().take();
-
-        // Unblock any thread waiting in wait_event.
-        let _ = self.events_tx.send(SessionEvent::Closed);
 
         // Join all IO threads.
         if let Some(threads) = self.threads.lock().unwrap().take() {
@@ -231,9 +245,9 @@ impl TerminalSession {
             }
         }
 
-        // Close the descriptors. The master is dropped here and closed.
+        // Close the descriptors now that no IO thread references them.
         self.master.lock().unwrap().take();
-        pty::close(self.cancel_fd);
+        self.cancel_fd.lock().unwrap().take();
     }
 }
 
@@ -243,13 +257,41 @@ impl Drop for TerminalSession {
     }
 }
 
-/// Creates the cancellation descriptor (an eventfd) used to wake the reader.
-fn create_cancel_descriptor() -> io::Result<i32> {
+/// Kills the child's process group (created by `setsid` in `pty::spawn`) as
+/// well as the direct pid in case it has not entered the new session yet.
+fn kill_session_process(pid: i32) {
+    // SAFETY: `kill(2)` is safe for any positive pid / negated pgid.
+    unsafe {
+        let _ = libc::kill(-pid, libc::SIGKILL);
+        let _ = libc::kill(pid, libc::SIGKILL);
+    }
+}
+
+/// Enables `O_NONBLOCK` on the PTY master descriptor so `read`/`write` after
+/// `poll` never block indefinitely (preventing ANR on shutdown). Does not
+/// affect the child's slave descriptor.
+fn set_nonblocking(fd: RawFd) -> io::Result<()> {
+    // SAFETY: `fcntl(F_GETFL/F_SETFL)` operates on a valid descriptor owned by
+    // the caller.
+    let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+    if flags < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    if unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// Creates the cancellation descriptor (an eventfd) used to wake the reader
+/// and writer threads.
+fn create_cancel_descriptor() -> io::Result<OwnedFd> {
     let fd = unsafe { libc::eventfd(0, libc::EFD_CLOEXEC) };
     if fd < 0 {
         return Err(io::Error::last_os_error());
     }
-    Ok(fd)
+    // SAFETY: `eventfd` returned a fresh valid descriptor.
+    Ok(unsafe { OwnedFd::from_raw_fd(fd) })
 }
 
 /// Spawns the reader thread: PTY input into the queue, then an
@@ -278,6 +320,9 @@ fn start_reader(
             ];
             let result = unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, -1) };
             if result < 0 {
+                if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
+                    continue;
+                }
                 break;
             }
             if (fds[1].revents & libc::POLLIN) != 0 {
@@ -301,18 +346,64 @@ fn start_reader(
                         break;
                     }
                 }
-                _ => break,
+                _ => {
+                    let error = io::Error::last_os_error();
+                    if matches!(
+                        error.kind(),
+                        io::ErrorKind::Interrupted | io::ErrorKind::WouldBlock
+                    ) {
+                        continue;
+                    }
+                    break;
+                }
             }
         }
     })
 }
 
 /// Spawns the writer thread: bytes from the channel are written to the PTY.
-fn start_writer(master_fd: RawFd, writer_rx: Receiver<Vec<u8>>) -> JoinHandle<()> {
+/// Polls `master_fd` together with `cancel_fd` so a stalled PTY write never
+/// blocks `shutdown()`.
+fn start_writer(
+    master_fd: RawFd,
+    cancel_fd: RawFd,
+    writer_rx: Receiver<Vec<u8>>,
+) -> JoinHandle<()> {
     std::thread::spawn(move || {
-        while let Ok(data) = writer_rx.recv() {
+        'outer: while let Ok(data) = writer_rx.recv() {
             let mut written = 0;
             while written < data.len() {
+                let mut fds = [
+                    libc::pollfd {
+                        fd: master_fd,
+                        events: libc::POLLOUT,
+                        revents: 0,
+                    },
+                    libc::pollfd {
+                        fd: cancel_fd,
+                        events: libc::POLLIN,
+                        revents: 0,
+                    },
+                ];
+                let poll_result =
+                    unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, -1) };
+                if poll_result < 0 {
+                    if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
+                        continue;
+                    }
+                    break 'outer;
+                }
+                if (fds[1].revents & libc::POLLIN) != 0 {
+                    // Shutdown requested.
+                    break 'outer;
+                }
+                if (fds[0].revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL)) != 0 {
+                    break 'outer;
+                }
+                if (fds[0].revents & libc::POLLOUT) == 0 {
+                    continue;
+                }
+
                 let result = unsafe {
                     libc::write(
                         master_fd,
@@ -322,7 +413,17 @@ fn start_writer(master_fd: RawFd, writer_rx: Receiver<Vec<u8>>) -> JoinHandle<()
                 };
                 match result {
                     n if n > 0 => written += n as usize,
-                    _ => break, // EIO (child gone) or a shutdown race.
+                    0 => break 'outer,
+                    _ => {
+                        let error = io::Error::last_os_error();
+                        if matches!(
+                            error.kind(),
+                            io::ErrorKind::Interrupted | io::ErrorKind::WouldBlock
+                        ) {
+                            continue;
+                        }
+                        break 'outer; // EIO (child gone) or a shutdown race.
+                    }
                 }
             }
         }
@@ -333,6 +434,7 @@ fn start_writer(master_fd: RawFd, writer_rx: Receiver<Vec<u8>>) -> JoinHandle<()
 fn start_waiter(
     pid: Arc<AtomicI32>,
     exit_status: Arc<AtomicI32>,
+    closed: Arc<AtomicBool>,
     events: Sender<SessionEvent>,
 ) -> JoinHandle<()> {
     std::thread::spawn(move || {
@@ -341,7 +443,9 @@ fn start_waiter(
             let status = pty::wait_for(original);
             exit_status.store(status, Ordering::SeqCst);
             pid.store(-1, Ordering::SeqCst);
-            let _ = events.send(SessionEvent::Exited(status));
+            if !closed.load(Ordering::SeqCst) {
+                let _ = events.send(SessionEvent::Exited(status));
+            }
         }
     })
 }

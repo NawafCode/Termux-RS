@@ -192,7 +192,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionWrite(
 /// Updates the PTY window size (best effort).
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_sessionResize(
-    mut env: JNIEnv,
+    _env: JNIEnv,
     _class: JClass,
     session: jlong,
     rows: jint,
@@ -200,38 +200,38 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionResize(
     cell_width: jint,
     cell_height: jint,
 ) {
-    let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
-        let entry = lookup(session)?;
-        entry.resize(
-            rows.max(0) as u16,
-            columns.max(0) as u16,
-            cell_width.max(0) as u16,
-            cell_height.max(0) as u16,
-        );
+    if session == 0 {
+        return;
+    }
+    let _ = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
+        if let Ok(entry) = lookup(session) {
+            entry.resize(
+                rows.max(0) as u16,
+                columns.max(0) as u16,
+                cell_width.max(0) as u16,
+                cell_height.max(0) as u16,
+            );
+        }
         Ok(())
     }));
-
-    if let Ok(Err(message)) = result {
-        throw_runtime(&mut env, &message);
-    }
 }
 
 /// Sends SIGKILL to the shell process if it is still running.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_sessionFinish(
-    mut env: JNIEnv,
+    _env: JNIEnv,
     _class: JClass,
     session: jlong,
 ) {
-    let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
-        let entry = lookup(session)?;
-        entry.finish();
+    if session == 0 {
+        return;
+    }
+    let _ = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
+        if let Ok(entry) = lookup(session) {
+            entry.finish();
+        }
         Ok(())
     }));
-
-    if let Ok(Err(message)) = result {
-        throw_runtime(&mut env, &message);
-    }
 }
 
 /// The child process id, or -1 once it has been reaped.
@@ -287,9 +287,13 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionShutdown(
     _class: JClass,
     session: jlong,
 ) {
+    if session == 0 {
+        return;
+    }
     let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
-        let entry = lookup(session)?;
-        entry.shutdown();
+        if let Ok(entry) = lookup(session) {
+            entry.shutdown();
+        }
         Ok(())
     }));
 
@@ -298,20 +302,25 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionShutdown(
     }
 }
 
-/// Shuts the session down and removes it from the registry.
+/// Shuts the session down and removes it from the registry. Idempotent:
+/// destroying an already-destroyed or zero handle is a no-op.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_sessionDestroy(
     mut env: JNIEnv,
     _class: JClass,
     session: jlong,
 ) {
+    if session == 0 {
+        return;
+    }
     let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
-        let entry = lookup(session)?;
-        entry.shutdown();
-        registry()
+        let entry = registry()
             .lock()
             .map_err(|_| "the session registry lock is poisoned".to_string())?
             .remove(&session);
+        if let Some(entry) = entry {
+            entry.shutdown();
+        }
         Ok(())
     }));
 

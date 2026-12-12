@@ -14,17 +14,26 @@
 //! `TerminalEmulator` (`Java_com_termux_terminal_JNI_emulator*` and
 //! `Java_com_termux_terminal_JNI_createEmulator`).
 
+mod android_log;
 mod emulator;
 mod session;
 
+use std::ffi::c_void;
 use std::os::fd::{IntoRawFd, RawFd};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use jni::objects::{JByteArray, JClass, JIntArray, JObjectArray, JString};
-use jni::sys::jint;
+use jni::sys::{jint, JavaVM, JNI_VERSION_1_6};
 use jni::JNIEnv;
 
 use termux_core::pty::{self, SpawnOptions};
+
+/// Initializes the native library when loaded by ART (`System.loadLibrary("termux")`).
+#[no_mangle]
+pub extern "system" fn JNI_OnLoad(_vm: *mut JavaVM, _reserved: *mut c_void) -> jint {
+    android_log::init();
+    JNI_VERSION_1_6
+}
 
 /// Java exception class used by the original native code for every failure.
 const RUNTIME_EXCEPTION: &str = "java/lang/RuntimeException";
@@ -41,6 +50,9 @@ fn throw_runtime(env: &mut JNIEnv, message: &str) {
 /// string, which cannot represent supplementary code points as valid UTF-8.
 /// Asking the JVM for `String.getBytes()` avoids that mismatch and matches the
 /// conversion the original `local-socket.cpp` helper used.
+///
+/// The temporary `byte[]` local reference is deleted before returning so loops
+/// over large string arrays cannot overflow ART's local reference table.
 fn read_java_string(env: &mut JNIEnv, value: &JString) -> Result<String, String> {
     if value.as_raw().is_null() {
         return Err("received a null Java string".to_string());
@@ -49,18 +61,24 @@ fn read_java_string(env: &mut JNIEnv, value: &JString) -> Result<String, String>
     let result = env
         .call_method(value, "getBytes", "()[B", &[])
         .map_err(|error| format!("String.getBytes() failed: {error}"))?;
-    let bytes = result
+    let bytes_obj = result
         .l()
         .map_err(|error| format!("String.getBytes() returned a non-object: {error}"))?;
-    let bytes: JByteArray = bytes.into();
-    let bytes = env
-        .convert_byte_array(&bytes)
-        .map_err(|error| format!("failed to read String.getBytes() result: {error}"))?;
+    let bytes_array: JByteArray = bytes_obj.into();
+    let converted = env
+        .convert_byte_array(&bytes_array)
+        .map_err(|error| format!("failed to read String.getBytes() result: {error}"));
+    let _ = env.delete_local_ref(bytes_array);
+    let bytes = converted?;
 
     String::from_utf8(bytes).map_err(|error| format!("Java string is not valid UTF-8: {error}"))
 }
 
 /// Reads a Java `String[]`, treating a null array as empty.
+///
+/// Deletes each element's JNI local reference as soon as it is converted so
+/// large environment arrays (250+ entries) cannot overflow the 512-entry JNI
+/// local reference table on Android API 21–25.
 fn read_string_array(env: &mut JNIEnv, array: &JObjectArray) -> Result<Vec<String>, String> {
     if array.as_raw().is_null() {
         return Ok(Vec::new());
@@ -82,7 +100,9 @@ fn read_string_array(env: &mut JNIEnv, array: &JObjectArray) -> Result<Vec<Strin
         }
 
         let element = JString::from(element);
-        values.push(read_java_string(env, &element)?);
+        let read_result = read_java_string(env, &element);
+        let _ = env.delete_local_ref(element);
+        values.push(read_result?);
     }
 
     Ok(values)

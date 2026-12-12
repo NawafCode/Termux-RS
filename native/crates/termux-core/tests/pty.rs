@@ -179,3 +179,46 @@ fn reports_a_missing_working_directory_but_still_runs() {
     assert_eq!(pty::wait_for(pid), 0);
     assert!(normalize(&output).contains("chdir(\"/definitely/not/a/directory\") failed"));
 }
+
+#[test]
+fn falls_back_to_env_shell_when_command_is_missing() {
+    let mut options = options("ignored");
+    options.command = "/definitely/not/a/shell".to_string();
+    options.args = vec!["-login".to_string()];
+    options
+        .env
+        .push("TERMUX_APP_EXEC_FALLBACK=/bin/sh".to_string());
+
+    let (mut master, pid) = spawn_with(options);
+    master
+        .write_all(b"echo fallback-active; exit 0\n")
+        .expect("write to fallback shell");
+    let output = read_until_eof(&mut master);
+
+    assert_eq!(pty::wait_for(pid), 0);
+    let text = normalize(&output);
+    assert!(
+        text.contains("exec(\"/definitely/not/a/shell\") failed: errno="),
+        "missing exec diagnostic in output: {text:?}"
+    );
+    assert!(
+        text.contains("fallback-active"),
+        "fallback shell did not run; output: {text:?}"
+    );
+}
+
+#[test]
+fn ignores_empty_exec_fallback() {
+    let mut options = options("ignored");
+    options.command = "/definitely/not/a/shell".to_string();
+    options.args = vec!["-login".to_string()];
+    options.env.push("TERMUX_APP_EXEC_FALLBACK=".to_string());
+
+    let (mut master, pid) = spawn_with(options);
+    let output = read_until_eof(&mut master);
+
+    assert_eq!(pty::wait_for(pid), 1);
+    let text = normalize(&output);
+    assert!(text.contains("exec(\"/definitely/not/a/shell\") failed: errno="));
+    assert!(!text.contains("fallback exec"));
+}
