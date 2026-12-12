@@ -3,6 +3,7 @@ package com.termux.terminal;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A terminal emulator writing to a {@link TerminalOutput}.
@@ -14,7 +15,7 @@ import java.util.Objects;
  * that may produce them, which preserves the synchronous
  * {@link TerminalOutput} contract.
  */
-public final class TerminalEmulator {
+public final class TerminalEmulator implements AutoCloseable {
 
     /**
      * Button codes to be used when calling {@link #sendMouseEvent(int, int, int, boolean)}.
@@ -53,8 +54,11 @@ public final class TerminalEmulator {
     /** The current terminal colors, normally from the theme but settable with OSC 4. */
     public final TerminalColors mColors = new TerminalColors();
 
-    /** The native emulator handle, 0 if creation failed. */
-    private final long mNativeEmulator;
+    /** Last color table pushed to or pulled from the native emulator to avoid redundant JNI copies. */
+    private final int[] mSyncedColors = new int[TextStyle.NUM_INDEXED_COLORS];
+
+    /** The native emulator handle, 0 if creation failed or after {@link #close}. */
+    private final AtomicLong mNativeEmulator = new AtomicLong(0);
 
     /** Where output bytes and callbacks are delivered. */
     private final TerminalOutput mSession;
@@ -93,23 +97,44 @@ public final class TerminalEmulator {
         mCellWidthPixels = cellWidthPixels;
         mCellHeightPixels = cellHeightPixels;
 
-        int totalRows = (transcriptRows == null) ? DEFAULT_TERMINAL_TRANSCRIPT_ROWS : transcriptRows;
-        mNativeEmulator = JNI.createEmulator(columns, rows, totalRows, cellWidthPixels, cellHeightPixels);
-        if (mNativeEmulator == 0) {
+        int totalRows = (transcriptRows != null
+            && transcriptRows >= TERMINAL_TRANSCRIPT_ROWS_MIN
+            && transcriptRows <= TERMINAL_TRANSCRIPT_ROWS_MAX)
+            ? transcriptRows : DEFAULT_TERMINAL_TRANSCRIPT_ROWS;
+        long handle = JNI.createEmulator(columns, rows, totalRows, cellWidthPixels, cellHeightPixels);
+        if (handle == 0) {
             throw new IllegalStateException("Failed to create the native terminal emulator");
         }
+        mNativeEmulator.set(handle);
 
         mScreen = new TerminalBuffer(this, totalRows);
-        mTitle = JNI.emulatorGetTitle(mNativeEmulator);
-        mLastCursorEnabled = JNI.emulatorIsCursorEnabled(mNativeEmulator);
+        mTitle = JNI.emulatorGetTitle(handle);
+        mLastCursorEnabled = JNI.emulatorIsCursorEnabled(handle);
         syncColorsFromNative();
         setCursorStyle();
+    }
+
+    /**
+     * Deterministically frees the native emulator (screen buffer, transcript
+     * and loaded Sixel/iTerm images). Idempotent.
+     */
+    @Override
+    public void close() {
+        long handle = mNativeEmulator.getAndSet(0);
+        if (handle != 0) {
+            JNI.destroyEmulator(handle);
+        }
+    }
+
+    /** Whether {@link #close()} has already released the native emulator. */
+    public boolean isClosed() {
+        return mNativeEmulator.get() == 0;
     }
 
     @Override
     protected void finalize() throws Throwable {
         try {
-            JNI.destroyEmulator(mNativeEmulator);
+            close();
         } finally {
             super.finalize();
         }
@@ -117,7 +142,7 @@ public final class TerminalEmulator {
 
     /** The native emulator handle, used by {@link TerminalBuffer}. */
     long getNativeHandle() {
-        return mNativeEmulator;
+        return mNativeEmulator.get();
     }
 
     public void updateTerminalSessionClient(TerminalSessionClient client) {
@@ -146,7 +171,7 @@ public final class TerminalEmulator {
     }
 
     public boolean isAlternateBufferActive() {
-        return JNI.emulatorIsAlternateBufferActive(mNativeEmulator);
+        return JNI.emulatorIsAlternateBufferActive(getNativeHandle());
     }
 
     /**
@@ -158,8 +183,9 @@ public final class TerminalEmulator {
      * @param pressed     whether the button was pressed.
      */
     public void sendMouseEvent(int mouseButton, int column, int row, boolean pressed) {
-        JNI.emulatorSendMouseEvent(mNativeEmulator, mouseButton, column, row, pressed);
-        drainOutput();
+        long handle = getNativeHandle();
+        int flags = JNI.emulatorSendMouseEvent(handle, mouseButton, column, row, pressed);
+        drainOutput(handle, flags);
     }
 
     /** Inform the attached pty of the new size. */
@@ -172,70 +198,70 @@ public final class TerminalEmulator {
         }
         mColumns = columns;
         mRows = rows;
-        JNI.emulatorResize(mNativeEmulator, columns, rows, cellWidthPixels, cellHeightPixels);
-        drainOutput();
+        long handle = getNativeHandle();
+        int flags = JNI.emulatorResize(handle, columns, rows, cellWidthPixels, cellHeightPixels);
+        drainOutput(handle, flags);
     }
 
     public int getCursorRow() {
-        return JNI.emulatorGetCursorRow(mNativeEmulator);
+        return JNI.emulatorGetCursorRow(getNativeHandle());
     }
 
     public int getCursorCol() {
-        return JNI.emulatorGetCursorCol(mNativeEmulator);
+        return JNI.emulatorGetCursorCol(getNativeHandle());
     }
 
     public int getCursorStyle() {
-        return JNI.emulatorGetCursorStyle(mNativeEmulator);
+        return JNI.emulatorGetCursorStyle(getNativeHandle());
     }
 
-    /** Se the cursor style from the client, or the default if unset or invalid. */
+    /** Set the cursor style from the client, or the default if unset or invalid. */
     public void setCursorStyle() {
         Integer cursorStyle = (mClient == null) ? null : mClient.getTerminalCursorStyle();
         int style = (cursorStyle == null || !Arrays.asList(TERMINAL_CURSOR_STYLES_LIST).contains(cursorStyle))
             ? DEFAULT_TERMINAL_CURSOR_STYLE : cursorStyle;
-        JNI.emulatorSetCursorStyle(mNativeEmulator, style);
+        JNI.emulatorSetCursorStyle(getNativeHandle(), style);
     }
 
     public boolean isReverseVideo() {
-        return JNI.emulatorIsReverseVideo(mNativeEmulator);
+        return JNI.emulatorIsReverseVideo(getNativeHandle());
     }
 
     public boolean isCursorEnabled() {
-        return JNI.emulatorIsCursorEnabled(mNativeEmulator);
+        return JNI.emulatorIsCursorEnabled(getNativeHandle());
     }
 
     public boolean shouldCursorBeVisible() {
-        return JNI.emulatorShouldCursorBeVisible(mNativeEmulator);
+        return JNI.emulatorShouldCursorBeVisible(getNativeHandle());
     }
 
     public void setCursorBlinkingEnabled(boolean cursorBlinkingEnabled) {
-        JNI.emulatorSetCursorBlinkingEnabled(mNativeEmulator, cursorBlinkingEnabled);
+        JNI.emulatorSetCursorBlinkingEnabled(getNativeHandle(), cursorBlinkingEnabled);
     }
 
     public void setCursorBlinkState(boolean cursorBlinkState) {
-        JNI.emulatorSetCursorBlinkState(mNativeEmulator, cursorBlinkState);
+        JNI.emulatorSetCursorBlinkState(getNativeHandle(), cursorBlinkState);
     }
 
     public boolean isKeypadApplicationMode() {
-        return JNI.emulatorIsKeypadApplicationMode(mNativeEmulator);
+        return JNI.emulatorIsKeypadApplicationMode(getNativeHandle());
     }
 
     public boolean isCursorKeysApplicationMode() {
-        return JNI.emulatorIsCursorKeysApplicationMode(mNativeEmulator);
+        return JNI.emulatorIsCursorKeysApplicationMode(getNativeHandle());
     }
 
     /** Whether mouse tracking (DECSET 1000 and friends) is active. */
     public boolean isMouseTrackingActive() {
-        return JNI.emulatorIsMouseTrackingActive(mNativeEmulator);
+        return JNI.emulatorIsMouseTrackingActive(getNativeHandle());
     }
 
     /** Accepts bytes (typically from the pseudo-teletype) and processes them. */
     public void append(byte[] buffer, int length) {
-        // Push externally modified colors (e.g. mColors.reset()) to the
-        // native emulator before processing input.
-        JNI.emulatorSetColors(mNativeEmulator, mColors.mCurrentColors);
-        JNI.emulatorAppend(mNativeEmulator, buffer, length);
-        drainOutput();
+        long handle = getNativeHandle();
+        pushColorsIfModified(handle);
+        int flags = JNI.emulatorAppend(handle, buffer, length);
+        drainOutput(handle, flags);
     }
 
     /**
@@ -243,47 +269,49 @@ public final class TerminalEmulator {
      * a Java array (the fast path used by the session reader).
      */
     void append(ByteBuffer buffer, int length) {
-        JNI.emulatorSetColors(mNativeEmulator, mColors.mCurrentColors);
-        JNI.emulatorAppendBuffer(mNativeEmulator, buffer, length);
-        drainOutput();
+        long handle = getNativeHandle();
+        pushColorsIfModified(handle);
+        int flags = JNI.emulatorAppendBuffer(handle, buffer, length);
+        drainOutput(handle, flags);
     }
 
     /** The terminal scroll counter (bumped on scroll). */
     public int getScrollCounter() {
-        return JNI.emulatorGetScrollCounter(mNativeEmulator);
+        return JNI.emulatorGetScrollCounter(getNativeHandle());
     }
 
     public void clearScrollCounter() {
-        JNI.emulatorClearScrollCounter(mNativeEmulator);
+        JNI.emulatorClearScrollCounter(getNativeHandle());
     }
 
     public boolean isAutoScrollDisabled() {
-        return JNI.emulatorIsAutoScrollDisabled(mNativeEmulator);
+        return JNI.emulatorIsAutoScrollDisabled(getNativeHandle());
     }
 
     public void toggleAutoScrollDisabled() {
-        JNI.emulatorToggleAutoScrollDisabled(mNativeEmulator);
+        JNI.emulatorToggleAutoScrollDisabled(getNativeHandle());
     }
 
     public int getTopRow() {
-        return JNI.emulatorGetTopRow(mNativeEmulator);
+        return JNI.emulatorGetTopRow(getNativeHandle());
     }
 
     public void setTopRow(int topRow) {
-        JNI.emulatorSetTopRow(mNativeEmulator, topRow);
+        JNI.emulatorSetTopRow(getNativeHandle(), topRow);
     }
 
     /**
      * Reset state for terminal emulator state.
      */
     public void reset() {
-        JNI.emulatorReset(mNativeEmulator);
-        drainOutput();
+        long handle = getNativeHandle();
+        int flags = JNI.emulatorReset(handle);
+        drainOutput(handle, flags);
         syncColorsFromNative();
     }
 
     public String getSelectedText(int x1, int y1, int x2, int y2) {
-        return JNI.emulatorGetSelectedText(mNativeEmulator, x1, y1, x2, y2, true, false);
+        return JNI.emulatorGetSelectedText(getNativeHandle(), x1, y1, x2, y2, true, false);
     }
 
     /** The terminal session title as set through escape sequences, or null. */
@@ -296,56 +324,77 @@ public final class TerminalEmulator {
      * "\033[201~".
      */
     public void paste(String text) {
-        JNI.emulatorPaste(mNativeEmulator, text);
-        drainOutput();
+        long handle = getNativeHandle();
+        int flags = JNI.emulatorPaste(handle, text);
+        drainOutput(handle, flags);
     }
 
     @Override
     public String toString() {
+        if (isClosed()) return "TerminalEmulator[closed]";
         return "TerminalEmulator[size=" + mColumns + "x" + mRows + ", cursorRow=" + getCursorRow() + ", cursorCol=" + getCursorCol() + "]";
+    }
+
+    /** Pushes {@link #mColors} to the native emulator only when externally modified. */
+    private void pushColorsIfModified(long handle) {
+        if (!Arrays.equals(mColors.mCurrentColors, mSyncedColors)) {
+            JNI.emulatorSetColors(handle, mColors.mCurrentColors);
+            System.arraycopy(mColors.mCurrentColors, 0, mSyncedColors, 0, mSyncedColors.length);
+        }
     }
 
     /** Copies the current native color table into {@link #mColors}. */
     private void syncColorsFromNative() {
-        JNI.emulatorGetColors(mNativeEmulator, mColors.mCurrentColors);
+        JNI.emulatorGetColors(getNativeHandle(), mColors.mCurrentColors);
+        System.arraycopy(mColors.mCurrentColors, 0, mSyncedColors, 0, mSyncedColors.length);
     }
 
     /**
-     * Drains pending output bytes and callbacks from the native emulator.
-     * Must be called after every native operation that may produce output.
+     * Drains pending output bytes and callbacks indicated by the event bitmask
+     * returned from the preceding native operation.
      */
-    private void drainOutput() {
-        for (; ; ) {
-            int bytesRead = JNI.emulatorDrainOutput(mNativeEmulator, mOutputBuffer);
-            if (bytesRead <= 0) break;
-            byte[] bytes = new byte[bytesRead];
-            mOutputBuffer.position(0);
-            mOutputBuffer.get(bytes, 0, bytesRead);
-            mSession.write(bytes, 0, bytesRead);
+    private void drainOutput(long handle, int flags) {
+        if ((flags & JNI.EVENT_FLAG_HAS_OUTPUT) != 0) {
+            for (; ; ) {
+                int bytesRead = JNI.emulatorDrainOutput(handle, mOutputBuffer);
+                if (bytesRead <= 0) break;
+                byte[] bytes = new byte[bytesRead];
+                mOutputBuffer.position(0);
+                mOutputBuffer.get(bytes, 0, bytesRead);
+                mSession.write(bytes, 0, bytesRead);
+            }
         }
 
-        int bellCount = JNI.emulatorDrainBellCount(mNativeEmulator);
-        for (int i = 0; i < bellCount; i++) mSession.onBell();
-
-        String clipboardText;
-        while ((clipboardText = JNI.emulatorDrainClipboard(mNativeEmulator)) != null) {
-            mSession.onCopyTextToClipboard(clipboardText);
+        if ((flags & JNI.EVENT_FLAG_HAS_BELL) != 0) {
+            int bellCount = JNI.emulatorDrainBellCount(handle);
+            for (int i = 0; i < bellCount; i++) mSession.onBell();
         }
 
-        int colorsChangedCount = JNI.emulatorDrainColorsChangedCount(mNativeEmulator);
-        if (colorsChangedCount > 0) {
-            syncColorsFromNative();
-            for (int i = 0; i < colorsChangedCount; i++) mSession.onColorsChanged();
+        if ((flags & JNI.EVENT_FLAG_HAS_CLIPBOARD) != 0) {
+            String clipboardText;
+            while ((clipboardText = JNI.emulatorDrainClipboard(handle)) != null) {
+                mSession.onCopyTextToClipboard(clipboardText);
+            }
         }
 
-        String title = JNI.emulatorGetTitle(mNativeEmulator);
-        if (!Objects.equals(title, mTitle)) {
-            String oldTitle = mTitle;
-            mTitle = title;
-            mSession.titleChanged(oldTitle, title);
+        if ((flags & JNI.EVENT_FLAG_HAS_COLORS_CHANGED) != 0) {
+            int colorsChangedCount = JNI.emulatorDrainColorsChangedCount(handle);
+            if (colorsChangedCount > 0) {
+                syncColorsFromNative();
+                for (int i = 0; i < colorsChangedCount; i++) mSession.onColorsChanged();
+            }
         }
 
-        boolean cursorEnabled = JNI.emulatorIsCursorEnabled(mNativeEmulator);
+        if ((flags & JNI.EVENT_FLAG_TITLE_CHANGED) != 0) {
+            String title = JNI.emulatorGetTitle(handle);
+            if (!Objects.equals(title, mTitle)) {
+                String oldTitle = mTitle;
+                mTitle = title;
+                mSession.titleChanged(oldTitle, title);
+            }
+        }
+
+        boolean cursorEnabled = (flags & JNI.EVENT_FLAG_CURSOR_ENABLED) != 0;
         if (cursorEnabled != mLastCursorEnabled) {
             mLastCursorEnabled = cursorEnabled;
             if (mClient != null) mClient.onTerminalCursorStateChange(cursorEnabled);

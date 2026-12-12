@@ -12,6 +12,7 @@ rust-version = "1.82"
 # the JNI boundary relies on catch_unwind to turn panics into Java exceptions
 # instead of aborting the app process.
 [profile.release]
+opt-level = "s"
 lto = true
 codegen-units = 1
 strip = "symbols"

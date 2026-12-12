@@ -36,17 +36,30 @@ final class JNI {
      * The Java `TerminalEmulator` keeps the public API and delegates to these functions.
      */
 
+    /** Event bitmask flags returned by mutating emulator calls. */
+    public static final int EVENT_FLAG_HAS_OUTPUT = 1 << 0;
+    public static final int EVENT_FLAG_HAS_BELL = 1 << 1;
+    public static final int EVENT_FLAG_HAS_CLIPBOARD = 1 << 2;
+    public static final int EVENT_FLAG_HAS_COLORS_CHANGED = 1 << 3;
+    public static final int EVENT_FLAG_TITLE_CHANGED = 1 << 4;
+    public static final int EVENT_FLAG_CURSOR_ENABLED = 1 << 5;
+
+    /** Status codes returned by {@link #emulatorSyncRowInternal}. */
+    public static final int ROW_SYNC_UNALLOCATED = 0;
+    public static final int ROW_SYNC_UNCHANGED = 1;
+    public static final int ROW_SYNC_UPDATED = 2;
+
     /** Creates a native emulator and returns its handle, or 0 on failure. */
     public static native long createEmulator(int columns, int rows, int transcriptRows, int cellWidthPixels, int cellHeightPixels);
 
     /** Destroys a native emulator. */
     public static native void destroyEmulator(long emulator);
 
-    /** Appends input bytes to the emulator. */
-    public static native void emulatorAppend(long emulator, byte[] buffer, int length);
+    /** Appends input bytes to the emulator and returns pending {@code EVENT_FLAG_*} bits. */
+    public static native int emulatorAppend(long emulator, byte[] buffer, int length);
 
-    /** Appends input bytes from a direct ByteBuffer (the fast reader-thread path). */
-    public static native void emulatorAppendBuffer(long emulator, ByteBuffer buffer, int length);
+    /** Appends input bytes from a direct ByteBuffer (the fast reader-thread path) and returns pending {@code EVENT_FLAG_*} bits. */
+    public static native int emulatorAppendBuffer(long emulator, ByteBuffer buffer, int length);
 
     /** Copies pending emulator output into `dst`, returning the number of bytes copied. */
     public static native int emulatorDrainOutput(long emulator, ByteBuffer dst);
@@ -63,17 +76,17 @@ final class JNI {
     /** Returns and clears the number of times the colors changed. */
     public static native int emulatorDrainColorsChangedCount(long emulator);
 
-    /** Resizes the emulator. */
-    public static native void emulatorResize(long emulator, int columns, int rows, int cellWidthPixels, int cellHeightPixels);
+    /** Resizes the emulator and returns pending {@code EVENT_FLAG_*} bits. */
+    public static native int emulatorResize(long emulator, int columns, int rows, int cellWidthPixels, int cellHeightPixels);
 
-    /** Pastes text, handling bracketed paste mode. */
-    public static native void emulatorPaste(long emulator, String text);
+    /** Pastes text, handling bracketed paste mode, and returns pending {@code EVENT_FLAG_*} bits. */
+    public static native int emulatorPaste(long emulator, String text);
 
-    /** Sends a mouse event. */
-    public static native void emulatorSendMouseEvent(long emulator, int button, int column, int row, boolean pressed);
+    /** Sends a mouse event and returns pending {@code EVENT_FLAG_*} bits. */
+    public static native int emulatorSendMouseEvent(long emulator, int button, int column, int row, boolean pressed);
 
-    /** Resets the emulator. */
-    public static native void emulatorReset(long emulator);
+    /** Resets the emulator and returns pending {@code EVENT_FLAG_*} bits. */
+    public static native int emulatorReset(long emulator);
 
     /** Replaces the 259-entry color table. */
     public static native void emulatorSetColors(long emulator, int[] colors);
@@ -145,18 +158,15 @@ final class JNI {
     public static native String emulatorGetSelectedText(long emulator, int selX1, int selY1, int selX2, int selY2, boolean joinBackLines, boolean joinFullLines);
 
     /**
-     * Fills the row snapshot arrays for the given external row: the packed
-     * UTF-16 text, its length, one style per column and the line wrap flag.
-     * Returns false if the row is not allocated.
-     */
-    public static native boolean emulatorSyncRow(long emulator, int externalRow, char[] text, int[] textLength, long[] styles, boolean[] lineWrap);
-
-    /**
      * Fills the row snapshot arrays for the given internal ring-buffer row.
+     * When {@code expectedGeneration} is non-zero and matches the native row's
+     * generation, returns {@link #ROW_SYNC_UNCHANGED} without copying.
+     * Otherwise returns {@link #ROW_SYNC_UNALLOCATED} or {@link #ROW_SYNC_UPDATED}
+     * and writes the new generation to {@code outGeneration[0]}.
      * `textLength[0]` receives the full number of UTF-16 units; if it exceeds
-     * `text.length` the caller must grow the array and retry.
+     * `text.length` the caller must grow the array and retry with generation 0.
      */
-    public static native boolean emulatorSyncRowInternal(long emulator, int internalRow, char[] text, int[] textLength, long[] styles, boolean[] lineWrap);
+    public static native int emulatorSyncRowInternal(long emulator, int internalRow, long expectedGeneration, char[] text, int[] textLength, long[] styles, boolean[] lineWrap, long[] outGeneration);
 
     /** Copies the RGBA pixels of the bitmap cell with the given style, returning the byte count. */
     public static native int emulatorGetSixelPixels(long emulator, long style, ByteBuffer dst);

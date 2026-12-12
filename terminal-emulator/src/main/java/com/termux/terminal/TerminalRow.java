@@ -25,11 +25,20 @@ public final class TerminalRow {
     /** The internal ring-buffer index, or -1 for detached/blank rows. */
     private final int mInternalRow;
 
-    /** The number of columns, from the buffer or the detached styles array. */
-    private final int mColumns;
+    /** The number of columns, updated on {@link #sync()} after resize. */
+    private int mColumns;
 
     private final int[] mTextLengthScratch = new int[1];
     private final boolean[] mLineWrapScratch = new boolean[1];
+    private final long[] mGenerationScratch = new long[1];
+
+    /** Last synced native row generation (0 for detached/unallocated rows). */
+    private long mNativeGeneration;
+
+    /** Cached display-only bidi layout (owned by terminal-view) for {@link #mBidiCacheGeneration}. */
+    private Object mBidiLayoutCache;
+    private long mBidiCacheGeneration = -1;
+    private int mBidiCacheColumns = -1;
 
     TerminalRow(TerminalBuffer buffer, int internalRow) {
         mBuffer = buffer;
@@ -81,28 +90,59 @@ public final class TerminalRow {
         if (mBuffer == null || mInternalRow < 0) return;
 
         int columns = Math.max(1, mBuffer.getColumns());
+        boolean resized = (mColumns != columns || mStyle.length != columns);
+        mColumns = columns;
         if (mStyle.length != columns) mStyle = new long[columns];
         if (mText.length < columns * 2) mText = new char[columns * 2];
+        long expectedGeneration = resized ? 0L : mNativeGeneration;
 
-        boolean synced = JNI.emulatorSyncRowInternal(mBuffer.getNativeHandle(), mInternalRow,
-            mText, mTextLengthScratch, mStyle, mLineWrapScratch);
-        if (!synced) {
+        int status = JNI.emulatorSyncRowInternal(mBuffer.getNativeHandle(), mInternalRow,
+            expectedGeneration, mText, mTextLengthScratch, mStyle, mLineWrapScratch, mGenerationScratch);
+        if (status == JNI.ROW_SYNC_UNCHANGED) {
+            return;
+        }
+        if (status == JNI.ROW_SYNC_UNALLOCATED) {
             mSpaceUsed = 0;
             mLineWrap = false;
+            mNativeGeneration = 0;
+            mBidiLayoutCache = null;
             return;
         }
 
         int length = mTextLengthScratch[0];
         if (length > mText.length) {
             // Rare: combining characters made the packed text exceed the
-            // array. Grow and retry once.
+            // array. Grow and retry once with expectedGeneration = 0.
             mText = new char[length];
             JNI.emulatorSyncRowInternal(mBuffer.getNativeHandle(), mInternalRow,
-                mText, mTextLengthScratch, mStyle, mLineWrapScratch);
+                0L, mText, mTextLengthScratch, mStyle, mLineWrapScratch, mGenerationScratch);
             length = mTextLengthScratch[0];
         }
         mSpaceUsed = length;
         mLineWrap = mLineWrapScratch[0];
+        mNativeGeneration = mGenerationScratch[0];
+        mBidiLayoutCache = null;
+    }
+
+    /** Returns the cached bidi layout for this row if its native generation and column count still match. */
+    public Object getBidiLayoutCache(int columns) {
+        if (mNativeGeneration != 0 && mBidiCacheGeneration == mNativeGeneration && mBidiCacheColumns == columns) {
+            return mBidiLayoutCache;
+        }
+        return null;
+    }
+
+    /** Caches a bidi layout (or sentinel) for the current native row generation. */
+    public void setBidiLayoutCache(Object cache, int columns) {
+        if (mNativeGeneration != 0) {
+            mBidiLayoutCache = cache;
+            mBidiCacheGeneration = mNativeGeneration;
+            mBidiCacheColumns = columns;
+        }
+    }
+
+    public long getGeneration() {
+        return mNativeGeneration;
     }
 
     public int getSpaceUsed() {
@@ -122,14 +162,15 @@ public final class TerminalRow {
      * Port of the original `TerminalRow.findStartOfColumn`.
      */
     public int findStartOfColumn(int column) {
-        if (column == mColumns) return getSpaceUsed();
+        if (column <= 0) return 0;
+        if (column >= mColumns) return getSpaceUsed();
 
         int currentColumn = 0;
         int currentCharIndex = 0;
-        while (true) {
+        while (currentCharIndex < mSpaceUsed) {
             int newCharIndex = currentCharIndex;
             char c = mText[newCharIndex++];
-            boolean isHigh = Character.isHighSurrogate(c);
+            boolean isHigh = Character.isHighSurrogate(c) && newCharIndex < mSpaceUsed;
             int codePoint = isHigh ? Character.toCodePoint(c, mText[newCharIndex++]) : c;
             int wcwidth = WcWidth.width(codePoint);
             if (wcwidth > 0) {
@@ -137,7 +178,7 @@ public final class TerminalRow {
                 if (currentColumn == column) {
                     while (newCharIndex < mSpaceUsed) {
                         // Skip combining chars.
-                        if (Character.isHighSurrogate(mText[newCharIndex])) {
+                        if (Character.isHighSurrogate(mText[newCharIndex]) && newCharIndex + 1 < mSpaceUsed) {
                             if (WcWidth.width(Character.toCodePoint(mText[newCharIndex], mText[newCharIndex + 1])) <= 0) {
                                 newCharIndex += 2;
                             } else {
@@ -157,6 +198,7 @@ public final class TerminalRow {
             }
             currentCharIndex = newCharIndex;
         }
+        return mSpaceUsed;
     }
 
 }

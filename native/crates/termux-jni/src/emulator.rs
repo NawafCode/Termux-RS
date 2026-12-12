@@ -6,7 +6,7 @@
 //!
 //! * input bytes in (`emulatorAppend`/`emulatorAppendBuffer`), and
 //! * state out via pull-based getters and the row snapshots used by the
-//!   renderer (`emulatorSyncRow`).
+//!   renderer (`emulatorSyncRowInternal`).
 //!
 //! Every emulator is owned by a global registry keyed by a `jlong` handle.
 //! Calls may arrive from the session reader thread and the UI thread, so each
@@ -28,10 +28,52 @@ use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator, Termin
 
 use crate::{read_java_string, throw_runtime};
 
+/// Bitmask flags returned by mutating emulator JNI calls so Java only
+/// drains events that actually occurred (mirrored in `JNI.java`).
+const FLAG_HAS_OUTPUT: jint = 1 << 0;
+const FLAG_HAS_BELL: jint = 1 << 1;
+const FLAG_HAS_CLIPBOARD: jint = 1 << 2;
+const FLAG_HAS_COLORS_CHANGED: jint = 1 << 3;
+const FLAG_TITLE_CHANGED: jint = 1 << 4;
+const FLAG_CURSOR_ENABLED: jint = 1 << 5;
+
+/// Status codes returned by `emulatorSyncRowInternal` (mirrored in `JNI.java`).
+const ROW_SYNC_UNALLOCATED: jint = 0;
+const ROW_SYNC_UNCHANGED: jint = 1;
+const ROW_SYNC_UPDATED: jint = 2;
+
 /// One registered native emulator with its pull-based output buffer.
 struct NativeEmulator {
     emulator: TerminalEmulator,
     output: Arc<Mutex<BufferedOutput>>,
+}
+
+impl NativeEmulator {
+    /// Collects pending event flags and current cursor-enabled state in a
+    /// single lock hold so Java skips unnecessary JNI drain round-trips.
+    fn pending_event_flags(&self) -> jint {
+        let mut flags: jint = 0;
+        let mut output = self.output.lock().unwrap();
+        if output.has_output() {
+            flags |= FLAG_HAS_OUTPUT;
+        }
+        if output.has_bell() {
+            flags |= FLAG_HAS_BELL;
+        }
+        if output.has_clipboard() {
+            flags |= FLAG_HAS_CLIPBOARD;
+        }
+        if output.has_colors_changed() {
+            flags |= FLAG_HAS_COLORS_CHANGED;
+        }
+        if output.take_title_changed() {
+            flags |= FLAG_TITLE_CHANGED;
+        }
+        if self.emulator.is_cursor_enabled() {
+            flags |= FLAG_CURSOR_ENABLED;
+        }
+        flags
+    }
 }
 
 /// Forwards [`TerminalOutput`] calls into the shared [`BufferedOutput`].
@@ -101,14 +143,37 @@ fn call_or_throw_unit(env: &mut JNIEnv, result: Result<(), String>) {
     }
 }
 
-/// Encodes code points as UTF-16 code units (Java `char` values).
-fn encode_utf16(text: &[char]) -> Vec<u16> {
-    let mut result = Vec::new();
+/// Encodes `text` as UTF-16 into `stack` if it fits, or spills into `heap`.
+/// Returns `(slice_to_copy, total_utf16_len)`.
+fn encode_utf16_into<'a>(
+    text: &[char],
+    stack: &'a mut [u16; 256],
+    heap: &'a mut Vec<u16>,
+) -> &'a [u16] {
+    let mut len = 0usize;
+    let mut spilled = false;
     for &c in text {
-        let mut buffer = [0u16; 2];
-        result.extend_from_slice(c.encode_utf16(&mut buffer));
+        let mut units = [0u16; 2];
+        let encoded = c.encode_utf16(&mut units);
+        if !spilled {
+            if len + encoded.len() <= stack.len() {
+                stack[len..len + encoded.len()].copy_from_slice(encoded);
+                len += encoded.len();
+            } else {
+                heap.reserve(text.len() + 16);
+                heap.extend_from_slice(&stack[..len]);
+                heap.extend_from_slice(encoded);
+                spilled = true;
+            }
+        } else {
+            heap.extend_from_slice(encoded);
+        }
     }
-    result
+    if spilled {
+        heap.as_slice()
+    } else {
+        &stack[..len]
+    }
 }
 
 /// Creates a native emulator and returns its handle.
@@ -150,13 +215,16 @@ pub extern "system" fn Java_com_termux_terminal_JNI_createEmulator(
     }
 }
 
-/// Destroys a native emulator.
+/// Destroys a native emulator. Idempotent; handle 0 is a no-op.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_destroyEmulator(
     mut env: JNIEnv,
     _class: JClass,
     emulator: jlong,
 ) {
+    if emulator == 0 {
+        return;
+    }
     let result = catch_unwind(AssertUnwindSafe(|| {
         registry()
             .lock()
@@ -170,7 +238,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_destroyEmulator(
     );
 }
 
-/// Appends input bytes to the emulator.
+/// Appends input bytes to the emulator and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppend(
     mut env: JNIEnv,
@@ -178,8 +246,11 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppend(
     emulator: jlong,
     buffer: JByteArray,
     length: jint,
-) {
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        if length <= 0 {
+            return with_emulator(emulator, |native| native.pending_event_flags());
+        }
         if buffer.as_raw().is_null() {
             return Err("buffer must not be null".to_string());
         }
@@ -187,14 +258,17 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppend(
             .convert_byte_array(&buffer)
             .map_err(|error| format!("failed to read input bytes: {error}"))?;
         let length = (length as usize).min(bytes.len());
-        with_emulator(emulator, |native| native.emulator.append(&bytes[..length]))
+        with_emulator(emulator, |native| {
+            native.emulator.append(&bytes[..length]);
+            native.pending_event_flags()
+        })
     }));
     let result = result.unwrap_or_else(|_| Err("native panic while appending input".to_string()));
-    call_or_throw_unit(&mut env, result);
+    call_or_throw(&mut env, result)
 }
 
 /// Appends input bytes from a direct `ByteBuffer` (the fast path used by the
-/// session reader thread).
+/// session reader thread) and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppendBuffer(
     mut env: JNIEnv,
@@ -202,8 +276,11 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppendBuffer(
     emulator: jlong,
     buffer: JObject,
     length: jint,
-) {
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        if length <= 0 {
+            return with_emulator(emulator, |native| native.pending_event_flags());
+        }
         if buffer.as_raw().is_null() {
             return Err("buffer must not be null".to_string());
         }
@@ -222,10 +299,13 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppendBuffer(
         // readable for as long as the buffer is alive, which is the case for
         // the duration of this call.
         let bytes = unsafe { std::slice::from_raw_parts(address as *const u8, length) };
-        with_emulator(emulator, |native| native.emulator.append(bytes))
+        with_emulator(emulator, |native| {
+            native.emulator.append(bytes);
+            native.pending_event_flags()
+        })
     }));
     let result = result.unwrap_or_else(|_| Err("native panic while appending input".to_string()));
-    call_or_throw_unit(&mut env, result);
+    call_or_throw(&mut env, result)
 }
 
 /// Copies pending emulator output into the direct `dst` buffer, returning the
@@ -364,7 +444,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorDrainColorsChangedCo
     call_or_throw(&mut env, result)
 }
 
-/// Resizes the emulator.
+/// Resizes the emulator and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorResize(
     mut env: JNIEnv,
@@ -374,36 +454,40 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorResize(
     rows: jint,
     cell_width_pixels: jint,
     cell_height_pixels: jint,
-) {
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
         with_emulator(emulator, |native| {
             native
                 .emulator
-                .resize(columns, rows, cell_width_pixels, cell_height_pixels)
+                .resize(columns, rows, cell_width_pixels, cell_height_pixels);
+            native.pending_event_flags()
         })
     }));
     let result =
         result.unwrap_or_else(|_| Err("native panic while resizing the emulator".to_string()));
-    call_or_throw_unit(&mut env, result);
+    call_or_throw(&mut env, result)
 }
 
-/// Pastes text, handling bracketed paste mode.
+/// Pastes text, handling bracketed paste mode, and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorPaste(
     mut env: JNIEnv,
     _class: JClass,
     emulator: jlong,
     text: JString,
-) {
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
         let text = read_java_string(&mut env, &text)?;
-        with_emulator(emulator, |native| native.emulator.paste(&text))
+        with_emulator(emulator, |native| {
+            native.emulator.paste(&text);
+            native.pending_event_flags()
+        })
     }));
     let result = result.unwrap_or_else(|_| Err("native panic while pasting".to_string()));
-    call_or_throw_unit(&mut env, result);
+    call_or_throw(&mut env, result)
 }
 
-/// Sends a mouse event.
+/// Sends a mouse event and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSendMouseEvent(
     mut env: JNIEnv,
@@ -413,32 +497,36 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSendMouseEvent(
     column: jint,
     row: jint,
     pressed: jboolean,
-) {
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
         with_emulator(emulator, |native| {
             native
                 .emulator
-                .send_mouse_event(button, column, row, pressed != 0)
+                .send_mouse_event(button, column, row, pressed != 0);
+            native.pending_event_flags()
         })
     }));
     let result =
         result.unwrap_or_else(|_| Err("native panic while sending a mouse event".to_string()));
-    call_or_throw_unit(&mut env, result);
+    call_or_throw(&mut env, result)
 }
 
-/// Resets the emulator.
+/// Resets the emulator and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorReset(
     mut env: JNIEnv,
     _class: JClass,
     emulator: jlong,
-) {
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        with_emulator(emulator, |native| native.emulator.reset())
+        with_emulator(emulator, |native| {
+            native.emulator.reset();
+            native.pending_event_flags()
+        })
     }));
     let result =
         result.unwrap_or_else(|_| Err("native panic while resetting the emulator".to_string()));
-    call_or_throw_unit(&mut env, result);
+    call_or_throw(&mut env, result)
 }
 
 /// Replaces the 259-entry color table.
@@ -900,65 +988,24 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetTranscriptTextWit
     }
 }
 
-/// Fills the Java-side row snapshot arrays for the given external row.
-/// Returns true if the row is allocated and was copied.
+/// Fills the row snapshot arrays for the given internal ring-buffer row without
+/// cloning the row in Rust. When `expected_generation` is non-zero and matches
+/// the native row's current generation, returns `ROW_SYNC_UNCHANGED` immediately
+/// without encoding UTF-16 or copying any arrays.
 #[no_mangle]
-pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSyncRow(
-    mut env: JNIEnv,
-    _class: JClass,
-    emulator: jlong,
-    external_row: jint,
-    text: JCharArray,
-    text_length: JIntArray,
-    styles: JLongArray,
-    line_wrap: JBooleanArray,
-) -> jboolean {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        if text.as_raw().is_null()
-            || text_length.as_raw().is_null()
-            || styles.as_raw().is_null()
-            || line_wrap.as_raw().is_null()
-        {
-            return Err("snapshot arrays must not be null".to_string());
-        }
-        with_emulator(emulator, |native| {
-            match native.emulator.export_row(external_row) {
-                None => Ok(false),
-                Some(row) => {
-                    let text_units = encode_utf16(&row.text);
-                    env.set_char_array_region(&text, 0, &text_units)
-                        .map_err(|error| format!("failed to write row text: {error}"))?;
-                    env.set_int_array_region(&text_length, 0, &[text_units.len() as jint])
-                        .map_err(|error| format!("failed to write row text length: {error}"))?;
-                    let style_values: Vec<jlong> =
-                        row.styles.iter().map(|&style| style as jlong).collect();
-                    env.set_long_array_region(&styles, 0, &style_values)
-                        .map_err(|error| format!("failed to write row styles: {error}"))?;
-                    env.set_boolean_array_region(&line_wrap, 0, &[u8::from(row.line_wrap)])
-                        .map_err(|error| format!("failed to write line wrap: {error}"))?;
-                    Ok(true)
-                }
-            }
-        })
-    }));
-    let result = result
-        .unwrap_or_else(|_| Err("native panic while syncing a row".to_string()))
-        .and_then(|inner| inner);
-    call_or_throw(&mut env, result) as jboolean
-}
-
-/// Fills the row snapshot arrays for the given internal ring-buffer row.
-#[no_mangle]
+#[allow(clippy::too_many_arguments)]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSyncRowInternal(
     mut env: JNIEnv,
     _class: JClass,
     emulator: jlong,
     internal_row: jint,
+    expected_generation: jlong,
     text: JCharArray,
     text_length: JIntArray,
     styles: JLongArray,
     line_wrap: JBooleanArray,
-) -> jboolean {
+    out_generation: JLongArray,
+) -> jint {
     let result = catch_unwind(AssertUnwindSafe(|| {
         if internal_row < 0 {
             return Err("internalRow must not be negative".to_string());
@@ -967,38 +1014,66 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorSyncRowInternal(
             || text_length.as_raw().is_null()
             || styles.as_raw().is_null()
             || line_wrap.as_raw().is_null()
+            || out_generation.as_raw().is_null()
         {
             return Err("snapshot arrays must not be null".to_string());
         }
         with_emulator(emulator, |native| {
-            match native.emulator.export_row_internal(internal_row as usize) {
-                None => Ok(false),
-                Some(row) => {
-                    let text_units = encode_utf16(&row.text);
-                    let text_capacity = env
-                        .get_array_length(&text)
-                        .map_err(|error| format!("failed to read the text array length: {error}"))?
-                        as usize;
-                    let copied_units = text_units.len().min(text_capacity);
-                    env.set_char_array_region(&text, 0, &text_units[..copied_units])
-                        .map_err(|error| format!("failed to write row text: {error}"))?;
-                    // The full length is reported so the Java side can grow
-                    // its array and retry when the text does not fit.
-                    env.set_int_array_region(&text_length, 0, &[text_units.len() as jint])
-                        .map_err(|error| format!("failed to write row text length: {error}"))?;
-                    let style_values: Vec<jlong> =
-                        row.styles.iter().map(|&style| style as jlong).collect();
-                    env.set_long_array_region(&styles, 0, &style_values)
-                        .map_err(|error| format!("failed to write row styles: {error}"))?;
-                    env.set_boolean_array_region(&line_wrap, 0, &[u8::from(row.line_wrap)])
-                        .map_err(|error| format!("failed to write line wrap: {error}"))?;
-                    Ok(true)
-                }
+            let screen = native.emulator.get_screen();
+            let row = match screen.row_at(internal_row as usize) {
+                Some(row) => row,
+                None => return Ok(ROW_SYNC_UNALLOCATED),
+            };
+            let generation = row.generation() as jlong;
+            if expected_generation != 0 && generation == expected_generation {
+                return Ok(ROW_SYNC_UNCHANGED);
             }
+
+            let mut utf16_stack = [0u16; 256];
+            let mut utf16_heap = Vec::new();
+            let text_units = encode_utf16_into(row.text(), &mut utf16_stack, &mut utf16_heap);
+            let text_capacity = env
+                .get_array_length(&text)
+                .map_err(|error| format!("failed to read the text array length: {error}"))?
+                as usize;
+            let copied_units = text_units.len().min(text_capacity);
+            env.set_char_array_region(&text, 0, &text_units[..copied_units])
+                .map_err(|error| format!("failed to write row text: {error}"))?;
+            // Report the full UTF-16 length so Java can grow and retry if truncated.
+            env.set_int_array_region(&text_length, 0, &[text_units.len() as jint])
+                .map_err(|error| format!("failed to write row text length: {error}"))?;
+
+            let raw_styles = row.styles();
+            let styles_capacity = env
+                .get_array_length(&styles)
+                .map_err(|error| format!("failed to read the styles array length: {error}"))?
+                as usize;
+            let style_count = raw_styles.len().min(screen.columns()).min(styles_capacity);
+            let mut style_stack = [0 as jlong; 256];
+            if style_count <= style_stack.len() {
+                for (dst, &src) in style_stack[..style_count].iter_mut().zip(raw_styles) {
+                    *dst = src as jlong;
+                }
+                env.set_long_array_region(&styles, 0, &style_stack[..style_count])
+                    .map_err(|error| format!("failed to write row styles: {error}"))?;
+            } else {
+                let style_values: Vec<jlong> = raw_styles[..style_count]
+                    .iter()
+                    .map(|&style| style as jlong)
+                    .collect();
+                env.set_long_array_region(&styles, 0, &style_values)
+                    .map_err(|error| format!("failed to write row styles: {error}"))?;
+            }
+
+            env.set_boolean_array_region(&line_wrap, 0, &[u8::from(row.line_wrap())])
+                .map_err(|error| format!("failed to write line wrap: {error}"))?;
+            env.set_long_array_region(&out_generation, 0, &[generation])
+                .map_err(|error| format!("failed to write row generation: {error}"))?;
+            Ok(ROW_SYNC_UPDATED)
         })
     }));
     let result = result.unwrap_or_else(|_| Err("native panic while syncing a row".to_string()));
-    call_or_throw(&mut env, result.and_then(|inner| inner)) as jboolean
+    call_or_throw(&mut env, result.and_then(|inner| inner))
 }
 
 /// Copies the RGBA pixels of the bitmap cell with the given style into the

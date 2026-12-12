@@ -5,8 +5,16 @@
 //! where every entry is one complete Unicode code point, so there is no
 //! surrogate-pair bookkeeping.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use crate::screen::text_style;
 use crate::wcwidth;
+
+static NEXT_ROW_GENERATION: AtomicU64 = AtomicU64::new(1);
+
+fn next_row_generation() -> u64 {
+    NEXT_ROW_GENERATION.fetch_add(1, Ordering::Relaxed)
+}
 
 const SPARE_CAPACITY_FACTOR: f32 = 1.5;
 
@@ -32,6 +40,8 @@ pub struct TerminalRow {
     has_non_one_width_chars: bool,
     /// If this row has a terminal bitmap. Used for performance only.
     pub has_terminal_bitmap: bool,
+    /// Monotonically unique revision bumped whenever this row is created or mutated.
+    generation: u64,
 }
 
 impl TerminalRow {
@@ -47,9 +57,20 @@ impl TerminalRow {
             style: vec![style; columns],
             has_non_one_width_chars: false,
             has_terminal_bitmap: false,
+            generation: next_row_generation(),
         };
         row.clear(style);
         row
+    }
+
+    /// The revision counter of this row, bumped on every mutation.
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    /// The per-column style slice of this row (`columns` entries).
+    pub fn styles(&self) -> &[u64] {
+        &self.style
     }
 
     /// The number of columns in this terminal row.
@@ -72,7 +93,10 @@ impl TerminalRow {
     }
 
     pub fn set_line_wrap(&mut self, value: bool) {
-        self.line_wrap = value;
+        if self.line_wrap != value {
+            self.line_wrap = value;
+            self.generation = next_row_generation();
+        }
     }
 
     pub fn get_style(&self, column: usize) -> u64 {
@@ -80,7 +104,10 @@ impl TerminalRow {
     }
 
     pub fn set_style(&mut self, column: usize, style: u64) {
-        self.style[column] = style;
+        if self.style[column] != style {
+            self.style[column] = style;
+            self.generation = next_row_generation();
+        }
     }
 
     /// Copies columns `[source_x1, source_x2)` of `line` into this row
@@ -245,6 +272,7 @@ impl TerminalRow {
         self.space_used = self.columns;
         self.has_non_one_width_chars = false;
         self.has_terminal_bitmap = false;
+        self.generation = next_row_generation();
     }
 
     /// Sets the cell at `column` to `code_point` with the given `style`.
@@ -256,6 +284,7 @@ impl TerminalRow {
             );
         }
 
+        self.generation = next_row_generation();
         self.style[column] = style;
 
         if !self.has_terminal_bitmap && text_style::is_terminal_bitmap(style) {
@@ -671,6 +700,35 @@ mod tests {
             &row,
             &['a' as u32, TWO_CHARS_DISPLAY_WIDTH_TWO_2, ' ' as u32],
         );
+    }
+
+    #[test]
+    fn generation_bumps_on_mutations() {
+        let mut row1 = new_row();
+        let row2 = new_row();
+        assert_ne!(0, row1.generation());
+        assert_ne!(row1.generation(), row2.generation());
+
+        let g0 = row1.generation();
+        row1.set_char(0, 'a', 0);
+        let g1 = row1.generation();
+        assert!(g1 > g0);
+
+        row1.set_style(0, 1);
+        let g2 = row1.generation();
+        assert!(g2 > g1);
+        // Setting the same style is a no-op and keeps the generation stable.
+        row1.set_style(0, 1);
+        assert_eq!(g2, row1.generation());
+
+        row1.set_line_wrap(true);
+        let g3 = row1.generation();
+        assert!(g3 > g2);
+        row1.set_line_wrap(true);
+        assert_eq!(g3, row1.generation());
+
+        row1.clear(0);
+        assert!(row1.generation() > g3);
     }
 
     #[test]

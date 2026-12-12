@@ -5,21 +5,27 @@
 
 mod color_scheme_defaults;
 mod colors;
-mod emulator;
+mod csi;
+mod dcs;
 pub(crate) mod iterm_image;
 mod key_handler;
+mod machine;
+mod osc;
+mod sgr;
 pub(crate) mod sixel;
+mod state;
 
 pub use colors::TerminalColors;
-pub use emulator::{
-    ExportedRow, TerminalEmulator, DEFAULT_TERMINAL_CURSOR_STYLE, DEFAULT_TERMINAL_TRANSCRIPT_ROWS,
+pub use iterm_image::ITermImage;
+pub use key_handler::get_code_from_termcap;
+pub use machine::TerminalEmulator;
+pub use sixel::TerminalSixel;
+pub use state::{
+    ExportedRow, DEFAULT_TERMINAL_CURSOR_STYLE, DEFAULT_TERMINAL_TRANSCRIPT_ROWS,
     MOUSE_LEFT_BUTTON, MOUSE_LEFT_BUTTON_MOVED, MOUSE_WHEELDOWN_BUTTON, MOUSE_WHEELUP_BUTTON,
     TERMINAL_CURSOR_STYLE_BAR, TERMINAL_CURSOR_STYLE_BLOCK, TERMINAL_CURSOR_STYLE_UNDERLINE,
     TERMINAL_TRANSCRIPT_ROWS_MAX, TERMINAL_TRANSCRIPT_ROWS_MIN, UNICODE_REPLACEMENT_CHAR,
 };
-pub use iterm_image::ITermImage;
-pub use key_handler::get_code_from_termcap;
-pub use sixel::TerminalSixel;
 
 /// A client which receives callbacks from events triggered by feeding input
 /// to a [`TerminalEmulator`] — port of `TerminalOutput`.
@@ -69,12 +75,18 @@ impl EmulatorClient for NoopClient {}
 pub struct BufferedOutput {
     output: Vec<u8>,
     title: Option<String>,
+    title_changed: bool,
     clipboard: Vec<String>,
     bells: u32,
     colors_changed: u32,
 }
 
 impl BufferedOutput {
+    /// Whether any output bytes are waiting to be drained.
+    pub fn has_output(&self) -> bool {
+        !self.output.is_empty()
+    }
+
     /// Removes and returns the pending output bytes.
     pub fn take_output(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.output)
@@ -83,6 +95,16 @@ impl BufferedOutput {
     /// The current terminal title.
     pub fn title(&self) -> Option<String> {
         self.title.clone()
+    }
+
+    /// Returns whether the title changed since the last check and clears the flag.
+    pub fn take_title_changed(&mut self) -> bool {
+        std::mem::take(&mut self.title_changed)
+    }
+
+    /// Whether any clipboard copies are waiting to be drained.
+    pub fn has_clipboard(&self) -> bool {
+        !self.clipboard.is_empty()
     }
 
     /// Removes and returns the first pending clipboard copy, if any.
@@ -94,9 +116,19 @@ impl BufferedOutput {
         }
     }
 
+    /// Whether any bell events are pending.
+    pub fn has_bell(&self) -> bool {
+        self.bells > 0
+    }
+
     /// Removes and returns the number of times the bell has rung.
     pub fn take_bell_count(&mut self) -> u32 {
         std::mem::take(&mut self.bells)
+    }
+
+    /// Whether any color-change notifications are pending.
+    pub fn has_colors_changed(&self) -> bool {
+        self.colors_changed > 0
     }
 
     /// Removes and returns the number of times the colors changed.
@@ -112,6 +144,7 @@ impl TerminalOutput for BufferedOutput {
 
     fn title_changed(&mut self, _old_title: Option<String>, new_title: Option<String>) {
         self.title = new_title;
+        self.title_changed = true;
     }
 
     fn on_copy_text_to_clipboard(&mut self, text: String) {

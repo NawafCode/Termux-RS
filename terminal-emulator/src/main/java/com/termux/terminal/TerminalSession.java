@@ -2,6 +2,7 @@ package com.termux.terminal;
 
 import android.annotation.SuppressLint;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 
 import java.io.File;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A terminal session, consisting of a process coupled to a terminal interface.
@@ -26,7 +28,7 @@ import java.util.UUID;
  * <p>
  * NOTE: The terminal session may outlive the EmulatorView, so be careful with callbacks!
  */
-public final class TerminalSession extends TerminalOutput {
+public final class TerminalSession extends TerminalOutput implements AutoCloseable {
 
     private static final int MSG_NEW_INPUT = JNI.EVENT_INPUT_AVAILABLE;
     private static final int MSG_PROCESS_EXITED = JNI.EVENT_PROCESS_EXITED;
@@ -35,8 +37,8 @@ public final class TerminalSession extends TerminalOutput {
 
     TerminalEmulator mEmulator;
 
-    /** The native session handle, 0 before {@link #initializeEmulator}. */
-    private long mNativeSession;
+    /** The native session handle, 0 before {@link #initializeEmulator} and after {@link #close}. */
+    private final AtomicLong mNativeSession = new AtomicLong(0);
 
     /** Callback which gets notified when a session finishes or changes title. */
     TerminalSessionClient mClient;
@@ -73,15 +75,18 @@ public final class TerminalSession extends TerminalOutput {
         this.mClient = client;
     }
 
+    /**
+     * Releases the native session: stops the IO threads, closes the PTY and
+     * removes the session from the native registry. Idempotent. It is called
+     * deterministically from {@link #cleanupResources} when the shell process
+     * exits, instead of relying on the deprecated {@code finalize()} and the
+     * GC's timing to reclaim the native resources.
+     */
     @Override
-    protected void finalize() throws Throwable {
-        try {
-            if (mNativeSession != 0) {
-                JNI.sessionDestroy(mNativeSession);
-                mNativeSession = 0;
-            }
-        } finally {
-            super.finalize();
+    public void close() {
+        long handle = mNativeSession.getAndSet(0);
+        if (handle != 0) {
+            JNI.sessionDestroy(handle);
         }
     }
 
@@ -101,7 +106,13 @@ public final class TerminalSession extends TerminalOutput {
         if (mEmulator == null) {
             initializeEmulator(columns, rows, cellWidthPixels, cellHeightPixels);
         } else {
-            JNI.sessionResize(mNativeSession, rows, columns, cellWidthPixels, cellHeightPixels);
+            // The native session may already have been released (e.g. when the shell
+            // process exited and {@link #cleanupResources} ran). The emulator itself
+            // stays alive so the transcript remains viewable, but no native call may
+            // be made against handle 0 - the registry would reject it and throw.
+            long handle = mNativeSession.get();
+            if (handle != 0)
+                JNI.sessionResize(handle, rows, columns, cellWidthPixels, cellHeightPixels);
             mEmulator.resize(columns, rows, cellWidthPixels, cellHeightPixels);
         }
     }
@@ -124,11 +135,12 @@ public final class TerminalSession extends TerminalOutput {
         int terminalFileDescriptor = JNI.createSubprocess(mShellPath, mCwd, mArgs, mEnv, processId, rows, columns, cellWidthPixels, cellHeightPixels);
         mShellPid = processId[0];
 
-        mNativeSession = JNI.sessionCreate(terminalFileDescriptor, mShellPid);
-        if (mNativeSession == 0) {
+        final long sessionHandle = JNI.sessionCreate(terminalFileDescriptor, mShellPid);
+        if (sessionHandle == 0) {
             // On failure the native side has already closed the descriptor.
             throw new IllegalStateException("Failed to create the native terminal session");
         }
+        mNativeSession.set(sessionHandle);
 
         mClient.setTerminalShellPid(this, mShellPid);
 
@@ -136,7 +148,7 @@ public final class TerminalSession extends TerminalOutput {
             @Override
             public void run() {
                 while (true) {
-                    int event = JNI.sessionWaitEvent(mNativeSession);
+                    int event = JNI.sessionWaitEvent(sessionHandle);
                     if (event == JNI.EVENT_CLOSED) return;
                     mMainThreadHandler.sendEmptyMessage(event);
                 }
@@ -147,7 +159,8 @@ public final class TerminalSession extends TerminalOutput {
     /** Write data to the shell process. */
     @Override
     public void write(byte[] data, int offset, int count) {
-        if (mShellPid > 0) JNI.sessionWrite(mNativeSession, data, offset, count);
+        long handle = mNativeSession.get();
+        if (mShellPid > 0 && handle != 0) JNI.sessionWrite(handle, data, offset, count);
     }
 
     /** Write the Unicode code point to the terminal encoded in UTF-8. */
@@ -205,7 +218,10 @@ public final class TerminalSession extends TerminalOutput {
     /** Finish this terminal session by sending SIGKILL to the shell. */
     public void finishIfRunning() {
         if (isRunning()) {
-            JNI.sessionFinish(mNativeSession);
+            long handle = mNativeSession.get();
+            if (handle != 0) {
+                JNI.sessionFinish(handle);
+            }
         }
     }
 
@@ -216,8 +232,9 @@ public final class TerminalSession extends TerminalOutput {
             mShellExitStatus = exitStatus;
         }
 
-        // Stop the native reader/writer/waiter threads and close the PTY.
-        JNI.sessionShutdown(mNativeSession);
+        // Stop the native reader/writer/waiter threads, close the PTY and
+        // remove the session from the native registry.
+        close();
     }
 
     @Override
@@ -284,13 +301,21 @@ public final class TerminalSession extends TerminalOutput {
 
         final ByteBuffer mReceiveBuffer = ByteBuffer.allocateDirect(64 * 1024);
 
+        MainThreadHandler() {
+            super(Looper.myLooper() != null ? Looper.myLooper() : Looper.getMainLooper());
+        }
+
         /** Pulls all queued output into the emulator on the main thread. */
         private void drainOutput() {
+            long handle = mNativeSession.get();
+            if (handle == 0) return;
             int bytesRead;
-            while ((bytesRead = JNI.sessionReadAvailableBuffer(mNativeSession, mReceiveBuffer, mReceiveBuffer.capacity())) > 0) {
+            boolean changed = false;
+            while ((bytesRead = JNI.sessionReadAvailableBuffer(handle, mReceiveBuffer, mReceiveBuffer.capacity())) > 0) {
                 mEmulator.append(mReceiveBuffer, bytesRead);
-                notifyScreenUpdate();
+                changed = true;
             }
+            if (changed) notifyScreenUpdate();
         }
 
         @Override
@@ -303,7 +328,8 @@ public final class TerminalSession extends TerminalOutput {
                 // the original handler which read the queue on every message.
                 drainOutput();
 
-                int exitStatus = JNI.sessionGetExitStatus(mNativeSession);
+                long handle = mNativeSession.get();
+                int exitStatus = (handle != 0) ? JNI.sessionGetExitStatus(handle) : mShellExitStatus;
                 cleanupResources(exitStatus);
 
                 String exitDescription = "\r\n[Process completed";
