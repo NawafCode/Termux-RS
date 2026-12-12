@@ -71,4 +71,29 @@ public class TerminalTextLayoutTest {
         assertEquals(8, layout.logicalColumn(5));
         assertEquals(5, layout.logicalColumn(8));
     }
+
+    @Test
+    public void handlesWideCharAtTrailingEdgeAndShortRowsSafely() {
+        // Wide character whose width would extend past the requested column count.
+        TerminalRow wideAtEdge = row("سلا界", 4);
+        TerminalTextLayout edgeLayout = TerminalTextLayout.forRow(wideAtEdge, 4);
+        assertNotNull(edgeLayout);
+        for (int col = 0; col < 4; col++) {
+            int logical = edgeLayout.logicalColumn(col);
+            assertTrue(logical >= 0 && logical < 4);
+        }
+
+        // Row shorter than the requested column count (e.g. mid-resize mismatch).
+        TerminalRow shortRow = row("سلام", 4);
+        TerminalTextLayout paddedLayout = TerminalTextLayout.forRow(shortRow, 8);
+        assertNotNull(paddedLayout);
+        for (int col = 0; col < 8; col++) {
+            assertTrue(paddedLayout.visualColumn(col) >= 0 && paddedLayout.visualColumn(col) < 8);
+            assertTrue(paddedLayout.logicalColumn(col) >= 0 && paddedLayout.logicalColumn(col) < 8);
+        }
+
+        // Out-of-bounds findStartOfColumn calls must never throw.
+        assertEquals(0, shortRow.findStartOfColumn(-1));
+        assertEquals(shortRow.getSpaceUsed(), shortRow.findStartOfColumn(100));
+    }
 }

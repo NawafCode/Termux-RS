@@ -1039,7 +1039,7 @@ public final class TerminalView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (mEmulator == null) {
+        if (mEmulator == null || mEmulator.isClosed()) {
             canvas.drawColor(0XFF000000);
         } else {
             // render the terminal view and highlight any selected text
@@ -1074,7 +1074,7 @@ public final class TerminalView extends View {
     }
 
     private TerminalTextLayout getTextLayout(int row) {
-        if (!mBidiEnabled || mEmulator == null) return null;
+        if (!mBidiEnabled || mEmulator == null || mEmulator.isClosed()) return null;
         TerminalBuffer screen = mEmulator.getScreen();
         if (row < -screen.getActiveTranscriptRows() || row >= mEmulator.mRows) return null;
         return TerminalTextLayout.forRow(screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row)), mEmulator.mColumns);
@@ -1083,14 +1083,15 @@ public final class TerminalView extends View {
     public int getSelectionPointX(int column, int row, boolean end) {
         TerminalTextLayout layout = getTextLayout(row);
         int edge = layout == null ? column + (end ? 1 : 0) : layout.selectionEdge(column, end);
-        if (layout == null && mEmulator != null) {
+        if (layout == null && mEmulator != null && !mEmulator.isClosed()) {
             TerminalBuffer screen = mEmulator.getScreen();
             if (row >= -screen.getActiveTranscriptRows() && row < mEmulator.mRows) {
                 column = Math.max(0, Math.min(mEmulator.mColumns - 1, column));
                 TerminalRow line = screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row));
                 int index = line.findStartOfColumn(column);
                 if (column > 0 && line.findStartOfColumn(column - 1) == index) column--;
-                edge = column + (end ? WcWidth.width(line.mText, index) : 0);
+                int charWidth = index < line.getSpaceUsed() ? WcWidth.width(line.mText, index) : 1;
+                edge = column + (end ? charWidth : 0);
             }
         }
         return Math.round(edge * mRenderer.mFontWidth);

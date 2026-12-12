@@ -26,6 +26,8 @@ public final class TerminalRenderer {
     final int mTextSize;
     final Typeface mTypeface;
     private final TextPaint mTextPaint = new TextPaint();
+    /** Unstyled baseline paint used for bidi measurement/shaping so drawTextRun state never leaks across cells. */
+    private final TextPaint mBidiBasePaint = new TextPaint();
     private boolean mBidiEnabled = true;
 
     /** The width of a single mono spaced character obtained by {@link Paint#measureText(String)} on a single 'X'. */
@@ -46,6 +48,10 @@ public final class TerminalRenderer {
         mTextPaint.setTypeface(typeface);
         mTextPaint.setAntiAlias(true);
         mTextPaint.setTextSize(textSize);
+
+        mBidiBasePaint.setTypeface(typeface);
+        mBidiBasePaint.setAntiAlias(true);
+        mBidiBasePaint.setTextSize(textSize);
 
         mFontLineSpacing = (int) Math.ceil(mTextPaint.getFontSpacing());
         mFontAscent = (int) Math.ceil(mTextPaint.ascent());
@@ -187,53 +193,111 @@ public final class TerminalRenderer {
                              int startCharIndex, int runWidthChars, float mes, int cursor, int cursorStyle,
                              long textStyle, boolean reverseVideo) {
         drawTextRun(canvas, text, palette, y, startColumn, runWidthColumns, startCharIndex, runWidthChars,
-            mes, cursor, cursorStyle, textStyle, reverseVideo, null, 0);
+            mes, cursor, cursorStyle, textStyle, reverseVideo, null, 0, 0);
     }
 
     private void renderBidiRow(TerminalEmulator emulator, Canvas canvas, TerminalRow row,
                                TerminalTextLayout layout, float y, int cursor, int selStart, int selEnd) {
         int[] palette = emulator.mColors.mCurrentColors;
         int cursorShape = emulator.getCursorStyle();
+        boolean reverseVideo = emulator.isReverseVideo();
         for (TerminalTextLayout.Run run : layout.runs) {
-            mTextPaint.setFakeBoldText(false);
-            mTextPaint.setTextSkewX(0);
-            mTextPaint.setUnderlineText(false);
-            mTextPaint.setStrikeThruText(false);
-            // Synthetic bold/italic can change advances on older Android versions.
-            // Share shaping across colours, but measure each font-effect combination separately.
-            TerminalTextLayout.ShapedRun[] shapes = run.isRtl() ? new TerminalTextLayout.ShapedRun[4] : null;
-            for (int i = 0; i < run.cells.length; i++) {
-                TerminalTextLayout.Cell cell = run.cells[i];
-                long style = row.getStyle(cell.column);
-                if (cell.bitmap) {
-                    drawBitmapCell(emulator, canvas, cell.visualColumn, y, style);
+            boolean isRtl = run.isRtl();
+            TerminalTextLayout.Cell[] cells = run.cells;
+            for (int i = 0; i < cells.length; ) {
+                TerminalTextLayout.Cell first = cells[i];
+                long style = row.getStyle(first.column);
+                if (first.bitmap) {
+                    drawBitmapCell(emulator, canvas, first.visualColumn, y, style);
+                    i++;
                     continue;
                 }
-                TerminalTextLayout.ShapedRun shaped = null;
-                if (shapes != null) {
+                if (first.start >= first.end) {
+                    i++;
+                    continue;
+                }
+
+                boolean atCursor = cursor >= first.column && cursor < first.column + first.width;
+                boolean selected = first.column + first.width > selStart && first.column <= selEnd;
+                boolean reverse = reverseVideo || selected
+                    || (atCursor && cursorShape == TerminalEmulator.TERMINAL_CURSOR_STYLE_BLOCK);
+
+                if (isRtl) {
                     int effect = TextStyle.decodeEffect(style);
                     boolean bold = (effect & (TextStyle.CHARACTER_ATTRIBUTE_BOLD | TextStyle.CHARACTER_ATTRIBUTE_BLINK)) != 0;
                     boolean italic = (effect & TextStyle.CHARACTER_ATTRIBUTE_ITALIC) != 0;
                     int fontEffect = (bold ? 1 : 0) | (italic ? 2 : 0);
-                    if (shapes[fontEffect] == null) {
-                        TextPaint paint = new TextPaint(mTextPaint);
-                        paint.setFakeBoldText(bold);
-                        paint.setTextSkewX(italic ? -0.35f : 0);
-                        shapes[fontEffect] = new TerminalTextLayout.ShapedRun(row.mText, run, paint);
+                    TerminalTextLayout.ShapedRun shaped =
+                        run.getOrCreateShapedRun(row.mText, fontEffect, mBidiBasePaint, mTextSize, mTypeface);
+
+                    int end = i + 1;
+                    int minVisualCol = first.visualColumn;
+                    int spanColumns = first.width;
+                    if (!atCursor) {
+                        while (end < cells.length) {
+                            TerminalTextLayout.Cell next = cells[end];
+                            if (next.bitmap || next.start >= next.end) break;
+                            if (row.getStyle(next.column) != style) break;
+                            boolean nextAtCursor = cursor >= next.column && cursor < next.column + next.width;
+                            if (nextAtCursor) break;
+                            boolean nextSelected = next.column + next.width > selStart && next.column <= selEnd;
+                            if (nextSelected != selected) break;
+                            if (next.visualColumn + next.width != minVisualCol) break;
+                            if (!shaped.hasUniformAdvance(i, first.width, end, next.width)) break;
+                            minVisualCol = next.visualColumn;
+                            spanColumns += next.width;
+                            end++;
+                        }
                     }
-                    shaped = shapes[fontEffect];
+                    drawTextRun(canvas, row.mText, palette, y, minVisualCol, spanColumns,
+                        first.start, 0, spanColumns * mFontWidth,
+                        atCursor ? palette[TextStyle.COLOR_INDEX_CURSOR] : 0,
+                        cursorShape, style, reverse, shaped, i, end);
+                    i = end;
+                } else {
+                    // Batch contiguous same-style LTR cells (including trailing spaces)
+                    // into one drawTextRun call instead of drawing cell by cell.
+                    int end = i + 1;
+                    int spanColumns = first.width;
+                    int charStart = first.start;
+                    int charEnd = first.end;
+                    int nextVisualCol = first.visualColumn + first.width;
+                    float measuredWidth = measureLtrCell(row.mText, first.start, first.end);
+                    boolean firstMismatch = Math.abs(measuredWidth / mFontWidth - first.width) > 0.01;
+                    if (!atCursor && !firstMismatch) {
+                        while (end < cells.length) {
+                            TerminalTextLayout.Cell next = cells[end];
+                            if (next.bitmap || next.start >= next.end) break;
+                            if (row.getStyle(next.column) != style) break;
+                            boolean nextAtCursor = cursor >= next.column && cursor < next.column + next.width;
+                            if (nextAtCursor) break;
+                            boolean nextSelected = next.column + next.width > selStart && next.column <= selEnd;
+                            if (nextSelected != selected) break;
+                            if (next.visualColumn != nextVisualCol || next.start != charEnd) break;
+                            float nextWidth = measureLtrCell(row.mText, next.start, next.end);
+                            if (Math.abs(nextWidth / mFontWidth - next.width) > 0.01) break;
+                            measuredWidth += nextWidth;
+                            spanColumns += next.width;
+                            charEnd = next.end;
+                            nextVisualCol += next.width;
+                            end++;
+                        }
+                    }
+                    drawTextRun(canvas, row.mText, palette, y, first.visualColumn, spanColumns,
+                        charStart, charEnd - charStart, measuredWidth,
+                        atCursor ? palette[TextStyle.COLOR_INDEX_CURSOR] : 0,
+                        cursorShape, style, reverse, null, 0, 0);
+                    i = end;
                 }
-                boolean atCursor = cursor >= cell.column && cursor < cell.column + cell.width;
-                boolean selected = cell.column + cell.width > selStart && cell.column <= selEnd;
-                boolean reverse = emulator.isReverseVideo() || selected
-                    || (atCursor && cursorShape == TerminalEmulator.TERMINAL_CURSOR_STYLE_BLOCK);
-                float width = shaped == null ? mTextPaint.measureText(row.mText, cell.start, cell.end - cell.start)
-                    : cell.width * mFontWidth;
-                drawTextRun(canvas, row.mText, palette, y, cell.visualColumn, cell.width,
-                    cell.start, cell.end - cell.start, width, atCursor ? palette[TextStyle.COLOR_INDEX_CURSOR] : 0,
-                    cursorShape, style, reverse, shaped, i);
             }
         }
+    }
+
+    private float measureLtrCell(char[] text, int start, int end) {
+        if (end - start == 1 && text[start] < asciiMeasures.length) {
+            return asciiMeasures[text[start]];
+        }
+        return mBidiBasePaint.measureText(text, start, end - start);
     }
 
     private void drawBitmapCell(TerminalEmulator emulator, Canvas canvas, int column, float y, long style) {
@@ -248,7 +312,8 @@ public final class TerminalRenderer {
 
     private void drawTextRun(Canvas canvas, char[] text, int[] palette, float y, int startColumn, int runWidthColumns,
                              int startCharIndex, int runWidthChars, float mes, int cursor, int cursorStyle,
-                             long textStyle, boolean reverseVideo, TerminalTextLayout.ShapedRun shaped, int cellIndex) {
+                             long textStyle, boolean reverseVideo, TerminalTextLayout.ShapedRun shaped,
+                             int cellStartIndex, int cellEndIndex) {
         int foreColor = TextStyle.decodeForeColor(textStyle);
         final int effect = TextStyle.decodeEffect(textStyle);
         int backColor = TextStyle.decodeBackColor(textStyle);
@@ -324,7 +389,7 @@ public final class TerminalRenderer {
 
             // The text alignment is the default Paint.Align.LEFT.
             if (shaped != null) {
-                shaped.drawCell(canvas, cellIndex, left, left + runWidthColumns * mFontWidth, y - mFontLineSpacingAndAscent, mTextPaint);
+                shaped.drawSpan(canvas, cellStartIndex, cellEndIndex, left, left + runWidthColumns * mFontWidth, y - mFontLineSpacingAndAscent, mTextPaint);
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 canvas.drawTextRun(text, startCharIndex, runWidthChars, startCharIndex, runWidthChars, left, y - mFontLineSpacingAndAscent, false, mTextPaint);
             } else {

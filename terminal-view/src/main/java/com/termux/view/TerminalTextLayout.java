@@ -1,6 +1,7 @@
 package com.termux.view;
 
 import android.graphics.Canvas;
+import android.graphics.Typeface;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
@@ -12,6 +13,7 @@ import com.termux.terminal.WcWidth;
 import java.text.Bidi;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Objects;
 
 /** Display-only bidi mapping. Terminal rows, process I/O and copied text stay in logical order. */
 final class TerminalTextLayout {
@@ -34,11 +36,39 @@ final class TerminalTextLayout {
 
     static final class Run {
         final Cell[] cells;
+        private int mShapedTextSize = -1;
+        private Typeface mShapedTypeface;
+        private ShapedRun[] mShapedRuns;
 
         Run(Cell[] cells) { this.cells = cells; }
 
         boolean isRtl() { return cells[0].isRtl(); }
+
+        /**
+         * Returns a cached {@link ShapedRun} for this RTL run and font-effect
+         * combination (bit 0 = bold, bit 1 = italic), rebuilding only when text
+         * size or typeface changes.
+         */
+        ShapedRun getOrCreateShapedRun(char[] text, int fontEffect, TextPaint basePaint, int textSize, Typeface typeface) {
+            if (mShapedRuns == null || mShapedTextSize != textSize || !Objects.equals(mShapedTypeface, typeface)) {
+                mShapedRuns = new ShapedRun[4];
+                mShapedTextSize = textSize;
+                mShapedTypeface = typeface;
+            }
+            ShapedRun shaped = mShapedRuns[fontEffect];
+            if (shaped == null) {
+                TextPaint paint = new TextPaint(basePaint);
+                paint.setFakeBoldText((fontEffect & 1) != 0);
+                paint.setTextSkewX((fontEffect & 2) != 0 ? -0.35f : 0);
+                shaped = new ShapedRun(text, this, paint);
+                mShapedRuns[fontEffect] = shaped;
+            }
+            return shaped;
+        }
     }
+
+    /** Sentinel cached on native rows known to contain pure LTR text. */
+    private static final Object NO_BIDI_SENTINEL = new Object();
 
     final Run[] runs;
     private final Cell[] mLogicalCells;
@@ -46,37 +76,54 @@ final class TerminalTextLayout {
 
     /** Null means the existing LTR rendering and coordinates can be used without allocations. */
     static TerminalTextLayout forRow(TerminalRow row, int columns) {
-        if (!Bidi.requiresBidi(row.mText, 0, row.getSpaceUsed())) return null;
-        return new TerminalTextLayout(row, columns);
+        Object cached = row.getBidiLayoutCache(columns);
+        if (cached == NO_BIDI_SENTINEL) return null;
+        if (cached instanceof TerminalTextLayout) return (TerminalTextLayout) cached;
+        if (!Bidi.requiresBidi(row.mText, 0, row.getSpaceUsed())) {
+            row.setBidiLayoutCache(NO_BIDI_SENTINEL, columns);
+            return null;
+        }
+        TerminalTextLayout layout = new TerminalTextLayout(row, columns);
+        row.setBidiLayoutCache(layout, columns);
+        return layout;
     }
 
     private TerminalTextLayout(TerminalRow row, int columns) {
         ArrayList<Cell> cells = new ArrayList<>();
         mLogicalCells = new Cell[columns];
         mVisualToLogical = new int[columns];
-        for (int index = 0, column = 0; column < columns;) {
+        int spaceUsed = row.getSpaceUsed();
+        int column = 0;
+        for (int index = 0; column < columns && index < spaceUsed;) {
             int start = index;
-            int codePoint = Character.codePointAt(row.mText, index, row.getSpaceUsed());
-            int width = Math.max(1, WcWidth.width(codePoint));
+            int codePoint = Character.codePointAt(row.mText, index, spaceUsed);
+            int width = Math.min(Math.max(1, WcWidth.width(codePoint)), columns - column);
             index += Character.charCount(codePoint);
-            while (index < row.getSpaceUsed() && WcWidth.width(row.mText, index) <= 0) {
-                index += Character.charCount(Character.codePointAt(row.mText, index, row.getSpaceUsed()));
+            while (index < spaceUsed && WcWidth.width(row.mText, index) <= 0) {
+                index += Character.charCount(Character.codePointAt(row.mText, index, spaceUsed));
             }
             Cell cell = new Cell(column, width, start, index, TextStyle.isTerminalBitmap(row.getStyle(column)));
             cells.add(cell);
             for (int x = column; x < column + width; x++) mLogicalCells[x] = cell;
             column += width;
         }
+        // Defensive fallback if row text had fewer columns than expected (e.g. mid-resize).
+        while (column < columns) {
+            Cell cell = new Cell(column, 1, spaceUsed, spaceUsed, false);
+            cells.add(cell);
+            mLogicalCells[column] = cell;
+            column++;
+        }
 
         Cell[] logical = cells.toArray(new Cell[0]);
         Cell[] visual = logical.clone();
         for (int start = 0; start < logical.length;) {
-            if (logical[start].bitmap) {
+            if (logical[start].bitmap || logical[start].start >= logical[start].end) {
                 start++;
                 continue;
             }
             int end = start + 1;
-            while (end < logical.length && !logical[end].bitmap) end++;
+            while (end < logical.length && !logical[end].bitmap && logical[end].start < logical[end].end) end++;
             // Resolve text between fixed bitmap tiles separately. The terminal's grid
             // and prompt remain left anchored, independently of the UI locale.
             int charStart = logical[start].start;
@@ -92,7 +139,8 @@ final class TerminalTextLayout {
         for (int start = 0; start < logical.length;) {
             int end = start + 1;
             while (end < logical.length && logical[end].level == logical[start].level
-                && logical[end].bitmap == logical[start].bitmap) end++;
+                && logical[end].bitmap == logical[start].bitmap
+                && (logical[end].start < logical[end].end) == (logical[start].start < logical[start].end)) end++;
             logicalRuns.add(new Run(Arrays.copyOfRange(logical, start, end)));
             start = end;
         }
@@ -101,7 +149,9 @@ final class TerminalTextLayout {
         int visualColumn = 0;
         for (Cell cell : visual) {
             cell.visualColumn = visualColumn;
-            for (int x = 0; x < cell.width; x++) mVisualToLogical[visualColumn + x] = cell.column + x;
+            for (int x = 0; x < cell.width && visualColumn + x < columns; x++) {
+                mVisualToLogical[visualColumn + x] = cell.column + x;
+            }
             visualColumn += cell.width;
         }
     }
@@ -178,9 +228,27 @@ final class TerminalTextLayout {
             }
         }
 
-        void drawCell(Canvas canvas, int index, float left, float right, float baseline, TextPaint paint) {
-            float sourceLeft = Math.min(edges[index], edges[index + 1]);
-            float width = Math.abs(edges[index + 1] - edges[index]);
+        /** Per-column advance of cell {@code index} in the shaped run. */
+        float advancePerColumn(int index, int cellWidth) {
+            return Math.abs(edges[index + 1] - edges[index]) / Math.max(1, cellWidth);
+        }
+
+        /**
+         * Whether {@code nextIndex} has the same per-column shaped advance as
+         * {@code firstIndex} (within 2%), allowing contiguous same-style cells
+         * to be drawn in one clipped {@link StaticLayout#draw} pass without
+         * drifting off the monospace column grid.
+         */
+        boolean hasUniformAdvance(int firstIndex, int firstWidth, int nextIndex, int nextWidth) {
+            float firstAdv = advancePerColumn(firstIndex, firstWidth);
+            float nextAdv = advancePerColumn(nextIndex, nextWidth);
+            if (firstAdv <= 0 || nextAdv <= 0) return false;
+            return Math.abs(nextAdv - firstAdv) <= firstAdv * 0.02f;
+        }
+
+        void drawSpan(Canvas canvas, int startIndex, int endIndex, float left, float right, float baseline, TextPaint paint) {
+            float sourceLeft = Math.min(edges[startIndex], edges[endIndex]);
+            float width = Math.abs(edges[endIndex] - edges[startIndex]);
             if (width == 0) return;
             float top = baseline - layout.getLineBaseline(0);
             canvas.save();
