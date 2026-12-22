@@ -1,0 +1,15 @@
+[package]
+name = "termux-render"
+description = "OpenGL ES 3.0 GPU terminal renderer for Termux-RS with Arabic/Bidi and Sixel support"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc = "0.2"
+log = "0.4"
+rustybuzz = "0.20"
+swash = "0.2"
+termux-core = { path = "../termux-core" }
+unicode-bidi = "0.3"

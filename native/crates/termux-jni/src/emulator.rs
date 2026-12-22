@@ -25,6 +25,7 @@ use jni::sys::{jboolean, jint, jlong, jstring};
 use jni::JNIEnv;
 
 use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator, TerminalOutput};
+use termux_core::session::{AttachedEmulator, AttachedFeedResult};
 
 use crate::{read_java_string, throw_runtime};
 
@@ -42,16 +43,32 @@ const ROW_SYNC_UNALLOCATED: jint = 0;
 const ROW_SYNC_UNCHANGED: jint = 1;
 const ROW_SYNC_UPDATED: jint = 2;
 
+/// Status codes and flags written by `emulatorCaptureFrameSnapshot` (mirrored in `JNI.java`).
+const SNAPSHOT_ROW_UNALLOCATED: i32 = 0;
+const SNAPSHOT_ROW_UNCHANGED: i32 = 1;
+const SNAPSHOT_ROW_UPDATED: i32 = 2;
+const SNAPSHOT_ROW_FLAG_LINE_WRAP: i32 = 1 << 8;
+const SNAPSHOT_ROW_FLAG_MAY_CONTAIN_BIDI: i32 = 1 << 9;
+const SNAPSHOT_ROW_FLAG_HAS_BITMAP: i32 = 1 << 10;
+
+const SNAPSHOT_HEADER_FLAG_CURSOR_VISIBLE: i32 = 1 << 0;
+const SNAPSHOT_HEADER_FLAG_REVERSE_VIDEO: i32 = 1 << 1;
+const SNAPSHOT_HEADER_FLAG_CURSOR_ENABLED: i32 = 1 << 2;
+const SNAPSHOT_HEADER_FLAG_ALT_BUFFER: i32 = 1 << 3;
+
+const SNAPSHOT_HEADER_BYTES: usize = 56;
+
 /// One registered native emulator with its pull-based output buffer.
-struct NativeEmulator {
-    emulator: TerminalEmulator,
-    output: Arc<Mutex<BufferedOutput>>,
+pub(crate) struct NativeEmulator {
+    pub(crate) emulator: TerminalEmulator,
+    pub(crate) output: Arc<Mutex<BufferedOutput>>,
+    last_reported_cursor_enabled: bool,
 }
 
 impl NativeEmulator {
     /// Collects pending event flags and current cursor-enabled state in a
     /// single lock hold so Java skips unnecessary JNI drain round-trips.
-    fn pending_event_flags(&self) -> jint {
+    pub(crate) fn pending_event_flags(&mut self) -> jint {
         let mut flags: jint = 0;
         let mut output = self.output.lock().unwrap();
         if output.has_output() {
@@ -69,10 +86,50 @@ impl NativeEmulator {
         if output.take_title_changed() {
             flags |= FLAG_TITLE_CHANGED;
         }
-        if self.emulator.is_cursor_enabled() {
+        let cursor_enabled = self.emulator.is_cursor_enabled();
+        self.last_reported_cursor_enabled = cursor_enabled;
+        if cursor_enabled {
             flags |= FLAG_CURSOR_ENABLED;
         }
         flags
+    }
+}
+
+/// Adapter letting a [`termux_core::session::TerminalSession`] feed PTY output
+/// directly into a registered [`NativeEmulator`] on the background reader thread.
+pub(crate) struct NativeAttachedEmulator(pub(crate) Arc<Mutex<NativeEmulator>>);
+
+impl AttachedEmulator for NativeAttachedEmulator {
+    fn feed(&self, bytes: &[u8], reply_out: &mut Vec<u8>) -> AttachedFeedResult {
+        let Ok(mut native) = self.0.lock() else {
+            return AttachedFeedResult::default();
+        };
+        native.emulator.append(bytes);
+        let callbacks_pending = {
+            let mut out = native.output.lock().unwrap();
+            if out.has_output() {
+                reply_out.extend_from_slice(&out.take_output());
+            }
+            let cursor_changed =
+                native.emulator.is_cursor_enabled() != native.last_reported_cursor_enabled;
+            out.has_bell()
+                || out.has_clipboard()
+                || out.has_colors_changed()
+                || out.has_title_changed()
+                || cursor_changed
+        };
+        AttachedFeedResult {
+            synchronized_output: native.emulator.is_synchronized_output_active(),
+            sync_remaining: native.emulator.sync_output_remaining(),
+            callbacks_pending,
+        }
+    }
+
+    fn expire_synchronized_output(&self) -> bool {
+        let Ok(mut native) = self.0.lock() else {
+            return false;
+        };
+        native.emulator.expire_synchronized_output_if_elapsed()
     }
 }
 
@@ -110,14 +167,19 @@ fn registry() -> &'static Mutex<HashMap<i64, Arc<Mutex<NativeEmulator>>>> {
 
 static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
 
-/// Looks up an emulator and calls `f` with it while holding its lock.
-fn with_emulator<T>(handle: i64, f: impl FnOnce(&mut NativeEmulator) -> T) -> Result<T, String> {
-    let entry = registry()
+/// Looks up a registered native emulator handle without locking it.
+pub(crate) fn lookup_emulator(handle: i64) -> Result<Arc<Mutex<NativeEmulator>>, String> {
+    registry()
         .lock()
         .map_err(|_| "the emulator registry lock is poisoned".to_string())?
         .get(&handle)
         .cloned()
-        .ok_or_else(|| format!("no emulator with handle {handle}"))?;
+        .ok_or_else(|| format!("no emulator with handle {handle}"))
+}
+
+/// Looks up an emulator and calls `f` with it while holding its lock.
+fn with_emulator<T>(handle: i64, f: impl FnOnce(&mut NativeEmulator) -> T) -> Result<T, String> {
+    let entry = lookup_emulator(handle)?;
     let mut guard = entry
         .lock()
         .map_err(|_| format!("the lock of emulator {handle} is poisoned"))?;
@@ -198,10 +260,15 @@ pub extern "system" fn Java_com_termux_terminal_JNI_createEmulator(
             Some(transcript_rows),
             Box::new(NoopClient),
         );
+        let last_reported_cursor_enabled = emulator.is_cursor_enabled();
         let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
         registry().lock().unwrap().insert(
             handle,
-            Arc::new(Mutex::new(NativeEmulator { emulator, output })),
+            Arc::new(Mutex::new(NativeEmulator {
+                emulator,
+                output,
+                last_reported_cursor_enabled,
+            })),
         );
         handle
     }));
@@ -1175,5 +1242,260 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetBitmapsGeneration
     }));
     let result = result
         .unwrap_or_else(|_| Err("native panic while reading the bitmap generation".to_string()));
+    call_or_throw(&mut env, result)
+}
+
+/// Returns pending `EVENT_FLAG_*` bits without mutating terminal contents.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorPollEventFlags(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+) -> jint {
+    if emulator == 0 {
+        return 0;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        with_emulator(emulator, |native| native.pending_event_flags())
+    }));
+    let result = result
+        .unwrap_or_else(|_| Err("native panic while polling emulator event flags".to_string()));
+    call_or_throw(&mut env, result)
+}
+
+struct SnapshotWriter<'a> {
+    dst: &'a mut [u8],
+    offset: usize,
+    overflowed: bool,
+}
+
+impl<'a> SnapshotWriter<'a> {
+    fn new(dst: &'a mut [u8]) -> Self {
+        Self {
+            dst,
+            offset: 0,
+            overflowed: false,
+        }
+    }
+
+    #[inline]
+    fn write_bytes(&mut self, bytes: &[u8]) {
+        let end = self.offset + bytes.len();
+        if !self.overflowed && end <= self.dst.len() {
+            self.dst[self.offset..end].copy_from_slice(bytes);
+        } else {
+            self.overflowed = true;
+        }
+        self.offset = end;
+    }
+
+    #[inline]
+    fn write_i32(&mut self, value: i32) {
+        self.write_bytes(&value.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_i64(&mut self, value: i64) {
+        self.write_bytes(&value.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u16_slice(&mut self, units: &[u16]) {
+        let byte_len = units.len() * 2;
+        let end = self.offset + byte_len;
+        if !self.overflowed && end <= self.dst.len() {
+            let mut pos = self.offset;
+            for &u in units {
+                self.dst[pos..pos + 2].copy_from_slice(&u.to_le_bytes());
+                pos += 2;
+            }
+        } else {
+            self.overflowed = true;
+        }
+        self.offset = end;
+    }
+
+    #[inline]
+    fn write_u64_slice(&mut self, values: &[u64]) {
+        let byte_len = values.len() * 8;
+        let end = self.offset + byte_len;
+        if !self.overflowed && end <= self.dst.len() {
+            let mut pos = self.offset;
+            for &v in values {
+                self.dst[pos..pos + 8].copy_from_slice(&v.to_le_bytes());
+                pos += 8;
+            }
+        } else {
+            self.overflowed = true;
+        }
+        self.offset = end;
+    }
+}
+
+/// Captures the visible terminal header and all modified visible rows into a
+/// single little-endian direct `ByteBuffer`, acquiring the emulator lock once.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_emulatorCaptureFrameSnapshot(
+    mut env: JNIEnv,
+    _class: JClass,
+    emulator: jlong,
+    top_row: jint,
+    row_count: jint,
+    cached_generations: JObject,
+    dst: JObject,
+) -> jint {
+    if emulator == 0 || row_count < 0 || dst.as_raw().is_null() {
+        return 0;
+    }
+
+    let result = catch_unwind(AssertUnwindSafe(|| -> Result<jint, String> {
+        let dst_buf = JByteBuffer::from(dst);
+        let dst_ptr = env
+            .get_direct_buffer_address(&dst_buf)
+            .map_err(|error| format!("dst is not a direct ByteBuffer: {error}"))?;
+        if dst_ptr.is_null() {
+            return Err("dst direct ByteBuffer has a null address".to_string());
+        }
+        let dst_cap = env
+            .get_direct_buffer_capacity(&dst_buf)
+            .map_err(|error| format!("failed to read dst capacity: {error}"))?;
+
+        let cached_gens_slice: Option<&[u8]> = if cached_generations.as_raw().is_null() {
+            None
+        } else {
+            let gens_buf = JByteBuffer::from(cached_generations);
+            let gens_ptr = env.get_direct_buffer_address(&gens_buf).map_err(|error| {
+                format!("cachedGenerations is not a direct ByteBuffer: {error}")
+            })?;
+            let gens_cap = env
+                .get_direct_buffer_capacity(&gens_buf)
+                .map_err(|error| format!("failed to read cachedGenerations capacity: {error}"))?;
+            if gens_ptr.is_null() || gens_cap == 0 {
+                None
+            } else {
+                // SAFETY: the JVM keeps direct ByteBuffer memory valid for the
+                // duration of this JNI call.
+                Some(unsafe { std::slice::from_raw_parts(gens_ptr, gens_cap) })
+            }
+        };
+
+        // SAFETY: the JVM guarantees `dst` stays valid and writable for this call.
+        let dst_slice = unsafe { std::slice::from_raw_parts_mut(dst_ptr, dst_cap) };
+
+        with_emulator(emulator, |native| {
+            let emu = &native.emulator;
+            let screen = emu.get_screen();
+            let columns = emu.columns();
+            let screen_rows = emu.rows();
+            let active_rows = screen.active_rows() as i32;
+            let active_transcript_rows = screen.active_transcript_rows() as i32;
+            let captured_row_count = row_count.max(0);
+
+            let mut header_flags = 0i32;
+            if emu.should_cursor_be_visible() {
+                header_flags |= SNAPSHOT_HEADER_FLAG_CURSOR_VISIBLE;
+            }
+            if emu.is_reverse_video() {
+                header_flags |= SNAPSHOT_HEADER_FLAG_REVERSE_VIDEO;
+            }
+            if emu.is_cursor_enabled() {
+                header_flags |= SNAPSHOT_HEADER_FLAG_CURSOR_ENABLED;
+            }
+            if emu.is_alternate_buffer_active() {
+                header_flags |= SNAPSHOT_HEADER_FLAG_ALT_BUFFER;
+            }
+
+            let mut writer = SnapshotWriter::new(dst_slice);
+            writer.write_i32(columns);
+            writer.write_i32(screen_rows);
+            writer.write_i32(emu.get_cursor_col());
+            writer.write_i32(emu.get_cursor_row());
+            writer.write_i32(emu.get_cursor_style());
+            writer.write_i32(header_flags);
+            writer.write_i32(active_rows);
+            writer.write_i32(active_transcript_rows);
+            writer.write_i32(emu.get_scroll_counter());
+            writer.write_i32(captured_row_count);
+            writer.write_i64(screen.screen_generation() as i64);
+            writer.write_i64(screen.bitmaps_generation() as i64);
+            debug_assert_eq!(writer.offset, SNAPSHOT_HEADER_BYTES);
+
+            let mut utf16_stack = [0u16; 256];
+            let mut utf16_heap = Vec::new();
+            let min_external = -active_transcript_rows;
+            let max_external = screen.screen_rows() as i32;
+            let col_count = screen.columns();
+
+            for i in 0..captured_row_count {
+                let external_row = top_row + i;
+                if external_row < min_external || external_row >= max_external {
+                    writer.write_i32(-1);
+                    writer.write_i32(SNAPSHOT_ROW_UNALLOCATED);
+                    writer.write_i64(0);
+                    continue;
+                }
+                let internal_row = screen.external_to_internal_row(external_row);
+                let row = match screen.row_at(internal_row) {
+                    Some(row) => row,
+                    None => {
+                        writer.write_i32(internal_row as i32);
+                        writer.write_i32(SNAPSHOT_ROW_UNALLOCATED);
+                        writer.write_i64(0);
+                        continue;
+                    }
+                };
+
+                let mut flags = 0i32;
+                if row.line_wrap() {
+                    flags |= SNAPSHOT_ROW_FLAG_LINE_WRAP;
+                }
+                if row.may_contain_bidi() {
+                    flags |= SNAPSHOT_ROW_FLAG_MAY_CONTAIN_BIDI;
+                }
+                if row.has_terminal_bitmap {
+                    flags |= SNAPSHOT_ROW_FLAG_HAS_BITMAP;
+                }
+
+                let generation = row.generation() as i64;
+                let expected_gen = cached_gens_slice
+                    .and_then(|bytes| {
+                        let byte_off = internal_row.checked_mul(8)?;
+                        let end = byte_off.checked_add(8)?;
+                        let raw = bytes.get(byte_off..end)?;
+                        Some(i64::from_le_bytes(raw.try_into().ok()?))
+                    })
+                    .unwrap_or(0);
+
+                if expected_gen != 0 && expected_gen == generation {
+                    writer.write_i32(internal_row as i32);
+                    writer.write_i32(SNAPSHOT_ROW_UNCHANGED | flags);
+                    writer.write_i64(generation);
+                    continue;
+                }
+
+                utf16_heap.clear();
+                let text_units = encode_utf16_into(row.text(), &mut utf16_stack, &mut utf16_heap);
+                let styles = row.styles();
+                let style_count = styles.len().min(col_count);
+
+                writer.write_i32(internal_row as i32);
+                writer.write_i32(SNAPSHOT_ROW_UPDATED | flags);
+                writer.write_i64(generation);
+                writer.write_i32(text_units.len() as i32);
+                writer.write_i32(style_count as i32);
+                writer.write_u16_slice(text_units);
+                writer.write_u64_slice(&styles[..style_count]);
+            }
+
+            if writer.overflowed {
+                -(writer.offset.min(i32::MAX as usize) as jint)
+            } else {
+                writer.offset as jint
+            }
+        })
+    }));
+
+    let result =
+        result.unwrap_or_else(|_| Err("native panic while capturing frame snapshot".to_string()));
     call_or_throw(&mut env, result)
 }

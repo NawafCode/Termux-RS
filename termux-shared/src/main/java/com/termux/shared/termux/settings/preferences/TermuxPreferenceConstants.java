@@ -171,6 +171,9 @@ public final class TermuxPreferenceConstants {
         public static final String KEY_TERMINAL_BIDI_ENABLED = "terminal_bidi_enabled";
         public static final boolean DEFAULT_VALUE_TERMINAL_BIDI_ENABLED = true;
 
+        public static final String KEY_TERMINAL_GPU_RENDERER_ENABLED = "terminal_gpu_renderer_enabled";
+        public static final boolean DEFAULT_VALUE_TERMINAL_GPU_RENDERER_ENABLED = true;
+
         /**
          * Defines the key for whether flashes and notifications for plugin errors are enabled or not.
          */

@@ -102,6 +102,8 @@
     <string name="termux_terminal_view_preferences_title">عرض الطرفية</string>
     <string name="termux_terminal_view_preferences_summary">تفضيلات عرض الطرفية</string>
     <string name="termux_terminal_view_view_header">العرض</string>
+    <string name="termux_terminal_gpu_renderer_title">الرسم المسرّع بالمعالج الرسومي (OpenGL ES 3.0)</string>
+    <string name="termux_terminal_gpu_renderer_summary">رسم الطرفية مباشرة على كرت الشاشة عبر Rust لأقل زمن استجابة وسلاسة 120Hz، مع العودة التلقائية إلى Canvas إذا لم يكن مدعوماً.</string>
     <string name="termux_terminal_bidi_title">العربية والنص ثنائي الاتجاه</string>
     <string name="termux_terminal_bidi_summary">وصل الحروف العربية وعرض النص من اليمين إلى اليسار بترتيب القراءة. يحتفظ النسخ بالنص الأصلي. عطّل هذا الخيار للتطبيقات التي ترتّب النص بنفسها.</string>
     <string name="termux_terminal_view_terminal_margin_adjustment_title">ضبط هوامش الطرفية</string>

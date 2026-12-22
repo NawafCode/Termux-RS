@@ -96,6 +96,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
      * Should be called when mActivity.onStart() is called
      */
     public void onStart() {
+        mActivity.getTerminalView().setGpuRendererEnabled(mActivity.getPreferences().isTerminalGpuRendererEnabled());
         mActivity.getTerminalView().setBidiEnabled(mActivity.getPreferences().isTerminalBidiEnabled());
         // Set {@link TerminalView#TERMINAL_VIEW_KEY_LOGGING_ENABLED} value
         // Also required if user changed the preference from {@link TermuxSettings} activity and returns

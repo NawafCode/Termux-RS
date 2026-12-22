@@ -10,10 +10,34 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use crate::screen::text_style;
 use crate::wcwidth;
 
-static NEXT_ROW_GENERATION: AtomicU64 = AtomicU64::new(1);
+static NEXT_ROW_SEED: AtomicU64 = AtomicU64::new(1);
 
-fn next_row_generation() -> u64 {
-    NEXT_ROW_GENERATION.fetch_add(1, Ordering::Relaxed)
+#[inline]
+fn alloc_row_generation_seed() -> u64 {
+    // Upper 32 bits uniquely identify this row instance across main/alt buffers;
+    // lower 32 bits increment locally without any atomic RMW on the hot path.
+    let seed = NEXT_ROW_SEED.fetch_add(1, Ordering::Relaxed);
+    (seed << 32) | 1
+}
+
+#[inline]
+fn char_may_require_bidi(c: char) -> bool {
+    let cp = c as u32;
+    matches!(
+        cp,
+        0x0590..=0x08FF
+            | 0x200E..=0x206F
+            | 0xFB1D..=0xFDFF
+            | 0xFE70..=0xFEFF
+            | 0x10800..=0x10FFF
+            | 0x1E800..=0x1EFFF
+    )
+}
+
+#[inline]
+fn is_printable_ascii_char(c: char) -> bool {
+    let cp = c as u32;
+    (0x20..=0x7E).contains(&cp)
 }
 
 const SPARE_CAPACITY_FACTOR: f32 = 1.5;
@@ -38,10 +62,22 @@ pub struct TerminalRow {
     /// If this row might contain chars with width != 1, used for deactivating
     /// the fast path.
     has_non_one_width_chars: bool,
+    /// Conservative hint: true if any RTL or Bidi-control character was written
+    /// since the last clear, letting renderers skip Bidi analysis in O(1) on
+    /// pure LTR/ASCII rows.
+    may_contain_bidi: bool,
     /// If this row has a terminal bitmap. Used for performance only.
     pub has_terminal_bitmap: bool,
     /// Monotonically unique revision bumped whenever this row is created or mutated.
     generation: u64,
+    /// Sequential write cursor cache for O(1) amortized writes on rows with
+    /// combining marks (e.g. Arabic harakat) or wide characters.
+    cache_valid: bool,
+    cache_col: usize,
+    cache_idx: usize,
+    prev_cell_col: usize,
+    prev_cell_idx: usize,
+    prev_cell_width: usize,
 }
 
 impl TerminalRow {
@@ -56,11 +92,40 @@ impl TerminalRow {
             line_wrap: false,
             style: vec![style; columns],
             has_non_one_width_chars: false,
+            may_contain_bidi: false,
             has_terminal_bitmap: false,
-            generation: next_row_generation(),
+            generation: alloc_row_generation_seed(),
+            cache_valid: true,
+            cache_col: 0,
+            cache_idx: 0,
+            prev_cell_col: 0,
+            prev_cell_idx: 0,
+            prev_cell_width: 0,
         };
         row.clear(style);
         row
+    }
+
+    #[inline]
+    fn bump_generation(&mut self) {
+        let next = self.generation.wrapping_add(1);
+        if (next & 0xFFFF_FFFF) == 0 {
+            self.generation = alloc_row_generation_seed();
+        } else {
+            self.generation = next;
+        }
+    }
+
+    /// Whether this row may contain RTL or Bidi-control characters.
+    #[inline]
+    pub fn may_contain_bidi(&self) -> bool {
+        self.may_contain_bidi
+    }
+
+    /// Whether this row only contains width-1 characters (fast 1:1 column mapping).
+    #[inline]
+    pub fn has_non_one_width_chars(&self) -> bool {
+        self.has_non_one_width_chars
     }
 
     /// The revision counter of this row, bumped on every mutation.
@@ -95,7 +160,7 @@ impl TerminalRow {
     pub fn set_line_wrap(&mut self, value: bool) {
         if self.line_wrap != value {
             self.line_wrap = value;
-            self.generation = next_row_generation();
+            self.bump_generation();
         }
     }
 
@@ -106,7 +171,7 @@ impl TerminalRow {
     pub fn set_style(&mut self, column: usize, style: u64) {
         if self.style[column] != style {
             self.style[column] = style;
-            self.generation = next_row_generation();
+            self.bump_generation();
         }
     }
 
@@ -124,6 +189,8 @@ impl TerminalRow {
         destination_x: usize,
     ) {
         self.has_non_one_width_chars |= line.has_non_one_width_chars;
+        self.may_contain_bidi |= line.may_contain_bidi;
+        self.cache_valid = false;
         let x1 = line.find_start_of_column(source_x1);
         let x2 = line.find_start_of_column(source_x2);
         let starting_from_second_half_of_wide_char =
@@ -146,6 +213,7 @@ impl TerminalRow {
     /// Mirrors the Java original, which clones the text (so source indices
     /// stay stable while the row mutates) but reads styles live.
     pub fn copy_interval_self(&mut self, source_x1: usize, source_x2: usize, destination_x: usize) {
+        self.cache_valid = false;
         let x1 = self.find_start_of_column(source_x1);
         let x2 = self.find_start_of_column(source_x2);
         let starting_from_second_half_of_wide_char =
@@ -267,12 +335,114 @@ impl TerminalRow {
 
     /// Fills the row with spaces using `style`.
     pub fn clear(&mut self, style: u64) {
-        self.text.iter_mut().for_each(|c| *c = ' ');
-        self.style.iter_mut().for_each(|s| *s = style);
+        self.text[..self.columns].fill(' ');
+        self.style.fill(style);
         self.space_used = self.columns;
         self.has_non_one_width_chars = false;
+        self.may_contain_bidi = false;
         self.has_terminal_bitmap = false;
-        self.generation = next_row_generation();
+        self.cache_valid = true;
+        self.cache_col = 0;
+        self.cache_idx = 0;
+        self.prev_cell_col = 0;
+        self.prev_cell_idx = 0;
+        self.prev_cell_width = 0;
+        self.bump_generation();
+    }
+
+    /// Fast path: writes a contiguous slice of printable ASCII bytes
+    /// (`0x20..=0x7E`) starting at `start_col` with a single `style` and a
+    /// single generation bump.
+    #[inline]
+    pub fn set_ascii_run(&mut self, start_col: usize, bytes: &[u8], style: u64) {
+        let len = bytes.len();
+        if len == 0 {
+            return;
+        }
+        let end_col = start_col + len;
+        assert!(
+            end_col <= self.columns,
+            "TerminalRow.set_ascii_run(): start_col={start_col}, len={len}, columns={}",
+            self.columns
+        );
+
+        if !self.has_non_one_width_chars {
+            for (dst, &b) in self.text[start_col..end_col].iter_mut().zip(bytes.iter()) {
+                *dst = b as char;
+            }
+            self.style[start_col..end_col].fill(style);
+            if !self.has_terminal_bitmap && text_style::is_terminal_bitmap(style) {
+                self.has_terminal_bitmap = true;
+            }
+            self.bump_generation();
+            return;
+        }
+
+        // Fast path even when the row contains combining marks (e.g. Arabic)
+        // earlier on the line: if we are writing sequentially at `cache_col`
+        // into an ASCII-only (typically blank space) tail, overwrite directly.
+        if self.cache_valid
+            && start_col == self.cache_col
+            && self.cache_idx + len <= self.space_used
+            && self.text[self.cache_idx..self.cache_idx + len]
+                .iter()
+                .all(|&c| is_printable_ascii_char(c))
+            && (self.cache_idx + len == self.space_used
+                || is_printable_ascii_char(self.text[self.cache_idx + len]))
+        {
+            let start_idx = self.cache_idx;
+            let end_idx = start_idx + len;
+            for (dst, &b) in self.text[start_idx..end_idx].iter_mut().zip(bytes.iter()) {
+                *dst = b as char;
+            }
+            self.style[start_col..end_col].fill(style);
+            if !self.has_terminal_bitmap && text_style::is_terminal_bitmap(style) {
+                self.has_terminal_bitmap = true;
+            }
+            self.prev_cell_col = end_col - 1;
+            self.prev_cell_idx = end_idx - 1;
+            self.prev_cell_width = 1;
+            self.cache_col = end_col;
+            self.cache_idx = end_idx;
+            self.bump_generation();
+            return;
+        }
+
+        for (offset, &b) in bytes.iter().enumerate() {
+            self.set_char(start_col + offset, b as char, style);
+        }
+    }
+
+    #[inline]
+    fn scan_cell_end(&self, base_idx: usize) -> usize {
+        let mut end = base_idx + 1;
+        while end < self.space_used && wcwidth::width(self.text[end]) == 0 {
+            end += 1;
+        }
+        end
+    }
+
+    #[inline]
+    fn insert_combining_at_cached_end(&mut self, code_point: char) {
+        let combining_count = self.cache_idx - self.prev_cell_idx - 1;
+        if combining_count >= MAX_COMBINING_CHARACTERS_PER_COLUMN {
+            return;
+        }
+        let insert_idx = self.cache_idx;
+        let tail_len = self.space_used - insert_idx;
+        if self.space_used + 1 > self.text.len() {
+            let mut new_text = vec![' '; self.text.len() + self.columns];
+            new_text[..insert_idx].copy_from_slice(&self.text[..insert_idx]);
+            new_text[insert_idx + 1..insert_idx + 1 + tail_len]
+                .copy_from_slice(&self.text[insert_idx..self.space_used]);
+            self.text = new_text;
+        } else {
+            self.text
+                .copy_within(insert_idx..self.space_used, insert_idx + 1);
+        }
+        self.text[insert_idx] = code_point;
+        self.space_used += 1;
+        self.cache_idx += 1;
     }
 
     /// Sets the cell at `column` to `code_point` with the given `style`.
@@ -284,19 +454,35 @@ impl TerminalRow {
             );
         }
 
-        self.generation = next_row_generation();
+        self.bump_generation();
         self.style[column] = style;
 
         if !self.has_terminal_bitmap && text_style::is_terminal_bitmap(style) {
             self.has_terminal_bitmap = true;
+        }
+        if !self.may_contain_bidi && char_may_require_bidi(code_point) {
+            self.may_contain_bidi = true;
         }
 
         let new_code_point_display_width = wcwidth::width(code_point);
 
         // Fast path when we don't have any chars with width != 1.
         if !self.has_non_one_width_chars {
-            if code_point as u32 >= 0x10000 || new_code_point_display_width != 1 {
+            if new_code_point_display_width != 1 {
                 self.has_non_one_width_chars = true;
+                // Before mutating `self.text`, every column maps 1:1 to its char index.
+                self.cache_valid = true;
+                if new_code_point_display_width == 0 {
+                    self.prev_cell_col = column;
+                    self.prev_cell_idx = column;
+                    self.prev_cell_width = 1;
+                    self.cache_col = column + 1;
+                    self.cache_idx = column + 1;
+                } else {
+                    self.cache_col = column;
+                    self.cache_idx = column;
+                    self.prev_cell_width = 0;
+                }
             } else {
                 self.text[column] = code_point;
                 return;
@@ -305,44 +491,83 @@ impl TerminalRow {
 
         let new_is_combining = new_code_point_display_width == 0;
 
-        let was_extra_col_for_wide_char =
-            column > 0 && self.wide_display_character_starting_at(column - 1);
-
-        let mut column = column;
-        if new_is_combining {
-            // When standing at second half of wide character and inserting
-            // combining: attach to the wide character.
-            if was_extra_col_for_wide_char {
-                column -= 1;
-            }
-        } else {
-            // Check if we are overwriting the second half of a wide character
-            // starting at the previous column.
-            if was_extra_col_for_wide_char {
-                self.set_char(column - 1, ' ', style);
-            }
-            // Check if we are overwriting the first half of a wide character
-            // starting at the next column.
-            let overwriting_wide_char_in_next_column = new_code_point_display_width == 2
-                && self.wide_display_character_starting_at(column + 1);
-            if overwriting_wide_char_in_next_column {
-                self.set_char(column + 1, ' ', style);
-            }
+        // O(1) fast path for attaching combining marks (e.g. Arabic harakat) to
+        // the immediately preceding cell.
+        if new_is_combining
+            && self.cache_valid
+            && self.prev_cell_width > 0
+            && (column == self.prev_cell_col
+                || (self.prev_cell_width == 2 && column == self.prev_cell_col + 1))
+        {
+            self.insert_combining_at_cached_end(code_point);
+            return;
         }
 
-        let old_start_of_column_index = self.find_start_of_column(column);
-        let old_code_point_display_width = wcwidth::width(self.text[old_start_of_column_index]);
+        // O(1) sequential cell-boundary check for non-combining writes.
+        let sequential_boundary_hit =
+            !new_is_combining && self.cache_valid && column == self.cache_col;
+
+        let mut column = column;
+        let old_start_of_column_index;
+        let old_code_point_display_width;
+        let old_end_of_column_index;
+
+        if sequential_boundary_hit {
+            let start_idx = self.cache_idx;
+            let old_w = wcwidth::width(self.text[start_idx]);
+            let end_idx = self.scan_cell_end(start_idx);
+
+            // Check if overwriting the first half of a wide char in `column + 1`.
+            if new_code_point_display_width == 2
+                && old_w == 1
+                && column + 1 < self.columns
+                && end_idx < self.space_used
+                && wcwidth::width(self.text[end_idx]) == 2
+            {
+                self.cache_valid = false;
+                self.set_char(column + 1, ' ', style);
+                let recomputed_start = self.find_start_of_column(column);
+                old_start_of_column_index = recomputed_start;
+                old_code_point_display_width = wcwidth::width(self.text[recomputed_start]);
+                old_end_of_column_index = self.scan_cell_end(recomputed_start);
+            } else {
+                old_start_of_column_index = start_idx;
+                old_code_point_display_width = old_w;
+                old_end_of_column_index = end_idx;
+            }
+        } else {
+            self.cache_valid = false;
+            let was_extra_col_for_wide_char =
+                column > 0 && self.wide_display_character_starting_at(column - 1);
+
+            if new_is_combining {
+                // When standing at second half of wide character and inserting
+                // combining: attach to the wide character.
+                if was_extra_col_for_wide_char {
+                    column -= 1;
+                }
+            } else {
+                // Check if we are overwriting the second half of a wide character
+                // starting at the previous column.
+                if was_extra_col_for_wide_char {
+                    self.set_char(column - 1, ' ', style);
+                }
+                // Check if we are overwriting the first half of a wide character
+                // starting at the next column.
+                let overwriting_wide_char_in_next_column = new_code_point_display_width == 2
+                    && self.wide_display_character_starting_at(column + 1);
+                if overwriting_wide_char_in_next_column {
+                    self.set_char(column + 1, ' ', style);
+                }
+            }
+
+            old_start_of_column_index = self.find_start_of_column(column);
+            old_code_point_display_width = wcwidth::width(self.text[old_start_of_column_index]);
+            old_end_of_column_index = self.scan_cell_end(old_start_of_column_index);
+        }
 
         // The number of characters in the text array this column uses now.
-        let old_characters_used_for_column = if column + old_code_point_display_width < self.columns
-        {
-            let old_end_of_column_index =
-                self.find_start_of_column(column + old_code_point_display_width);
-            old_end_of_column_index - old_start_of_column_index
-        } else {
-            // Last character.
-            self.space_used - old_start_of_column_index
-        };
+        let old_characters_used_for_column = old_end_of_column_index - old_start_of_column_index;
 
         // If MAX_COMBINING_CHARACTERS_PER_COLUMN already exist in the column,
         // then ignore adding additional combining characters.
@@ -448,6 +673,23 @@ impl TerminalRow {
                 );
                 self.space_used -= next_len;
             }
+        }
+
+        // Refresh the sequential cursor cache for the next write on this row.
+        if new_is_combining {
+            self.prev_cell_col = column;
+            self.prev_cell_idx = old_start_of_column_index;
+            self.prev_cell_width = old_code_point_display_width;
+            self.cache_col = column + old_code_point_display_width;
+            self.cache_idx = new_next_column_index;
+            self.cache_valid = true;
+        } else {
+            self.prev_cell_col = column;
+            self.prev_cell_idx = old_start_of_column_index;
+            self.prev_cell_width = new_code_point_display_width;
+            self.cache_col = column + new_code_point_display_width;
+            self.cache_idx = new_next_column_index;
+            self.cache_valid = true;
         }
     }
 

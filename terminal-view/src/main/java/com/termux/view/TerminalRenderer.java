@@ -29,6 +29,8 @@ public final class TerminalRenderer {
     /** Unstyled baseline paint used for bidi measurement/shaping so drawTextRun state never leaks across cells. */
     private final TextPaint mBidiBasePaint = new TextPaint();
     private boolean mBidiEnabled = true;
+    private final Rect mBitmapSrcRect = new Rect();
+    private final RectF mBitmapDestRect = new RectF();
 
     /** The width of a single mono spaced character obtained by {@link Paint#measureText(String)} on a single 'X'. */
     final float mFontWidth;
@@ -72,34 +74,39 @@ public final class TerminalRenderer {
     /** Render the terminal to a canvas with at a specified row scroll, and an optional rectangular selection. */
     public final void render(TerminalEmulator mEmulator, Canvas canvas, int topRow,
                              int selectionY1, int selectionY2, int selectionX1, int selectionX2) {
-        final boolean reverseVideo = mEmulator.isReverseVideo();
-        final int endRow = topRow + mEmulator.mRows;
-        final int columns = mEmulator.mColumns;
-        final int cursorCol = mEmulator.getCursorCol();
-        final int cursorRow = mEmulator.getCursorRow();
-        final boolean cursorVisible = mEmulator.shouldCursorBeVisible();
+        mEmulator.pushColorsToNativeIfModified();
         final TerminalBuffer screen = mEmulator.getScreen();
+        final TerminalBuffer.FrameSnapshot snapshot = screen.captureFrameSnapshot(topRow, mEmulator.mRows);
+        if (snapshot == null) return;
+        final boolean reverseVideo = snapshot.reverseVideo;
+        final int columns = snapshot.columns;
+        final int cursorCol = snapshot.cursorCol;
+        final int cursorRow = snapshot.cursorRow;
+        final boolean cursorVisible = snapshot.cursorVisible;
         final int[] palette = mEmulator.mColors.mCurrentColors;
-        final int cursorShape = mEmulator.getCursorStyle();
+        final int cursorShape = snapshot.cursorStyle;
 
         if (reverseVideo)
             canvas.drawColor(palette[TextStyle.COLOR_INDEX_FOREGROUND], PorterDuff.Mode.SRC);
 
         float heightOffset = mFontLineSpacingAndAscent;
-        for (int row = topRow; row < endRow; row++) {
+        for (int rowIdx = 0; rowIdx < snapshot.capturedRowCount; rowIdx++) {
+            int row = topRow + rowIdx;
             heightOffset += mFontLineSpacing;
 
             final int cursorX = (row == cursorRow && cursorVisible) ? cursorCol : -1;
             int selx1 = -1, selx2 = -1;
             if (row >= selectionY1 && row <= selectionY2) {
                 if (row == selectionY1) selx1 = selectionX1;
-                selx2 = (row == selectionY2) ? selectionX2 : mEmulator.mColumns;
+                selx2 = (row == selectionY2) ? selectionX2 : columns;
             }
 
-            TerminalRow lineObject = screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row));
-            TerminalTextLayout layout = mBidiEnabled ? TerminalTextLayout.forRow(lineObject, columns) : null;
+            TerminalRow lineObject = snapshot.rows[rowIdx];
+            TerminalTextLayout layout = mBidiEnabled && lineObject.mayContainBidi()
+                ? TerminalTextLayout.forRow(lineObject, columns) : null;
             if (layout != null) {
-                renderBidiRow(mEmulator, canvas, lineObject, layout, heightOffset, cursorX, selx1, selx2);
+                renderBidiRow(mEmulator, canvas, lineObject, layout, heightOffset, cursorX, selx1, selx2,
+                    cursorShape, reverseVideo);
                 continue;
             }
             final char[] line = lineObject.mText;
@@ -197,10 +204,9 @@ public final class TerminalRenderer {
     }
 
     private void renderBidiRow(TerminalEmulator emulator, Canvas canvas, TerminalRow row,
-                               TerminalTextLayout layout, float y, int cursor, int selStart, int selEnd) {
+                               TerminalTextLayout layout, float y, int cursor, int selStart, int selEnd,
+                               int cursorShape, boolean reverseVideo) {
         int[] palette = emulator.mColors.mCurrentColors;
-        int cursorShape = emulator.getCursorStyle();
-        boolean reverseVideo = emulator.isReverseVideo();
         for (TerminalTextLayout.Run run : layout.runs) {
             boolean isRtl = run.isRtl();
             TerminalTextLayout.Cell[] cells = run.cells;
@@ -305,9 +311,9 @@ public final class TerminalRenderer {
         if (bitmap == null) return;
         float left = column * mFontWidth;
         float top = y - mFontLineSpacing;
-        Rect source = emulator.getScreen().getSixelRect(style);
-        RectF destination = new RectF(left, top, left + mFontWidth, top + mFontLineSpacing);
-        canvas.drawBitmap(bitmap, source, destination, null);
+        if (!emulator.getScreen().fillSixelRect(style, mBitmapSrcRect)) return;
+        mBitmapDestRect.set(left, top, left + mFontWidth, top + mFontLineSpacing);
+        canvas.drawBitmap(bitmap, mBitmapSrcRect, mBitmapDestRect, null);
     }
 
     private void drawTextRun(Canvas canvas, char[] text, int[] palette, float y, int startColumn, int runWidthColumns,

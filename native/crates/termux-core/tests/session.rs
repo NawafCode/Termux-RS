@@ -3,12 +3,14 @@
 //! These run on a regular Linux host and exercise the same reader/writer/
 //! waiter threads that Android uses, without requiring a device.
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator, TerminalOutput};
 use termux_core::pty::{self, SpawnOptions};
-use termux_core::session::{SessionEvent, TerminalSession};
+use termux_core::session::{AttachedEmulator, AttachedFeedResult, SessionEvent, TerminalSession};
 
 const TEST_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -112,6 +114,7 @@ fn buffers_output_and_reports_a_clean_exit() {
             Ok(SessionEvent::InputAvailable) => drain(&session, &mut output),
             Ok(SessionEvent::Exited(status)) => break status,
             Ok(SessionEvent::Closed) => panic!("session closed before the shell exited"),
+            Ok(SessionEvent::FrameReady | SessionEvent::CallbacksPending) => {}
             Err(_) => panic!("timed out waiting for session events"),
         }
     };
@@ -252,6 +255,7 @@ fn resizes_the_pty_window() {
             Ok(SessionEvent::InputAvailable) => drain(&session, &mut output),
             Ok(SessionEvent::Exited(status)) => break status,
             Ok(SessionEvent::Closed) => panic!("session closed before the shell exited"),
+            Ok(SessionEvent::FrameReady | SessionEvent::CallbacksPending) => {}
             Err(_) => panic!("timed out waiting for session events"),
         }
     };
@@ -282,4 +286,167 @@ fn shutdown_unblocks_stalled_writer_and_kills_grandchildren() {
     );
     wait_for_closed(&events);
     assert!(session.is_closed());
+}
+
+struct SharedOut(Arc<Mutex<BufferedOutput>>);
+
+impl TerminalOutput for SharedOut {
+    fn write(&mut self, data: &[u8]) {
+        self.0.lock().unwrap().write(data);
+    }
+    fn title_changed(&mut self, old: Option<String>, new: Option<String>) {
+        self.0.lock().unwrap().title_changed(old, new);
+    }
+    fn on_copy_text_to_clipboard(&mut self, text: String) {
+        self.0.lock().unwrap().on_copy_text_to_clipboard(text);
+    }
+    fn on_paste_text_from_clipboard(&mut self) {}
+    fn on_bell(&mut self) {
+        self.0.lock().unwrap().on_bell();
+    }
+    fn on_colors_changed(&mut self) {
+        self.0.lock().unwrap().on_colors_changed();
+    }
+}
+
+struct TestAttachedEmulator {
+    emulator: Mutex<TerminalEmulator>,
+    output: Arc<Mutex<BufferedOutput>>,
+}
+
+impl TestAttachedEmulator {
+    fn new() -> Arc<Self> {
+        let output = Arc::new(Mutex::new(BufferedOutput::default()));
+        let emulator = TerminalEmulator::new(
+            Box::new(SharedOut(output.clone())),
+            80,
+            24,
+            8,
+            16,
+            Some(200),
+            Box::new(NoopClient),
+        );
+        Arc::new(Self {
+            emulator: Mutex::new(emulator),
+            output,
+        })
+    }
+}
+
+impl AttachedEmulator for TestAttachedEmulator {
+    fn feed(&self, bytes: &[u8], reply_out: &mut Vec<u8>) -> AttachedFeedResult {
+        let mut emu = self.emulator.lock().unwrap();
+        emu.append(bytes);
+        let callbacks_pending = {
+            let mut out = self.output.lock().unwrap();
+            if out.has_output() {
+                reply_out.extend_from_slice(&out.take_output());
+            }
+            out.has_bell()
+                || out.has_clipboard()
+                || out.has_colors_changed()
+                || out.has_title_changed()
+        };
+        AttachedFeedResult {
+            synchronized_output: emu.is_synchronized_output_active(),
+            sync_remaining: emu.sync_output_remaining(),
+            callbacks_pending,
+        }
+    }
+
+    fn expire_synchronized_output(&self) -> bool {
+        self.emulator
+            .lock()
+            .unwrap()
+            .expire_synchronized_output_if_elapsed()
+    }
+}
+
+#[test]
+fn attached_emulator_parses_in_background_and_replies_directly() {
+    // Ask the terminal for cursor position (DSR 6n) and read the reply directly
+    // from stdin; proves replies travel straight back to PTY writer in Rust.
+    let script = "stty -echo raw; printf '\\033[3;5H\\033[6n'; dd bs=1 count=6 2>/dev/null | tr '\\033' 'E'; printf '\\r\\nDONE\\r\\n'";
+    let (session, events) = spawn_session(script);
+    let attached = TestAttachedEmulator::new();
+    let wake_count = Arc::new(AtomicUsize::new(0));
+    let wake_clone = wake_count.clone();
+    session.set_frame_wake_callback(Some(Arc::new(move || {
+        wake_clone.fetch_add(1, Ordering::Relaxed);
+    })));
+    session.attach_emulator(attached.clone());
+
+    let deadline = Instant::now() + TEST_TIMEOUT;
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        assert!(!remaining.is_zero(), "timed out waiting for attached shell");
+        match events.recv_timeout(remaining) {
+            Ok(SessionEvent::FrameReady) => session.ack_frame(),
+            Ok(SessionEvent::CallbacksPending) => session.ack_callbacks(),
+            Ok(SessionEvent::Exited(0)) => break,
+            Ok(SessionEvent::Exited(other)) => panic!("unexpected exit status {other}"),
+            Ok(SessionEvent::Closed) => panic!("closed prematurely"),
+            Ok(SessionEvent::InputAvailable) => {}
+            Err(_) => panic!("timed out waiting for attached shell"),
+        }
+    }
+    session.flush_attached();
+
+    let text = attached
+        .emulator
+        .lock()
+        .unwrap()
+        .get_screen()
+        .get_transcript_text();
+    assert!(
+        text.contains("E[3;5R") && text.contains("DONE"),
+        "expected DSR reply and DONE in screen transcript, got: {text:?}"
+    );
+    assert!(wake_count.load(Ordering::Relaxed) >= 1);
+    session.shutdown();
+    wait_for_closed(&events);
+}
+
+#[test]
+fn attached_emulator_coalesces_dirty_frames_and_honors_mode_2026() {
+    // Keep the shell alive until we observe FrameReady + CallbacksPending so
+    // the waiter's Exited(0) cannot race ahead of the reader's output.
+    let script =
+        "printf '\\033[?2026h\\033]0;SyncTitle\\007\\007SYNC_BODY\\033[?2026l'; read dummy";
+    let (session, events) = spawn_session(script);
+    let attached = TestAttachedEmulator::new();
+    session.attach_emulator(attached.clone());
+
+    let mut saw_frame = false;
+    let mut saw_callbacks = false;
+    let deadline = Instant::now() + TEST_TIMEOUT;
+    while !(saw_frame && saw_callbacks) {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        assert!(!remaining.is_zero(), "timed out waiting for sync frame");
+        match events.recv_timeout(remaining) {
+            Ok(SessionEvent::FrameReady) => {
+                saw_frame = true;
+                session.ack_frame();
+            }
+            Ok(SessionEvent::CallbacksPending) => {
+                saw_callbacks = true;
+                session.ack_callbacks();
+            }
+            Ok(SessionEvent::Exited(other)) => panic!("unexpected early exit {other}"),
+            Ok(SessionEvent::Closed) => panic!("closed prematurely"),
+            Ok(SessionEvent::InputAvailable) => {}
+            Err(_) => panic!("timed out waiting for sync frame"),
+        }
+    }
+
+    {
+        let emu = attached.emulator.lock().unwrap();
+        assert_eq!(emu.get_title().as_deref(), Some("SyncTitle"));
+        assert!(emu.get_screen().get_transcript_text().contains("SYNC_BODY"));
+        assert!(!emu.is_synchronized_output_active());
+    }
+
+    session.write(b"\n").expect("let shell exit");
+    session.shutdown();
+    wait_for_closed(&events);
 }

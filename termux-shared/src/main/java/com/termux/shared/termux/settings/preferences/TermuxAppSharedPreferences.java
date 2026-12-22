@@ -236,6 +236,14 @@ public class TermuxAppSharedPreferences extends AppSharedPreferences {
         SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_TERMINAL_BIDI_ENABLED, value, false);
     }
 
+    public boolean isTerminalGpuRendererEnabled() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_TERMINAL_GPU_RENDERER_ENABLED, TERMUX_APP.DEFAULT_VALUE_TERMINAL_GPU_RENDERER_ENABLED);
+    }
+
+    public void setTerminalGpuRendererEnabled(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_TERMINAL_GPU_RENDERER_ENABLED, value, false);
+    }
+
     public void setTerminalViewKeyLoggingEnabled(boolean value) {
         SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_TERMINAL_VIEW_KEY_LOGGING_ENABLED, value, false);
     }

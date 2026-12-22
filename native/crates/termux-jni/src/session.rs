@@ -25,6 +25,7 @@ use jni::JNIEnv;
 
 use termux_core::session::{SessionEvent, TerminalSession};
 
+use crate::emulator::{lookup_emulator, NativeAttachedEmulator, NativeEmulator};
 use crate::throw_runtime;
 
 /// Event codes returned by `sessionWaitEvent`, mirrored in
@@ -32,23 +33,36 @@ use crate::throw_runtime;
 pub const EVENT_CLOSED: jint = 0;
 pub const EVENT_INPUT_AVAILABLE: jint = 1;
 pub const EVENT_PROCESS_EXITED: jint = 2;
+pub const EVENT_FRAME_READY: jint = 3;
+pub const EVENT_CALLBACKS_PENDING: jint = 4;
 
-fn registry() -> &'static Mutex<HashMap<i64, Arc<TerminalSession>>> {
-    static REGISTRY: OnceLock<Mutex<HashMap<i64, Arc<TerminalSession>>>> = OnceLock::new();
+/// Registered session together with its optional attached emulator handle.
+pub(crate) struct RegisteredSession {
+    pub(crate) session: Arc<TerminalSession>,
+    pub(crate) attached_emulator: Mutex<Option<Arc<Mutex<NativeEmulator>>>>,
+}
+
+fn registry() -> &'static Mutex<HashMap<i64, Arc<RegisteredSession>>> {
+    static REGISTRY: OnceLock<Mutex<HashMap<i64, Arc<RegisteredSession>>>> = OnceLock::new();
     REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
 
-/// Looks up a session and clones its `Arc`; the caller must not hold the
-/// result while blocking (see `sessionWaitEvent`).
-fn lookup(handle: i64) -> Result<Arc<TerminalSession>, String> {
+/// Looks up a registered session and clones its `Arc`.
+pub(crate) fn lookup_registered(handle: i64) -> Result<Arc<RegisteredSession>, String> {
     registry()
         .lock()
         .map_err(|_| "the session registry lock is poisoned".to_string())?
         .get(&handle)
         .cloned()
         .ok_or_else(|| format!("no session with handle {handle}"))
+}
+
+/// Looks up a session and clones its `Arc`; the caller must not hold the
+/// result while blocking (see `sessionWaitEvent`).
+fn lookup(handle: i64) -> Result<Arc<TerminalSession>, String> {
+    Ok(lookup_registered(handle)?.session.clone())
 }
 
 /// Creates a native session owning the given PTY master descriptor and starts
@@ -69,7 +83,13 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionCreate(
         registry()
             .lock()
             .map_err(|_| "the session registry lock is poisoned".to_string())?
-            .insert(handle, Arc::new(session));
+            .insert(
+                handle,
+                Arc::new(RegisteredSession {
+                    session: Arc::new(session),
+                    attached_emulator: Mutex::new(None),
+                }),
+            );
         Ok(handle)
     }));
 
@@ -102,6 +122,8 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionWaitEvent(
                 Ok(SessionEvent::InputAvailable) => EVENT_INPUT_AVAILABLE,
                 Ok(SessionEvent::Exited(_)) => EVENT_PROCESS_EXITED,
                 Ok(SessionEvent::Closed) => EVENT_CLOSED,
+                Ok(SessionEvent::FrameReady) => EVENT_FRAME_READY,
+                Ok(SessionEvent::CallbacksPending) => EVENT_CALLBACKS_PENDING,
                 Err(_) => EVENT_CLOSED,
             },
         );
@@ -319,7 +341,8 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionDestroy(
             .map_err(|_| "the session registry lock is poisoned".to_string())?
             .remove(&session);
         if let Some(entry) = entry {
-            entry.shutdown();
+            entry.session.shutdown();
+            entry.attached_emulator.lock().unwrap().take();
         }
         Ok(())
     }));
@@ -327,4 +350,100 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionDestroy(
     if let Ok(Err(message)) = result {
         throw_runtime(&mut env, &message);
     }
+}
+
+/// Attaches a native emulator to this session so PTY parsing happens on the
+/// Rust background reader thread.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_sessionAttachEmulator(
+    mut env: JNIEnv,
+    _class: JClass,
+    session: jlong,
+    emulator: jlong,
+) {
+    if session == 0 || emulator == 0 {
+        return;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
+        let reg = lookup_registered(session)?;
+        let emu = lookup_emulator(emulator)?;
+        *reg.attached_emulator.lock().unwrap() = Some(emu.clone());
+        reg.session
+            .attach_emulator(Arc::new(NativeAttachedEmulator(emu)));
+        Ok(())
+    }));
+
+    match result {
+        Ok(Ok(())) => {}
+        Ok(Err(message)) => throw_runtime(&mut env, &message),
+        Err(_) => throw_runtime(&mut env, "native panic while attaching emulator to session"),
+    }
+}
+
+/// Clears the coalesced dirty-frame flag on an attached session.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_sessionAckFrame(
+    _env: JNIEnv,
+    _class: JClass,
+    session: jlong,
+) {
+    if session == 0 {
+        return;
+    }
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        if let Ok(entry) = lookup(session) {
+            entry.ack_frame();
+        }
+    }));
+}
+
+/// Clears the coalesced callbacks flag and returns pending `EVENT_FLAG_*` bits
+/// from the attached emulator.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_sessionAckCallbacks(
+    _env: JNIEnv,
+    _class: JClass,
+    session: jlong,
+) -> jint {
+    if session == 0 {
+        return 0;
+    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let Ok(reg) = lookup_registered(session) else {
+            return 0;
+        };
+        reg.session.ack_callbacks();
+        let emu = reg.attached_emulator.lock().unwrap().clone();
+        match emu {
+            Some(emu) => emu.lock().map(|mut g| g.pending_event_flags()).unwrap_or(0),
+            None => 0,
+        }
+    }))
+    .unwrap_or(0)
+}
+
+/// Flushes any remaining PTY bytes into the attached emulator before exit and
+/// returns its pending `EVENT_FLAG_*` bits.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_sessionFlushAttached(
+    _env: JNIEnv,
+    _class: JClass,
+    session: jlong,
+) -> jint {
+    if session == 0 {
+        return 0;
+    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let Ok(reg) = lookup_registered(session) else {
+            return 0;
+        };
+        reg.session.flush_attached();
+        reg.session.ack_callbacks();
+        let emu = reg.attached_emulator.lock().unwrap().clone();
+        match emu {
+            Some(emu) => emu.lock().map(|mut g| g.pending_event_flags()).unwrap_or(0),
+            None => 0,
+        }
+    }))
+    .unwrap_or(0)
 }

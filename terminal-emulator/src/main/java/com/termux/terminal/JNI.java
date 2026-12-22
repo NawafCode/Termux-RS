@@ -1,5 +1,7 @@
 package com.termux.terminal;
 
+import android.view.Surface;
+
 import java.nio.ByteBuffer;
 
 /**
@@ -48,6 +50,24 @@ final class JNI {
     public static final int ROW_SYNC_UNALLOCATED = 0;
     public static final int ROW_SYNC_UNCHANGED = 1;
     public static final int ROW_SYNC_UPDATED = 2;
+
+    /** Status codes and feature flags packed in {@link #emulatorCaptureFrameSnapshot}. */
+    public static final int SNAPSHOT_ROW_UNALLOCATED = 0;
+    public static final int SNAPSHOT_ROW_UNCHANGED = 1;
+    public static final int SNAPSHOT_ROW_UPDATED = 2;
+    public static final int SNAPSHOT_ROW_STATUS_MASK = 0xFF;
+    public static final int SNAPSHOT_ROW_FLAG_LINE_WRAP = 1 << 8;
+    public static final int SNAPSHOT_ROW_FLAG_MAY_CONTAIN_BIDI = 1 << 9;
+    public static final int SNAPSHOT_ROW_FLAG_HAS_BITMAP = 1 << 10;
+
+    /** Header flag bits written by {@link #emulatorCaptureFrameSnapshot}. */
+    public static final int SNAPSHOT_HEADER_FLAG_CURSOR_VISIBLE = 1 << 0;
+    public static final int SNAPSHOT_HEADER_FLAG_REVERSE_VIDEO = 1 << 1;
+    public static final int SNAPSHOT_HEADER_FLAG_CURSOR_ENABLED = 1 << 2;
+    public static final int SNAPSHOT_HEADER_FLAG_ALT_BUFFER = 1 << 3;
+
+    /** Fixed byte length of the little-endian header written by {@link #emulatorCaptureFrameSnapshot}. */
+    public static final int SNAPSHOT_HEADER_BYTES = 56;
 
     /** Creates a native emulator and returns its handle, or 0 on failure. */
     public static native long createEmulator(int columns, int rows, int transcriptRows, int cellWidthPixels, int cellHeightPixels);
@@ -168,6 +188,49 @@ final class JNI {
      */
     public static native int emulatorSyncRowInternal(long emulator, int internalRow, long expectedGeneration, char[] text, int[] textLength, long[] styles, boolean[] lineWrap, long[] outGeneration);
 
+    /**
+     * Captures the visible terminal header and all modified visible rows in a single
+     * JNI call (acquiring the native emulator lock once).
+     *
+     * <p>Binary layout written to {@code dst} in little-endian byte order:
+     * <pre>
+     * Header (56 bytes):
+     *   [0..4)   int  columns
+     *   [4..8)   int  screenRows
+     *   [8..12)  int  cursorCol
+     *   [12..16) int  cursorRow
+     *   [16..20) int  cursorStyle
+     *   [20..24) int  headerFlags (SNAPSHOT_HEADER_FLAG_*)
+     *   [24..28) int  activeRows
+     *   [28..32) int  activeTranscriptRows
+     *   [32..36) int  scrollCounter
+     *   [36..40) int  capturedRowCount
+     *   [40..48) long screenGeneration
+     *   [48..56) long bitmapsGeneration
+     *
+     * Followed by capturedRowCount records (for externalRow = topRow .. topRow + rowCount):
+     *   int  internalRow    (-1 if out of range)
+     *   int  statusAndFlags (low 8 bits = SNAPSHOT_ROW_*, upper bits = SNAPSHOT_ROW_FLAG_*)
+     *   long generation     (0 if unallocated)
+     *   If (statusAndFlags &amp; SNAPSHOT_ROW_STATUS_MASK) == SNAPSHOT_ROW_UPDATED:
+     *     int  utf16Len
+     *     int  styleCount   (equals columns)
+     *     char[utf16Len]    little-endian UTF-16 code units
+     *     long[styleCount]  little-endian per-column styles
+     * </pre>
+     *
+     * @param cachedGenerations direct ByteBuffer of {@code totalRows * 8} bytes (little-endian
+     *                          long per internal row) holding Java's cached row generations;
+     *                          may be null to force copying every visible row.
+     * @param dst               direct ByteBuffer receiving the snapshot.
+     * @return positive total bytes written, negative {@code -requiredBytes} if {@code dst} is
+     *         too small, or 0 if the handle is invalid.
+     */
+    public static native int emulatorCaptureFrameSnapshot(long emulator, int topRow, int rowCount, ByteBuffer cachedGenerations, ByteBuffer dst);
+
+    /** Returns pending {@code EVENT_FLAG_*} bits for this emulator without mutating screen contents. */
+    public static native int emulatorPollEventFlags(long emulator);
+
     /** Copies the RGBA pixels of the bitmap cell with the given style, returning the byte count. */
     public static native int emulatorGetSixelPixels(long emulator, long style, ByteBuffer dst);
 
@@ -221,11 +284,81 @@ final class JNI {
     /** Shuts the session down and removes it from the native registry. */
     public static native void sessionDestroy(long session);
 
+    /**
+     * Attaches a native emulator to this session so the Rust PTY reader thread
+     * parses VT/ANSI bytes directly on the background thread, forwards terminal
+     * replies directly to the PTY writer, coalesces dirty frames (honoring DEC
+     * Mode 2026), and emits {@link #EVENT_FRAME_READY} and
+     * {@link #EVENT_CALLBACKS_PENDING}.
+     */
+    public static native void sessionAttachEmulator(long session, long emulator);
+
+    /**
+     * Clears the coalesced dirty-frame flag on an attached session. Call before
+     * rendering/reading the screen so concurrent background updates are never lost.
+     */
+    public static native void sessionAckFrame(long session);
+
+    /**
+     * Clears the coalesced callback-pending flag on an attached session and returns
+     * the attached emulator's pending {@code EVENT_FLAG_*} bitmask.
+     */
+    public static native int sessionAckCallbacks(long session);
+
+    /**
+     * Drains any remaining buffered/readable PTY output into the attached emulator
+     * before shutdown (called when {@link #EVENT_PROCESS_EXITED} arrives) and returns
+     * the attached emulator's pending {@code EVENT_FLAG_*} bitmask.
+     */
+    public static native int sessionFlushAttached(long session);
+
     /** Event code returned by {@link #sessionWaitEvent}: the session was shut down. */
     public static final int EVENT_CLOSED = 0;
     /** Event code returned by {@link #sessionWaitEvent}: PTY output is queued. */
     public static final int EVENT_INPUT_AVAILABLE = 1;
     /** Event code returned by {@link #sessionWaitEvent}: the shell process exited. */
     public static final int EVENT_PROCESS_EXITED = 2;
+    /** Event code returned by {@link #sessionWaitEvent}: attached emulator has a new frame ready. */
+    public static final int EVENT_FRAME_READY = 3;
+    /** Event code returned by {@link #sessionWaitEvent}: attached emulator has UI callbacks pending. */
+    public static final int EVENT_CALLBACKS_PENDING = 4;
+
+    /*
+     * Native OpenGL ES 3.0 GPU renderer facade (see native/crates/termux-jni/src/renderer.rs).
+     */
+
+    /** Creates a native GLES3 renderer bound to {@code surface}; returns 0 if unavailable. */
+    public static native long rendererCreate(long emulator, Surface surface, int width, int height,
+                                             float textSizePx, String fontPath, boolean bidiEnabled,
+                                             float[] outMetrics);
+
+    /** Connects a session so its Rust PTY reader wakes the GL render thread directly. */
+    public static native void rendererAttachSession(long renderer, long session);
+
+    /** Switches the emulator rendered by this GPU renderer. */
+    public static native void rendererSetEmulator(long renderer, long emulator);
+
+    /** Replaces the EGL surface and/or viewport size. */
+    public static native void rendererResizeSurface(long renderer, Surface surface, int width, int height);
+
+    /** Detaches the EGL window surface while keeping the GL context alive. */
+    public static native void rendererDetachSurface(long renderer);
+
+    /** Updates font path and text size, writing `[cellWidth, lineSpacing, ascent, lineSpacingAndAscent]` into {@code outMetrics}. */
+    public static native void rendererSetFont(long renderer, float textSizePx, String fontPath, float[] outMetrics);
+
+    /** Updates scroll, text selection, bidi mode, and scrollbar visibility. */
+    public static native void rendererUpdateViewState(long renderer, int topRow, int selY1, int selY2,
+                                                      int selX1, int selX2, boolean bidiEnabled,
+                                                      float scrollbarAlpha);
+
+    /** Marks the GPU renderer dirty (e.g. cursor blink, color palette change). */
+    public static native void rendererNotifyDirty(long renderer);
+
+    /** Delivers a Choreographer VSync tick to the GPU renderer. */
+    public static native void rendererOnVsync(long renderer);
+
+    /** Destroys the GPU renderer and stops its GL thread. Idempotent. */
+    public static native void rendererDestroy(long renderer);
 
 }

@@ -193,6 +193,9 @@
         <string name="termux_terminal_view_preferences_title">Terminal View</string>
         <string name="termux_terminal_view_preferences_summary">Preferences for terminal view</string>
 
+        <string name="termux_terminal_gpu_renderer_title">GPU-accelerated rendering (OpenGL ES 3.0)</string>
+        <string name="termux_terminal_gpu_renderer_summary">Render the terminal directly on the GPU in Rust for lowest latency and 120Hz scrolling. Automatically falls back to Canvas if unsupported.</string>
+
         <string name="termux_terminal_bidi_title">Arabic and bidirectional text</string>
         <string name="termux_terminal_bidi_summary">Join Arabic letters and display right-to-left text in reading order. Copying keeps the original text. Disable for terminal applications that arrange text themselves.</string>
 

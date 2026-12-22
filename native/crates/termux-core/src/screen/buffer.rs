@@ -40,6 +40,9 @@ pub struct TerminalBuffer {
     /// Bumped whenever the set of loaded images changes, so embedders can
     /// invalidate their copies of the image pixels.
     bitmaps_generation: u64,
+    /// Monotonically bumped on any screen mutation so renderers can check in O(1)
+    /// whether the visible buffer changed.
+    screen_generation: u64,
     /// The sixel currently being received, if any.
     current_sixel: Option<TerminalSixel>,
 }
@@ -77,6 +80,7 @@ impl TerminalBuffer {
             bitmaps: HashMap::new(),
             bitmaps_last_gc: Instant::now(),
             bitmaps_generation: 0,
+            screen_generation: 1,
             current_sixel: None,
         };
         buffer.block_set(0, 0, columns, screen_rows, ' ', text_style::NORMAL);
@@ -330,10 +334,23 @@ impl TerminalBuffer {
         }
     }
 
+    /// Monotonic counter bumped whenever any row or layout in this buffer mutates.
+    #[inline]
+    pub fn screen_generation(&self) -> u64 {
+        self.screen_generation
+    }
+
+    /// Whether any Sixel/iTerm2 bitmaps are currently retained in this buffer.
+    #[inline]
+    pub fn has_bitmaps(&self) -> bool {
+        !self.bitmaps.is_empty()
+    }
+
     pub fn set_line_wrap(&mut self, row: i32) {
         let row = self.external_to_internal_row(row);
         if let Some(line) = self.lines[row].as_mut() {
             line.set_line_wrap(true);
+            self.screen_generation = self.screen_generation.wrapping_add(1);
         }
     }
 
@@ -347,6 +364,7 @@ impl TerminalBuffer {
         let row = self.external_to_internal_row(row);
         if let Some(line) = self.lines[row].as_mut() {
             line.set_line_wrap(false);
+            self.screen_generation = self.screen_generation.wrapping_add(1);
         }
     }
 
@@ -587,6 +605,7 @@ impl TerminalBuffer {
             cursor[0] = 0;
             cursor[1] = 0;
         }
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     /// Block copies lines and associated metadata from one location to
@@ -654,6 +673,7 @@ impl TerminalBuffer {
             None => self.lines[blank_row] = Some(Box::new(TerminalRow::new(self.columns, style))),
             Some(line) => line.clear(style),
         }
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     /// Block copies characters from one position in the screen to another.
@@ -695,6 +715,7 @@ impl TerminalBuffer {
                 destination.copy_interval(source, sx, sx + w, dx);
             }
         }
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     /// Block sets characters. Typically called with `val` = `' '` to clear a
@@ -706,14 +727,62 @@ impl TerminalBuffer {
                 self.columns, self.screen_rows
             );
         }
+        let columns = self.columns;
+        let full_row_space_clear = sx == 0 && w == columns && val == ' ';
+        let is_ascii_width_one = (val as u32) >= 0x20 && (val as u32) <= 0x7E;
         for y in 0..h {
-            for x in 0..w {
-                self.set_char(sx + x, (sy + y) as i32, val, style);
-            }
-            if sx + w == self.columns && val == ' ' {
-                self.clear_line_wrap((sy + y) as i32);
+            let ext_row = (sy + y) as i32;
+            let internal_row = self.external_to_internal_row(ext_row);
+            if full_row_space_clear {
+                match self.lines[internal_row].as_mut() {
+                    None => {
+                        self.lines[internal_row] = Some(Box::new(TerminalRow::new(columns, style)));
+                    }
+                    Some(line) => {
+                        line.clear(style);
+                        line.set_line_wrap(false);
+                    }
+                }
+            } else {
+                let line = self.allocate_full_line_if_necessary(internal_row);
+                if is_ascii_width_one && !line.has_non_one_width_chars() {
+                    let chunk = [val as u8; 64];
+                    let mut col = sx;
+                    let end = sx + w;
+                    while col < end {
+                        let step = (end - col).min(chunk.len());
+                        line.set_ascii_run(col, &chunk[..step], style);
+                        col += step;
+                    }
+                } else {
+                    for x in 0..w {
+                        line.set_char(sx + x, val, style);
+                    }
+                }
+                if sx + w == columns && val == ' ' {
+                    line.set_line_wrap(false);
+                }
             }
         }
+        self.screen_generation = self.screen_generation.wrapping_add(1);
+    }
+
+    /// Fast path: writes a contiguous slice of printable ASCII bytes
+    /// (`0x20..=0x7E`) into `row` starting at `start_col`.
+    #[inline]
+    pub fn set_ascii_run(&mut self, start_col: usize, row: i32, bytes: &[u8], style: u64) {
+        if row < 0 || row >= self.screen_rows as i32 || start_col + bytes.len() > self.columns {
+            panic!(
+                "TerminalBuffer.set_ascii_run(): row={row}, start_col={start_col}, len={}, mScreenRows={}, mColumns={}",
+                bytes.len(),
+                self.screen_rows,
+                self.columns
+            );
+        }
+        let internal_row = self.external_to_internal_row(row);
+        self.allocate_full_line_if_necessary(internal_row)
+            .set_ascii_run(start_col, bytes, style);
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     /// The row at the internal index, if allocated.
@@ -741,6 +810,7 @@ impl TerminalBuffer {
         let row = self.external_to_internal_row(row);
         self.allocate_full_line_if_necessary(row)
             .set_char(column, code_point, style);
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     pub fn get_style_at(&mut self, external_row: i32, column: usize) -> u64 {
@@ -795,6 +865,7 @@ impl TerminalBuffer {
                 );
             }
         }
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     pub fn clear_transcript(&mut self) {
@@ -814,6 +885,7 @@ impl TerminalBuffer {
         }
         self.active_transcript_rows = 0;
         self.clear_terminal_bitmaps();
+        self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
     pub fn get_terminal_bitmap(&self, style: u64) -> Option<&TerminalImage> {

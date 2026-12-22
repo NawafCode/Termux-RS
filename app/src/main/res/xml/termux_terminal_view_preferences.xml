@@ -5,6 +5,12 @@
         app:title="@string/termux_terminal_view_view_header">
 
         <SwitchPreferenceCompat
+            app:key="terminal_gpu_renderer_enabled"
+            app:defaultValue="true"
+            app:title="@string/termux_terminal_gpu_renderer_title"
+            app:summary="@string/termux_terminal_gpu_renderer_summary" />
+
+        <SwitchPreferenceCompat
             app:key="terminal_bidi_enabled"
             app:defaultValue="true"
             app:title="@string/termux_terminal_bidi_title"

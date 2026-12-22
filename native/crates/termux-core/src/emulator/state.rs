@@ -54,6 +54,10 @@ pub(super) const DECSET_BIT_MOUSE_PROTOCOL_SGR: i32 = 1 << 9;
 pub(super) const DECSET_BIT_BRACKETED_PASTE_MODE: i32 = 1 << 10;
 pub(super) const DECSET_BIT_LEFTRIGHT_MARGIN_MODE: i32 = 1 << 11;
 pub(super) const DECSET_BIT_RECTANGULAR_CHANGEATTRIBUTE: i32 = 1 << 12;
+pub(super) const DECSET_BIT_SYNCHRONIZED_OUTPUT: i32 = 1 << 13;
+
+/// Maximum time synchronized output may remain enabled without being refreshed.
+pub const SYNCHRONIZED_OUTPUT_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(200);
 
 /// The number of terminal transcript rows that can be scrolled back to.
 pub const TERMINAL_TRANSCRIPT_ROWS_MIN: i32 = 100;

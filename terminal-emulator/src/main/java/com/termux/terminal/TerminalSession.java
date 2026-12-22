@@ -32,6 +32,8 @@ public final class TerminalSession extends TerminalOutput implements AutoCloseab
 
     private static final int MSG_NEW_INPUT = JNI.EVENT_INPUT_AVAILABLE;
     private static final int MSG_PROCESS_EXITED = JNI.EVENT_PROCESS_EXITED;
+    private static final int MSG_FRAME_READY = JNI.EVENT_FRAME_READY;
+    private static final int MSG_CALLBACKS_PENDING = JNI.EVENT_CALLBACKS_PENDING;
 
     public final String mHandle = UUID.randomUUID().toString();
 
@@ -73,6 +75,11 @@ public final class TerminalSession extends TerminalOutput implements AutoCloseab
         this.mEnv = env;
         this.mTranscriptRows = transcriptRows;
         this.mClient = client;
+    }
+
+    /** The native session handle, used by {@link TerminalGpuRenderer}. */
+    long getNativeHandle() {
+        return mNativeSession.get();
     }
 
     /**
@@ -141,6 +148,8 @@ public final class TerminalSession extends TerminalOutput implements AutoCloseab
             throw new IllegalStateException("Failed to create the native terminal session");
         }
         mNativeSession.set(sessionHandle);
+        mEmulator.pushColorsToNativeIfModified();
+        JNI.sessionAttachEmulator(sessionHandle, mEmulator.getNativeHandle());
 
         mClient.setTerminalShellPid(this, mShellPid);
 
@@ -320,15 +329,29 @@ public final class TerminalSession extends TerminalOutput implements AutoCloseab
 
         @Override
         public void handleMessage(Message msg) {
-            if (msg.what == MSG_NEW_INPUT) {
+            if (msg.what == MSG_FRAME_READY) {
+                long handle = mNativeSession.get();
+                if (handle != 0) JNI.sessionAckFrame(handle);
+                notifyScreenUpdate();
+            } else if (msg.what == MSG_CALLBACKS_PENDING) {
+                long handle = mNativeSession.get();
+                if (handle != 0) {
+                    int flags = JNI.sessionAckCallbacks(handle);
+                    if (mEmulator != null) mEmulator.drainPendingCallbacks(flags);
+                }
+            } else if (msg.what == MSG_NEW_INPUT) {
                 drainOutput();
             } else if (msg.what == MSG_PROCESS_EXITED) {
+                long handle = mNativeSession.get();
+                if (handle != 0) {
+                    int flags = JNI.sessionFlushAttached(handle);
+                    if (mEmulator != null) mEmulator.drainPendingCallbacks(flags);
+                }
                 // The reader may have queued the last output before the exit
                 // event; drain it before the session is shut down, matching
                 // the original handler which read the queue on every message.
                 drainOutput();
 
-                long handle = mNativeSession.get();
                 int exitStatus = (handle != 0) ? JNI.sessionGetExitStatus(handle) : mShellExitStatus;
                 cleanupResources(exitStatus);
 

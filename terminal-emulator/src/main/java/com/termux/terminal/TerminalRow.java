@@ -1,5 +1,7 @@
 package com.termux.terminal;
 
+import java.nio.ByteBuffer;
+
 /**
  * A cached view of one native terminal row.
  * <p>
@@ -19,6 +21,9 @@ public final class TerminalRow {
     private int mSpaceUsed;
 
     private boolean mLineWrap;
+
+    /** Conservative for detached rows; native snapshots provide the precise value. */
+    private boolean mMayContainBidi = true;
 
     private final TerminalBuffer mBuffer;
 
@@ -82,7 +87,9 @@ public final class TerminalRow {
 
     /** A blank row not backed by the native emulator. */
     static TerminalRow blank(TerminalBuffer buffer) {
-        return new TerminalRow(buffer, -1);
+        TerminalRow row = new TerminalRow(buffer, -1);
+        row.mMayContainBidi = false;
+        return row;
     }
 
     /** Refreshes the cached text, styles and wrap flag from the native emulator. */
@@ -99,13 +106,17 @@ public final class TerminalRow {
         int status = JNI.emulatorSyncRowInternal(mBuffer.getNativeHandle(), mInternalRow,
             expectedGeneration, mText, mTextLengthScratch, mStyle, mLineWrapScratch, mGenerationScratch);
         if (status == JNI.ROW_SYNC_UNCHANGED) {
+            // The legacy contract cannot prove that this row is bidi-free.
+            mMayContainBidi = true;
             return;
         }
         if (status == JNI.ROW_SYNC_UNALLOCATED) {
             mSpaceUsed = 0;
             mLineWrap = false;
+            mMayContainBidi = false;
             mNativeGeneration = 0;
             mBidiLayoutCache = null;
+            updateCachedGenerationInBuffer();
             return;
         }
 
@@ -120,8 +131,53 @@ public final class TerminalRow {
         }
         mSpaceUsed = length;
         mLineWrap = mLineWrapScratch[0];
+        // The legacy row-sync contract does not report bidi metadata.
+        mMayContainBidi = true;
         mNativeGeneration = mGenerationScratch[0];
         mBidiLayoutCache = null;
+        updateCachedGenerationInBuffer();
+    }
+
+    /** Applies an updated row record from a little-endian frame snapshot. */
+    void applySnapshotUpdated(int columns, ByteBuffer src, int utf16Len, int styleCount,
+                              boolean lineWrap, boolean mayContainBidi, long generation) {
+        mColumns = Math.max(1, columns);
+        if (mText.length < utf16Len) mText = new char[utf16Len];
+        if (mStyle.length < styleCount) mStyle = new long[styleCount];
+        for (int i = 0; i < utf16Len; i++) mText[i] = src.getChar();
+        for (int i = 0; i < styleCount; i++) mStyle[i] = src.getLong();
+        mSpaceUsed = utf16Len;
+        mLineWrap = lineWrap;
+        mMayContainBidi = mayContainBidi;
+        mNativeGeneration = generation;
+        mBidiLayoutCache = null;
+    }
+
+    /** Applies an unallocated row record from a frame snapshot, leaving spaces so render loops never stall. */
+    void applySnapshotUnallocated(int columns) {
+        mColumns = Math.max(1, columns);
+        if (mText.length < mColumns) mText = new char[mColumns];
+        if (mStyle.length < mColumns) mStyle = new long[mColumns];
+        java.util.Arrays.fill(mText, 0, mColumns, ' ');
+        java.util.Arrays.fill(mStyle, 0, mColumns, TextStyle.NORMAL);
+        mSpaceUsed = mColumns;
+        mLineWrap = false;
+        mMayContainBidi = false;
+        mNativeGeneration = 0;
+        mBidiLayoutCache = null;
+    }
+
+    /** Refreshes cheap snapshot metadata flags on an unchanged cached row. */
+    void applySnapshotUnchangedMetadata(boolean lineWrap, boolean mayContainBidi) {
+        mLineWrap = lineWrap;
+        mMayContainBidi = mayContainBidi;
+    }
+
+    /** Keeps the buffer's direct generation table coherent with legacy sync(). */
+    void updateCachedGenerationInBuffer() {
+        if (mBuffer != null && mInternalRow >= 0) {
+            mBuffer.updateCachedGeneration(mInternalRow, mNativeGeneration);
+        }
     }
 
     /** Returns the cached bidi layout for this row if its native generation and column count still match. */
@@ -155,6 +211,10 @@ public final class TerminalRow {
 
     public boolean getLineWrap() {
         return mLineWrap;
+    }
+
+    public boolean mayContainBidi() {
+        return mMayContainBidi;
     }
 
     /**

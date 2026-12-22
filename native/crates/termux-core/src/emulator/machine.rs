@@ -112,6 +112,7 @@ pub struct TerminalEmulator {
 
     pub(super) current_dec_set_flags: i32,
     pub(super) saved_dec_set_flags: i32,
+    pub(super) sync_output_deadline: Option<std::time::Instant>,
 
     /// If insert mode (as opposed to replace mode) is active.
     pub(super) insert_mode: bool,
@@ -221,6 +222,7 @@ impl TerminalEmulator {
             use_line_drawing_uses_g0: true,
             current_dec_set_flags: 0,
             saved_dec_set_flags: 0,
+            sync_output_deadline: None,
             insert_mode: false,
             tab_stop: vec![false; columns as usize],
             top_margin: 0,
@@ -419,7 +421,42 @@ impl TerminalEmulator {
             1004 => DECSET_BIT_SEND_FOCUS_EVENTS,
             1006 => DECSET_BIT_MOUSE_PROTOCOL_SGR,
             2004 => DECSET_BIT_BRACKETED_PASTE_MODE,
+            2026 => DECSET_BIT_SYNCHRONIZED_OUTPUT,
             _ => -1,
+        }
+    }
+
+    pub(super) fn set_synchronized_output(&mut self, enabled: bool) {
+        self.sync_output_deadline =
+            enabled.then(|| std::time::Instant::now() + SYNCHRONIZED_OUTPUT_TIMEOUT);
+    }
+
+    pub fn is_synchronized_output_active(&self) -> bool {
+        self.is_decset_internal_bit_set(DECSET_BIT_SYNCHRONIZED_OUTPUT)
+            && self
+                .sync_output_deadline
+                .is_some_and(|deadline| std::time::Instant::now() < deadline)
+    }
+
+    pub fn sync_output_remaining(&self) -> Option<std::time::Duration> {
+        if !self.is_decset_internal_bit_set(DECSET_BIT_SYNCHRONIZED_OUTPUT) {
+            return None;
+        }
+        self.sync_output_deadline
+            .and_then(|deadline| deadline.checked_duration_since(std::time::Instant::now()))
+    }
+
+    pub fn expire_synchronized_output_if_elapsed(&mut self) -> bool {
+        if self.is_decset_internal_bit_set(DECSET_BIT_SYNCHRONIZED_OUTPUT)
+            && self
+                .sync_output_deadline
+                .is_some_and(|deadline| std::time::Instant::now() >= deadline)
+        {
+            self.set_decset_internal_bit(DECSET_BIT_SYNCHRONIZED_OUTPUT, false);
+            self.sync_output_deadline = None;
+            true
+        } else {
+            false
         }
     }
 
@@ -514,8 +551,100 @@ impl TerminalEmulator {
 
     /// Accepts bytes (typically from the pseudo-teletype) and processes them.
     pub fn append(&mut self, buffer: &[u8]) {
-        for &byte in buffer {
-            self.process_byte(byte);
+        let mut i = 0;
+        let len = buffer.len();
+
+        while i < len {
+            if self.escape_state == EscapeState::None && self.utf8_to_follow == 0 {
+                let b = buffer[i];
+                if (0x20..=0x7E).contains(&b) {
+                    let use_line_drawing = if self.use_line_drawing_uses_g0 {
+                        self.use_line_drawing_g0
+                    } else {
+                        self.use_line_drawing_g1
+                    };
+                    if !self.insert_mode
+                        && !use_line_drawing
+                        && self.cursor_col >= 0
+                        && self.cursor_col < self.right_margin
+                        && self.cursor_row >= 0
+                        && self.cursor_row < self.rows
+                    {
+                        let run_len = super::simd::scan_printable_ascii(&buffer[i..]);
+                        if run_len > 0 {
+                            self.emit_ascii_run(&buffer[i..i + run_len]);
+                            i += run_len;
+                            continue;
+                        }
+                    }
+                } else if b == b'\r' {
+                    self.set_cursor_col(self.left_margin);
+                    i += 1;
+                    continue;
+                } else if b == b'\n' {
+                    self.do_linefeed();
+                    i += 1;
+                    continue;
+                }
+            }
+            self.process_byte(buffer[i]);
+            i += 1;
+        }
+
+        if self.screen().has_bitmaps() {
+            self.screen_mut().do_terminal_bitmaps_gc(300000);
+        }
+    }
+
+    /// Fast path for emitting a contiguous run of printable ASCII (`0x20..=0x7E`)
+    /// when in `EscapeState::None`, not in insert mode, and not using DEC line drawing.
+    fn emit_ascii_run(&mut self, mut run: &[u8]) {
+        let auto_wrap = self.is_decset_internal_bit_set(DECSET_BIT_AUTOWRAP);
+        let style = self.get_style();
+
+        while !run.is_empty() {
+            if auto_wrap && self.about_to_auto_wrap && self.cursor_col == self.right_margin - 1 {
+                let cursor_row = self.cursor_row;
+                self.screen_mut().set_line_wrap(cursor_row);
+                self.cursor_col = self.left_margin;
+                if cursor_row + 1 < self.bottom_margin {
+                    self.cursor_row += 1;
+                } else {
+                    self.scroll_down_one_line();
+                }
+                self.about_to_auto_wrap = false;
+            }
+
+            if self.cursor_col >= self.right_margin {
+                // Cursor outside right margin (e.g. DECLRMM): defer to generic path.
+                for &b in run {
+                    self.emit_code_point(b as char);
+                }
+                return;
+            }
+
+            let available = (self.right_margin - self.cursor_col) as usize;
+            let count = run.len().min(available);
+            let chunk = &run[..count];
+            let cursor_col = self.cursor_col as usize;
+            let cursor_row = self.cursor_row;
+            self.screen_mut()
+                .set_ascii_run(cursor_col, cursor_row, chunk, style);
+            self.last_emitted_code_point = Some(chunk[count - 1] as char);
+
+            if count == available {
+                self.cursor_col = self.right_margin - 1;
+                if auto_wrap {
+                    self.about_to_auto_wrap = true;
+                }
+            } else {
+                self.cursor_col += count as i32;
+                if auto_wrap {
+                    self.about_to_auto_wrap = false;
+                }
+            }
+
+            run = &run[count..];
         }
     }
 
@@ -602,7 +731,6 @@ impl TerminalEmulator {
     /// Processes one decoded code point.
     pub fn process_code_point(&mut self, b: char) {
         let b = b as u32;
-        self.screen_mut().do_terminal_bitmaps_gc(300000);
 
         // The Application Program-Control (APC) string might be arbitrary
         // non-printable characters, so handle that early.
@@ -1448,6 +1576,7 @@ impl TerminalEmulator {
         self.saved_state_alt.saved_effect = 0;
         self.saved_state_alt.saved_dec_flags = 0;
         self.current_dec_set_flags = 0;
+        self.sync_output_deadline = None;
         // Initial wrap-around is not accurate but makes the terminal more
         // useful, especially on a small screen:
         self.set_decset_internal_bit(DECSET_BIT_AUTOWRAP, true);

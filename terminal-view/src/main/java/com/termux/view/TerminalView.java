@@ -17,12 +17,16 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.ActionMode;
+import android.view.Choreographer;
 import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MotionEvent;
+import android.view.Surface;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewTreeObserver;
@@ -40,24 +44,55 @@ import androidx.annotation.RequiresApi;
 import com.termux.terminal.KeyHandler;
 import com.termux.terminal.TerminalBuffer;
 import com.termux.terminal.TerminalEmulator;
+import com.termux.terminal.TerminalGpuRenderer;
 import com.termux.terminal.TerminalRow;
 import com.termux.terminal.TerminalSession;
 import com.termux.terminal.WcWidth;
 import com.termux.view.textselection.TextSelectionCursorController;
 
 /** View displaying and interacting with a {@link TerminalSession}. */
-public final class TerminalView extends View {
+public final class TerminalView extends SurfaceView implements SurfaceHolder.Callback {
 
     /** Log terminal view key and IME events. */
     private static boolean TERMINAL_VIEW_KEY_LOGGING_ENABLED = false;
 
     /** The currently displayed terminal session, whose emulator is {@link #mEmulator}. */
     public TerminalSession mTermSession;
-    /** Our terminal emulator whose session is {@link #mTermSession}. */
+    /** Our terminal emulator whose session is {@link #mEmulator}. */
     public TerminalEmulator mEmulator;
 
     public TerminalRenderer mRenderer;
+    private TerminalGpuRenderer mGpuRenderer;
+    private boolean mGpuRendererEnabled = true;
+    private boolean mGpuCreateFailed = false;
+    private boolean mInEnsureGpuRenderer = false;
+    @Nullable
+    private String mFontPath;
+    @Nullable
+    private Surface mActiveSurface;
+    private int mSurfaceWidth;
+    private int mSurfaceHeight;
+    private float mScrollbarAlpha = 0.0f;
+    private final Runnable mHideScrollbarRunnable = () -> {
+        mScrollbarAlpha = 0.0f;
+        if (isGpuRendererActive()) {
+            syncGpuViewState();
+            mGpuRenderer.notifyDirty();
+        }
+    };
     private boolean mBidiEnabled = true;
+    private boolean mVsyncFrameScheduled = false;
+    private final Choreographer.FrameCallback mVsyncFrameCallback = frameTimeNanos -> {
+        mVsyncFrameScheduled = false;
+        if (isGpuRendererActive()) {
+            syncGpuViewState();
+            mGpuRenderer.notifyDirty();
+            mGpuRenderer.onVsync();
+            if (isSelectingText()) renderTextSelection();
+        } else {
+            super.invalidate();
+        }
+    };
 
     public TerminalViewClient mClient;
 
@@ -182,8 +217,9 @@ public final class TerminalView extends View {
                 } else {
                     scrolledWithFinger = true;
                     distanceY += mScrollRemainder;
-                    int deltaRows = (int) (distanceY / mRenderer.mFontLineSpacing);
-                    mScrollRemainder = distanceY - deltaRows * mRenderer.mFontLineSpacing;
+                    int lineSpacing = getEffectiveFontLineSpacing();
+                    int deltaRows = (int) (distanceY / lineSpacing);
+                    mScrollRemainder = distanceY - deltaRows * lineSpacing;
                     doScroll(e, deltaRows);
                 }
                 return true;
@@ -270,6 +306,183 @@ public final class TerminalView extends View {
         mScroller = new Scroller(context);
         AccessibilityManager am = (AccessibilityManager) context.getSystemService(Context.ACCESSIBILITY_SERVICE);
         mAccessibilityEnabled = am.isEnabled();
+        // Start drawable so Canvas fallback works seamlessly until EGL/GLES3 attaches.
+        setWillNotDraw(false);
+        SurfaceHolder holder = getHolder();
+        if (holder != null) {
+            holder.addCallback(this);
+        }
+    }
+
+    /** Enables or disables the native OpenGL ES 3.0 GPU renderer (with automatic Canvas fallback). */
+    public void setGpuRendererEnabled(boolean enabled) {
+        if (mGpuRendererEnabled == enabled) return;
+        mGpuRendererEnabled = enabled;
+        if (!enabled) {
+            mGpuCreateFailed = false;
+            destroyGpuRenderer();
+            setWillNotDraw(false);
+            updateSize();
+            super.invalidate();
+        } else {
+            mGpuCreateFailed = false;
+            ensureGpuRenderer();
+        }
+    }
+
+    public boolean isGpuRendererEnabled() {
+        return mGpuRendererEnabled;
+    }
+
+    /** Whether the native OpenGL ES 3.0 renderer is currently active and bound to a surface. */
+    public boolean isGpuRendererActive() {
+        return mGpuRendererEnabled
+            && mGpuRenderer != null
+            && !mGpuRenderer.isClosed()
+            && mActiveSurface != null;
+    }
+
+    private float getEffectiveFontWidth() {
+        if (isGpuRendererActive()) return mGpuRenderer.getFontWidth();
+        return mRenderer != null ? mRenderer.mFontWidth : 12.0f;
+    }
+
+    private int getEffectiveFontLineSpacing() {
+        if (isGpuRendererActive()) return mGpuRenderer.getFontLineSpacing();
+        return mRenderer != null ? mRenderer.mFontLineSpacing : 24;
+    }
+
+    private int getEffectiveFontLineSpacingAndAscent() {
+        if (isGpuRendererActive()) return mGpuRenderer.getFontLineSpacingAndAscent();
+        return mRenderer != null ? mRenderer.mFontLineSpacingAndAscent : 6;
+    }
+
+    private void ensureGpuRenderer() {
+        if (mInEnsureGpuRenderer || !mGpuRendererEnabled || mGpuCreateFailed) return;
+        if (mEmulator == null || mEmulator.isClosed()) return;
+        if (mActiveSurface == null || !mActiveSurface.isValid()) return;
+
+        int w = mSurfaceWidth;
+        int h = mSurfaceHeight;
+        if (w <= 0 || h <= 0) {
+            SurfaceHolder holder = getHolder();
+            android.graphics.Rect frame = holder != null ? holder.getSurfaceFrame() : null;
+            if (frame != null && frame.width() > 0 && frame.height() > 0) {
+                w = frame.width();
+                h = frame.height();
+            } else {
+                w = getWidth();
+                h = getHeight();
+            }
+        }
+        if (w <= 0 || h <= 0) return;
+
+        mInEnsureGpuRenderer = true;
+        boolean newlyCreated = false;
+        try {
+            float textSizePx = mRenderer != null ? mRenderer.mTextSize : 24.0f;
+            if (mGpuRenderer == null || mGpuRenderer.isClosed()) {
+                TerminalGpuRenderer created = TerminalGpuRenderer.create(
+                    mEmulator, mActiveSurface, w, h, textSizePx, mFontPath, mBidiEnabled);
+                if (created == null) {
+                    // Automatic silent fallback to optimized Canvas renderer; avoid retrying
+                    // on every layout resize until a new Surface or preference toggle arrives.
+                    mGpuCreateFailed = true;
+                    setWillNotDraw(false);
+                    super.invalidate();
+                    return;
+                }
+                mGpuRenderer = created;
+                newlyCreated = true;
+                setWillNotDraw(true);
+                if (mTermSession != null) mGpuRenderer.attachSession(mTermSession);
+                syncGpuViewState();
+                mGpuRenderer.notifyDirty();
+            } else {
+                mGpuRenderer.setEmulator(mEmulator);
+                if (mTermSession != null) mGpuRenderer.attachSession(mTermSession);
+                mGpuRenderer.resizeSurface(mActiveSurface, w, h);
+                setWillNotDraw(true);
+                syncGpuViewState();
+                mGpuRenderer.notifyDirty();
+            }
+        } finally {
+            mInEnsureGpuRenderer = false;
+        }
+        if (newlyCreated) {
+            updateSize();
+        }
+    }
+
+    private void destroyGpuRenderer() {
+        if (mGpuRenderer != null) {
+            mGpuRenderer.close();
+            mGpuRenderer = null;
+        }
+    }
+
+    private void syncGpuViewState() {
+        if (!isGpuRendererActive()) return;
+        int[] sel = mDefaultSelectors;
+        if (mTextSelectionCursorController != null) {
+            mTextSelectionCursorController.getSelectors(sel);
+        } else {
+            sel[0] = sel[1] = sel[2] = sel[3] = -1;
+        }
+        mGpuRenderer.updateViewState(mTopRow, sel[0], sel[1], sel[2], sel[3],
+            mBidiEnabled, mScrollbarAlpha);
+    }
+
+    private void flashGpuScrollbar() {
+        if (!isGpuRendererActive()) return;
+        mScrollbarAlpha = 1.0f;
+        removeCallbacks(mHideScrollbarRunnable);
+        postDelayed(mHideScrollbarRunnable, 900);
+    }
+
+    @Override
+    public void surfaceCreated(SurfaceHolder holder) {
+        mActiveSurface = holder.getSurface();
+        mGpuCreateFailed = false;
+        ensureGpuRenderer();
+    }
+
+    @Override
+    public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        mActiveSurface = holder.getSurface();
+        mSurfaceWidth = width;
+        mSurfaceHeight = height;
+        if (mGpuRenderer != null && !mGpuRenderer.isClosed() && mGpuRendererEnabled) {
+            mGpuRenderer.resizeSurface(mActiveSurface, width, height);
+            setWillNotDraw(true);
+            syncGpuViewState();
+            updateSize();
+            mGpuRenderer.notifyDirty();
+        } else {
+            ensureGpuRenderer();
+        }
+    }
+
+    @Override
+    public void surfaceDestroyed(SurfaceHolder holder) {
+        mActiveSurface = null;
+        mSurfaceWidth = 0;
+        mSurfaceHeight = 0;
+        if (mGpuRenderer != null && !mGpuRenderer.isClosed()) {
+            mGpuRenderer.detachSurface();
+        }
+        setWillNotDraw(false);
+    }
+
+    @Override
+    public void invalidate() {
+        if (isGpuRendererActive()) {
+            syncGpuViewState();
+            mGpuRenderer.notifyDirty();
+            if (isSelectingText()) renderTextSelection();
+            return;
+        }
+        super.invalidate();
     }
 
 
@@ -300,6 +513,11 @@ public final class TerminalView extends View {
      */
     public boolean attachSession(TerminalSession session) {
         if (session == mTermSession) return false;
+
+        if (mGpuRenderer != null && !mGpuRenderer.isClosed()) {
+            mGpuRenderer.attachSession(null);
+            mGpuRenderer.setEmulator(null);
+        }
 
         mTermSession = session;
         mEmulator = null;
@@ -500,14 +718,36 @@ public final class TerminalView extends View {
                 // - we do not want visible scroll bars during normal typing
                 // of one row at a time.
                 awakenScrollBars();
+                flashGpuScrollbar();
             }
             setTopRow(0);
         }
 
         mEmulator.clearScrollCounter();
 
-        invalidate();
+        scheduleVsyncInvalidate();
         if (mAccessibilityEnabled) setContentDescription(getText());
+    }
+
+    private void scheduleVsyncInvalidate() {
+        if (isGpuRendererActive()) {
+            syncGpuViewState();
+            mGpuRenderer.notifyDirty();
+            if (isSelectingText()) renderTextSelection();
+            return;
+        }
+        if (!isAttachedToWindow()) {
+            super.invalidate();
+            return;
+        }
+        if (mVsyncFrameScheduled) return;
+        try {
+            mVsyncFrameScheduled = true;
+            Choreographer.getInstance().postFrameCallback(mVsyncFrameCallback);
+        } catch (Throwable e) {
+            mVsyncFrameScheduled = false;
+            super.invalidate();
+        }
     }
 
     /** This must be called by the hosting activity in {@link Activity#onContextMenuClosed(Menu)}
@@ -526,12 +766,24 @@ public final class TerminalView extends View {
     public void setTextSize(int textSize) {
         mRenderer = new TerminalRenderer(textSize, mRenderer == null ? Typeface.MONOSPACE : mRenderer.mTypeface);
         mRenderer.setBidiEnabled(mBidiEnabled);
+        if (mGpuRenderer != null && !mGpuRenderer.isClosed()) {
+            mGpuRenderer.setFont(textSize, mFontPath);
+        }
         updateSize();
     }
 
     public void setTypeface(Typeface newTypeface) {
-        mRenderer = new TerminalRenderer(mRenderer.mTextSize, newTypeface);
+        setTypeface(newTypeface, mFontPath);
+    }
+
+    public void setTypeface(Typeface newTypeface, @Nullable String fontPath) {
+        mFontPath = fontPath;
+        int textSize = mRenderer != null ? mRenderer.mTextSize : 24;
+        mRenderer = new TerminalRenderer(textSize, newTypeface);
         mRenderer.setBidiEnabled(mBidiEnabled);
+        if (mGpuRenderer != null && !mGpuRenderer.isClosed()) {
+            mGpuRenderer.setFont(textSize, fontPath);
+        }
         updateSize();
         invalidate();
     }
@@ -558,8 +810,8 @@ public final class TerminalView extends View {
      * @return Array with the column and row.
      */
     public int[] getColumnAndRow(MotionEvent event, boolean relativeToScroll) {
-        int column = (int) (event.getX() / mRenderer.mFontWidth);
-        int row = (int) ((event.getY() - mRenderer.mFontLineSpacingAndAscent) / mRenderer.mFontLineSpacing);
+        int column = (int) (event.getX() / getEffectiveFontWidth());
+        int row = (int) ((event.getY() - getEffectiveFontLineSpacingAndAscent()) / getEffectiveFontLineSpacing());
         TerminalTextLayout layout = getTextLayout(row + mTopRow);
         if (layout != null) column = layout.logicalColumn(column);
         if (mEmulator != null) column = Math.max(0, Math.min(mEmulator.mColumns - 1, column));
@@ -592,7 +844,8 @@ public final class TerminalView extends View {
         if (rowsDown == 0) return;
         if (!mEmulator.isMouseTrackingActive() && !mEmulator.isAlternateBufferActive()) {
             setTopRow(Math.min(0, Math.max(-mEmulator.getScreen().getActiveTranscriptRows(), mTopRow + rowsDown)));
-            if (!awakenScrollBars()) invalidate();
+            flashGpuScrollbar();
+            if (isGpuRendererActive() || !awakenScrollBars()) invalidate();
             return;
         }
         boolean up = rowsDown < 0;
@@ -1007,11 +1260,14 @@ public final class TerminalView extends View {
         if (viewWidth == 0 || viewHeight == 0 || mTermSession == null) return;
 
         // Set to 80 and 24 if you want to enable vttest.
-        int newColumns = Math.max(4, (int) (viewWidth / mRenderer.mFontWidth));
-        int newRows = Math.max(4, (viewHeight - mRenderer.mFontLineSpacingAndAscent) / mRenderer.mFontLineSpacing);
+        float fontWidth = getEffectiveFontWidth();
+        int lineSpacing = getEffectiveFontLineSpacing();
+        int lineSpacingAndAscent = getEffectiveFontLineSpacingAndAscent();
+        int newColumns = Math.max(4, (int) (viewWidth / fontWidth));
+        int newRows = Math.max(4, (viewHeight - lineSpacingAndAscent) / lineSpacing);
 
         if (mEmulator == null || (newColumns != mEmulator.mColumns || newRows != mEmulator.mRows)) {
-            mTermSession.updateSize(newColumns, newRows, (int) mRenderer.getFontWidth(), mRenderer.getFontLineSpacing());
+            mTermSession.updateSize(newColumns, newRows, (int) fontWidth, lineSpacing);
             mEmulator = mTermSession.getEmulator();
             mClient.onEmulatorSet();
 
@@ -1032,8 +1288,11 @@ public final class TerminalView extends View {
             }
             setTopRow(topRow);
 
+            ensureGpuRenderer();
             scrollTo(0, 0);
             invalidate();
+        } else {
+            ensureGpuRenderer();
         }
     }
 
@@ -1064,7 +1323,7 @@ public final class TerminalView extends View {
     }
 
     public int getCursorX(float x) {
-        return (int) (x / mRenderer.mFontWidth);
+        return (int) (x / getEffectiveFontWidth());
     }
 
     public void setBidiEnabled(boolean enabled) {
@@ -1094,13 +1353,14 @@ public final class TerminalView extends View {
                 edge = column + (end ? charWidth : 0);
             }
         }
-        return Math.round(edge * mRenderer.mFontWidth);
+        return Math.round(edge * getEffectiveFontWidth());
     }
 
     public int getSelectionColumn(float x, int row, boolean end, int previous) {
         TerminalTextLayout layout = getTextLayout(row);
-        return layout == null ? Math.round(x / mRenderer.mFontWidth) - (end ? 1 : 0)
-            : layout.selectionColumn(x / mRenderer.mFontWidth, end, previous);
+        float fontWidth = getEffectiveFontWidth();
+        return layout == null ? Math.round(x / fontWidth) - (end ? 1 : 0)
+            : layout.selectionColumn(x / fontWidth, end, previous);
     }
 
     public boolean isRtlAt(int column, int row) {
@@ -1109,18 +1369,18 @@ public final class TerminalView extends View {
     }
 
     public int getCursorY(float y) {
-        return (int) Math.floor((y - mRenderer.mFontLineSpacingAndAscent) / mRenderer.mFontLineSpacing) + mTopRow;
+        return (int) Math.floor((y - getEffectiveFontLineSpacingAndAscent()) / getEffectiveFontLineSpacing()) + mTopRow;
     }
 
     public int getPointX(int cx) {
         if (cx > mEmulator.mColumns) {
             cx = mEmulator.mColumns;
         }
-        return Math.round(cx * mRenderer.mFontWidth);
+        return Math.round(cx * getEffectiveFontWidth());
     }
 
     public int getPointY(int cy) {
-        return Math.round((cy - mTopRow) * mRenderer.mFontLineSpacing + mRenderer.mFontLineSpacingAndAscent);
+        return Math.round((cy - mTopRow) * getEffectiveFontLineSpacing() + getEffectiveFontLineSpacingAndAscent());
     }
 
     public int getTopRow() {
@@ -1522,6 +1782,18 @@ public final class TerminalView extends View {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+
+        removeCallbacks(mHideScrollbarRunnable);
+        destroyGpuRenderer();
+        mActiveSurface = null;
+
+        if (mVsyncFrameScheduled) {
+            try {
+                Choreographer.getInstance().removeFrameCallback(mVsyncFrameCallback);
+            } catch (Throwable ignored) {
+            }
+            mVsyncFrameScheduled = false;
+        }
 
         if (mTextSelectionCursorController != null) {
             // Might solve the following exception

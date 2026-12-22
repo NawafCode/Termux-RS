@@ -16,6 +16,7 @@
 
 mod android_log;
 mod emulator;
+mod renderer;
 mod session;
 
 use std::ffi::c_void;

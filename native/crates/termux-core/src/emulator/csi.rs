@@ -174,6 +174,7 @@ impl TerminalEmulator {
                 }
             }
             1000 | 1001 | 1002 | 1003 | 1004 | 1005 | 1006 | 1015 | 1034 => {}
+            2026 => self.set_synchronized_output(setting),
             1048 => {
                 // Set: Save cursor as in DECSC. Reset: Restore cursor as in
                 // DECRC.

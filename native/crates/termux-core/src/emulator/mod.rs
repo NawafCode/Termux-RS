@@ -12,6 +12,7 @@ mod key_handler;
 mod machine;
 mod osc;
 mod sgr;
+pub(crate) mod simd;
 pub(crate) mod sixel;
 mod state;
 
@@ -19,12 +20,14 @@ pub use colors::TerminalColors;
 pub use iterm_image::ITermImage;
 pub use key_handler::get_code_from_termcap;
 pub use machine::TerminalEmulator;
+pub use simd::{scan_printable_ascii, scan_printable_ascii_swar};
 pub use sixel::TerminalSixel;
 pub use state::{
     ExportedRow, DEFAULT_TERMINAL_CURSOR_STYLE, DEFAULT_TERMINAL_TRANSCRIPT_ROWS,
     MOUSE_LEFT_BUTTON, MOUSE_LEFT_BUTTON_MOVED, MOUSE_WHEELDOWN_BUTTON, MOUSE_WHEELUP_BUTTON,
-    TERMINAL_CURSOR_STYLE_BAR, TERMINAL_CURSOR_STYLE_BLOCK, TERMINAL_CURSOR_STYLE_UNDERLINE,
-    TERMINAL_TRANSCRIPT_ROWS_MAX, TERMINAL_TRANSCRIPT_ROWS_MIN, UNICODE_REPLACEMENT_CHAR,
+    SYNCHRONIZED_OUTPUT_TIMEOUT, TERMINAL_CURSOR_STYLE_BAR, TERMINAL_CURSOR_STYLE_BLOCK,
+    TERMINAL_CURSOR_STYLE_UNDERLINE, TERMINAL_TRANSCRIPT_ROWS_MAX, TERMINAL_TRANSCRIPT_ROWS_MIN,
+    UNICODE_REPLACEMENT_CHAR,
 };
 
 /// A client which receives callbacks from events triggered by feeding input
@@ -95,6 +98,11 @@ impl BufferedOutput {
     /// The current terminal title.
     pub fn title(&self) -> Option<String> {
         self.title.clone()
+    }
+
+    /// Whether the title changed since the last drain.
+    pub fn has_title_changed(&self) -> bool {
+        self.title_changed
     }
 
     /// Returns whether the title changed since the last check and clears the flag.

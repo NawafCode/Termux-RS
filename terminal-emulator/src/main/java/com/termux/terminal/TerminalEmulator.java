@@ -343,6 +343,12 @@ public final class TerminalEmulator implements AutoCloseable {
         }
     }
 
+    /** Pushes Java-side color edits to the native emulator when modified externally. */
+    public void pushColorsToNativeIfModified() {
+        long handle = getNativeHandle();
+        if (handle != 0) pushColorsIfModified(handle);
+    }
+
     /** Copies the current native color table into {@link #mColors}. */
     private void syncColorsFromNative() {
         JNI.emulatorGetColors(getNativeHandle(), mColors.mCurrentColors);
@@ -399,5 +405,11 @@ public final class TerminalEmulator implements AutoCloseable {
             mLastCursorEnabled = cursorEnabled;
             if (mClient != null) mClient.onTerminalCursorStateChange(cursorEnabled);
         }
+    }
+
+    /** Delivers callbacks accumulated by an attached native session. */
+    void drainPendingCallbacks(int flags) {
+        long handle = getNativeHandle();
+        if (handle != 0) drainOutput(handle, flags);
     }
 }

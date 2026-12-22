@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/termux-core", "crates/termux-jni"]
+members = ["crates/termux-core", "crates/termux-render", "crates/termux-jni"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,7 +12,7 @@ rust-version = "1.82"
 # the JNI boundary relies on catch_unwind to turn panics into Java exceptions
 # instead of aborting the app process.
 [profile.release]
-opt-level = "s"
+opt-level = 3
 lto = true
 codegen-units = 1
 strip = "symbols"
