@@ -1,0 +1,92 @@
+{"fn": "defaultFontSizes", "args": [0.75]}
+{"fn": "defaultFontSizes", "args": [1.0]}
+{"fn": "defaultFontSizes", "args": [1.3125]}
+{"fn": "defaultFontSizes", "args": [1.5]}
+{"fn": "defaultFontSizes", "args": [1.75]}
+{"fn": "defaultFontSizes", "args": [2.0]}
+{"fn": "defaultFontSizes", "args": [2.625]}
+{"fn": "defaultFontSizes", "args": [2.75]}
+{"fn": "defaultFontSizes", "args": [3.0]}
+{"fn": "defaultFontSizes", "args": [3.5]}
+{"fn": "defaultFontSizes", "args": [4.0]}
+{"fn": "defaultFontSizes", "args": [0.0]}
+{"fn": "defaultFontSizes", "args": [-1.0]}
+{"fn": "defaultFontSizes", "args": [-0.125]}
+{"fn": "defaultFontSizes", "args": [0.125]}
+{"fn": "defaultFontSizes", "args": [0.0416666679084301]}
+{"fn": "defaultFontSizes", "args": [1000000000.0]}
+{"fn": "defaultFontSizes", "args": [-1000000000.0]}
+{"fn": "defaultFontSizes", "args": [2.375]}
+{"fn": "defaultFontSizes", "args": [2.2083332538604736]}
+{"fn": "changedFontSize", "args": [0, true, 10, 256]}
+{"fn": "changedFontSize", "args": [0, true, 4, 256]}
+{"fn": "changedFontSize", "args": [0, true, 256, 10]}
+{"fn": "changedFontSize", "args": [0, false, 10, 256]}
+{"fn": "changedFontSize", "args": [0, false, 4, 256]}
+{"fn": "changedFontSize", "args": [0, false, 256, 10]}
+{"fn": "changedFontSize", "args": [4, true, 10, 256]}
+{"fn": "changedFontSize", "args": [4, true, 4, 256]}
+{"fn": "changedFontSize", "args": [4, true, 256, 10]}
+{"fn": "changedFontSize", "args": [4, false, 10, 256]}
+{"fn": "changedFontSize", "args": [4, false, 4, 256]}
+{"fn": "changedFontSize", "args": [4, false, 256, 10]}
+{"fn": "changedFontSize", "args": [10, true, 10, 256]}
+{"fn": "changedFontSize", "args": [10, true, 4, 256]}
+{"fn": "changedFontSize", "args": [10, true, 256, 10]}
+{"fn": "changedFontSize", "args": [10, false, 10, 256]}
+{"fn": "changedFontSize", "args": [10, false, 4, 256]}
+{"fn": "changedFontSize", "args": [10, false, 256, 10]}
+{"fn": "changedFontSize", "args": [11, true, 10, 256]}
+{"fn": "changedFontSize", "args": [11, true, 4, 256]}
+{"fn": "changedFontSize", "args": [11, true, 256, 10]}
+{"fn": "changedFontSize", "args": [11, false, 10, 256]}
+{"fn": "changedFontSize", "args": [11, false, 4, 256]}
+{"fn": "changedFontSize", "args": [11, false, 256, 10]}
+{"fn": "changedFontSize", "args": [12, true, 10, 256]}
+{"fn": "changedFontSize", "args": [12, true, 4, 256]}
+{"fn": "changedFontSize", "args": [12, true, 256, 10]}
+{"fn": "changedFontSize", "args": [12, false, 10, 256]}
+{"fn": "changedFontSize", "args": [12, false, 4, 256]}
+{"fn": "changedFontSize", "args": [12, false, 256, 10]}
+{"fn": "changedFontSize", "args": [32, true, 10, 256]}
+{"fn": "changedFontSize", "args": [32, true, 4, 256]}
+{"fn": "changedFontSize", "args": [32, true, 256, 10]}
+{"fn": "changedFontSize", "args": [32, false, 10, 256]}
+{"fn": "changedFontSize", "args": [32, false, 4, 256]}
+{"fn": "changedFontSize", "args": [32, false, 256, 10]}
+{"fn": "changedFontSize", "args": [254, true, 10, 256]}
+{"fn": "changedFontSize", "args": [254, true, 4, 256]}
+{"fn": "changedFontSize", "args": [254, true, 256, 10]}
+{"fn": "changedFontSize", "args": [254, false, 10, 256]}
+{"fn": "changedFontSize", "args": [254, false, 4, 256]}
+{"fn": "changedFontSize", "args": [254, false, 256, 10]}
+{"fn": "changedFontSize", "args": [255, true, 10, 256]}
+{"fn": "changedFontSize", "args": [255, true, 4, 256]}
+{"fn": "changedFontSize", "args": [255, true, 256, 10]}
+{"fn": "changedFontSize", "args": [255, false, 10, 256]}
+{"fn": "changedFontSize", "args": [255, false, 4, 256]}
+{"fn": "changedFontSize", "args": [255, false, 256, 10]}
+{"fn": "changedFontSize", "args": [256, true, 10, 256]}
+{"fn": "changedFontSize", "args": [256, true, 4, 256]}
+{"fn": "changedFontSize", "args": [256, true, 256, 10]}
+{"fn": "changedFontSize", "args": [256, false, 10, 256]}
+{"fn": "changedFontSize", "args": [256, false, 4, 256]}
+{"fn": "changedFontSize", "args": [256, false, 256, 10]}
+{"fn": "changedFontSize", "args": [257, true, 10, 256]}
+{"fn": "changedFontSize", "args": [257, true, 4, 256]}
+{"fn": "changedFontSize", "args": [257, true, 256, 10]}
+{"fn": "changedFontSize", "args": [257, false, 10, 256]}
+{"fn": "changedFontSize", "args": [257, false, 4, 256]}
+{"fn": "changedFontSize", "args": [257, false, 256, 10]}
+{"fn": "changedFontSize", "args": [-2147483648, true, 10, 256]}
+{"fn": "changedFontSize", "args": [-2147483648, true, 4, 256]}
+{"fn": "changedFontSize", "args": [-2147483648, true, 256, 10]}
+{"fn": "changedFontSize", "args": [-2147483648, false, 10, 256]}
+{"fn": "changedFontSize", "args": [-2147483648, false, 4, 256]}
+{"fn": "changedFontSize", "args": [-2147483648, false, 256, 10]}
+{"fn": "changedFontSize", "args": [2147483647, true, 10, 256]}
+{"fn": "changedFontSize", "args": [2147483647, true, 4, 256]}
+{"fn": "changedFontSize", "args": [2147483647, true, 256, 10]}
+{"fn": "changedFontSize", "args": [2147483647, false, 10, 256]}
+{"fn": "changedFontSize", "args": [2147483647, false, 4, 256]}
+{"fn": "changedFontSize", "args": [2147483647, false, 256, 10]}

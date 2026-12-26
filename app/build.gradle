@@ -251,6 +251,8 @@ afterEvaluate {
     }
 }
 
+useRustLibraryInUnitTests()
+
 // RustPortCasesTest replays the recordings that rust-anything checks the ports with.
 def recordedCasesDir = layout.buildDirectory.dir("generated/recordedCases")
 def copyRecordedCases = tasks.register("copyRecordedCases", Sync) {

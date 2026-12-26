@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/java/reference/PropertiesReference.java",
+  "files": 1,
+  "fingerprint": "92c0772d2bec8dc3",
+  "file_sha256": {
+    "src/main/java/reference/PropertiesReference.java": "60e77ab06dfa6298035f047ec75cc2ae6652fb452a2254d6d862664d00bb3d84"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": null,
+  "locale": null,
+  "cases": 4733,
+  "cases_hash": "aa709c016ecd97c1",
+  "sources": true,
+  "generated": 4744,
+  "dropped": 0,
+  "inapplicable": 11,
+  "invocation": {
+    "args": [
+      "record",
+      "rust/properties-rs",
+      "--profile",
+      "android",
+      "--device",
+      "emulator-5580",
+      "--inputs",
+      "rust/properties-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

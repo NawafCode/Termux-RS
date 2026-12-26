@@ -11,11 +11,14 @@ import com.google.common.collect.ImmutableBiMap;
 import com.google.common.primitives.Primitives;
 import com.termux.shared.file.FileUtils;
 import com.termux.shared.file.filesystem.FileType;
+import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.logger.Logger;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
@@ -241,7 +244,10 @@ public class SharedProperties {
         try {
             try (FileInputStream in = new FileInputStream(propertiesFile)) {
                 Logger.logVerbose(LOG_TAG, "Loading properties from \"" + propertiesFile.getAbsolutePath() + "\" file");
-                properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+                String[] entries = SettingsJni.parseProperties(readText(new InputStreamReader(in, StandardCharsets.UTF_8)));
+                for (int i = 0; i < entries.length; i += 2) {
+                    properties.put(entries[i], entries[i + 1]);
+                }
             }
         } catch (Exception e) {
             if (context != null)
@@ -254,6 +260,16 @@ public class SharedProperties {
             return sharedPropertiesParser.preProcessPropertiesOnReadFromDisk(context, properties);
         else
             return properties;
+    }
+
+    private static String readText(Reader reader) throws IOException {
+        StringBuilder text = new StringBuilder();
+        char[] buffer = new char[8192];
+        int length;
+        while ((length = reader.read(buffer)) != -1) {
+            text.append(buffer, 0, length);
+        }
+        return text.toString();
     }
 
     /** Returns the first {@link File} found in

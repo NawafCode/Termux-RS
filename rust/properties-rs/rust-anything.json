@@ -1,0 +1,126 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/PropertiesReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "properties-rs",
+  "exports": [
+    {
+      "name": "parseProperties",
+      "file": "src/main/java/reference/PropertiesReference.java",
+      "line": 23,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "reference.PropertiesReference.parseProperties(String text)"
+    },
+    {
+      "name": "nightModeForBlackUi",
+      "file": "src/main/java/reference/PropertiesReference.java",
+      "line": 35,
+      "params": [
+        {
+          "name": "lowerCase",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "nightModeSet",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "Optional<String>",
+      "prototype": "reference.PropertiesReference.nightModeForBlackUi(String lowerCase, boolean nightModeSet)"
+    },
+    {
+      "name": "interpretProperty",
+      "file": "src/main/java/reference/PropertiesReference.java",
+      "line": 49,
+      "params": [
+        {
+          "name": "key",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "value",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<String>"
+        },
+        {
+          "name": "lowerCase",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<String>"
+        },
+        {
+          "name": "intValue",
+          "ts_type": "int | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<Integer>"
+        },
+        {
+          "name": "floatValue",
+          "ts_type": "number | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<Double>"
+        },
+        {
+          "name": "home",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "usableDirectory",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "reference.PropertiesReference.interpretProperty(String key, Optional<String> value, Optional<String> lowerCase, Optional<Integer> intValue, Optional<Double> floatValue, String home, boolean usableDirectory)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

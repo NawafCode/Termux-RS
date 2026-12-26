@@ -73,3 +73,20 @@ ext.registerRustJniLibs = { String taskName, String library, File outputDir, Lis
     }
     return rustTask
 }
+
+// Makes the local unit tests of the module load a libtermux built for this
+// computer, since the Java classes have no other implementation.
+ext.useRustLibraryInUnitTests = { ->
+    def rustSourceDir = rootProject.file("native")
+    def hostTask = tasks.register("buildRustHostLibrary", Exec) {
+        group = "build"
+        description = "Builds libtermux for the unit tests on this computer."
+        workingDir rustSourceDir
+        // Cargo finds out itself what is up to date.
+        commandLine "cargo", "build", "-p", "termux-jni"
+    }
+    android.testOptions.unitTests.all {
+        dependsOn hostTask
+        systemProperty "java.library.path", new File(rustSourceDir, "target/debug").absolutePath
+    }
+}
