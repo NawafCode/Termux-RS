@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.common.base.Strings;
+import com.termux.shared.jni.TextUtilsJni;
 
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
@@ -17,8 +18,6 @@ public class DataUtils {
     /** Max safe limit of data size to prevent TransactionTooLargeException when transferring data
      * inside or to other apps via transactions. */
     public static final int TRANSACTION_SIZE_LIMIT_IN_BYTES = 100 * 1024; // 100KB
-
-    private static final char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
 
     public static String getTruncatedCommandOutput(String text, int maxLength, boolean fromEnd, boolean onNewline, boolean addPrefix) {
         if (text == null) return null;
@@ -74,14 +73,7 @@ public class DataUtils {
      * returns default if failed to read a valid value, like in case of an exception.
      */
     public static float getFloatFromString(String value, float def) {
-        if (value == null) return def;
-
-        try {
-            return Float.parseFloat(value);
-        }
-        catch (Exception e) {
-            return def;
-        }
+        return value == null ? def : TextUtilsJni.parseFloat(value, def);
     }
 
     /**
@@ -93,14 +85,7 @@ public class DataUtils {
      * returns default if failed to read a valid value, like in case of an exception.
      */
     public static int getIntFromString(String value, int def) {
-        if (value == null) return def;
-
-        try {
-            return Integer.parseInt(value);
-        }
-        catch (Exception e) {
-            return def;
-        }
+        return value == null ? def : TextUtilsJni.parseInt(value, def);
     }
 
     /**
@@ -121,13 +106,7 @@ public class DataUtils {
      * @return Returns the {@code hex string} value.
      */
     public static String bytesToHex(byte[] bytes) {
-        char[] hexChars = new char[bytes.length * 2];
-        for (int j = 0; j < bytes.length; j++) {
-            int v = bytes[j] & 0xFF;
-            hexChars[j * 2] = HEX_ARRAY[v >>> 4];
-            hexChars[j * 2 + 1] = HEX_ARRAY[v & 0x0F];
-        }
-        return new String(hexChars);
+        return TextUtilsJni.bytesToHex(bytes);
     }
 
     /**

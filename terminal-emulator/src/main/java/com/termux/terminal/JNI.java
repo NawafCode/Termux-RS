@@ -33,6 +33,12 @@ final class JNI {
      */
     public static native int createSubprocess(String cmd, String cwd, String[] args, String[] envVars, int[] processId, int rows, int columns, int cellWidth, int cellHeight);
 
+    /** See {@link KeyHandler#getCode(int, int, boolean, boolean)}. */
+    static native String keyHandlerGetCode(int keyCode, int keyMode, boolean cursorApp, boolean keypadApplication);
+
+    /** See {@link KeyHandler#getCodeFromTermcap(String, boolean, boolean)}. */
+    static native String keyHandlerGetCodeFromTermcap(String termcap, boolean cursorApp, boolean keypadApplication);
+
     /*
      * Native facade for the Rust terminal emulator (see native/crates/termux-jni/src/emulator.rs).
      * The Java `TerminalEmulator` keeps the public API and delegates to these functions.

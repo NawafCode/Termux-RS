@@ -250,3 +250,16 @@ afterEvaluate {
         dependsOn(downloadBootstraps)
     }
 }
+
+// RustPortCasesTest replays the recordings that rust-anything checks the ports with.
+def recordedCasesDir = layout.buildDirectory.dir("generated/recordedCases")
+def copyRecordedCases = tasks.register("copyRecordedCases", Sync) {
+    into recordedCasesDir
+    rootProject.file("rust").listFiles().each { crate ->
+        from(new File(crate, "cases.jsonl")) { rename { "${crate.name}.jsonl" } }
+    }
+}
+android.sourceSets.androidTest.assets.srcDir(recordedCasesDir)
+tasks.configureEach { task ->
+    if (task.name.endsWith("AndroidTestAssets")) task.dependsOn(copyRecordedCases)
+}

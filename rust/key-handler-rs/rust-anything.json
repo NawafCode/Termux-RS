@@ -1,0 +1,56 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/KeyHandlerReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "key-handler-rs",
+  "exports": [
+    {
+      "name": "findCode",
+      "file": "src/main/java/reference/KeyHandlerReference.java",
+      "line": 65,
+      "params": [
+        {
+          "name": "keyCode",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "keyMode",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "cursorApp",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "keypadApplication",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "Optional<String>",
+      "prototype": "reference.KeyHandlerReference.findCode(int keyCode, int keyMode, boolean cursorApp, boolean keypadApplication)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

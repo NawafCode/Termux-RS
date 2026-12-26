@@ -1,0 +1,99 @@
+{"fn": "removeProtocol", "args": ["https://www.example.com/a"]}
+{"fn": "removeProtocol", "args": ["http://www.example.com"]}
+{"fn": "removeProtocol", "args": ["https://example.com/"]}
+{"fn": "removeProtocol", "args": ["www.example.com"]}
+{"fn": "removeProtocol", "args": ["www.www.example.com"]}
+{"fn": "removeProtocol", "args": ["https://https://example.com"]}
+{"fn": "removeProtocol", "args": ["HTTPS://example.com"]}
+{"fn": "removeProtocol", "args": ["httpſ://example.com"]}
+{"fn": "removeProtocol", "args": ["ftp://www.example.com"]}
+{"fn": "removeProtocol", "args": [" https://example.com"]}
+{"fn": "removeProtocol", "args": ["https://"]}
+{"fn": "removeProtocol", "args": ["https://www."]}
+{"fn": "removeProtocol", "args": ["http://www"]}
+{"fn": "removeProtocol", "args": ["httpss://example.com"]}
+{"fn": "removeProtocol", "args": ["/"]}
+{"fn": "removeProtocol", "args": [""]}
+{"fn": "removeProtocol", "args": ["///"]}
+{"fn": "removeProtocol", "args": ["example.com//?a=/"]}
+{"fn": "removeProtocol", "args": ["https://مثال.com/"]}
+{"fn": "areUrlsEqual", "args": ["https://www.example.com/a", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["https://www.example.com/a", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["https://www.example.com/a", ""]}
+{"fn": "areUrlsEqual", "args": ["https://www.example.com/a", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["http://www.example.com", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["http://www.example.com", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["http://www.example.com", ""]}
+{"fn": "areUrlsEqual", "args": ["http://www.example.com", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["https://example.com/", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["https://example.com/", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["https://example.com/", ""]}
+{"fn": "areUrlsEqual", "args": ["https://example.com/", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["www.example.com", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["www.example.com", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["www.example.com", ""]}
+{"fn": "areUrlsEqual", "args": ["www.example.com", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["www.www.example.com", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["www.www.example.com", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["www.www.example.com", ""]}
+{"fn": "areUrlsEqual", "args": ["www.www.example.com", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["https://https://example.com", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["https://https://example.com", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["https://https://example.com", ""]}
+{"fn": "areUrlsEqual", "args": ["https://https://example.com", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["example.com", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["example.com", ""]}
+{"fn": "areUrlsEqual", "args": ["example.com", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["example.com/", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["example.com/", ""]}
+{"fn": "areUrlsEqual", "args": ["example.com/", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["/", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["/", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["/", ""]}
+{"fn": "areUrlsEqual", "args": ["/", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["", "example.com/a"]}
+{"fn": "areUrlsEqual", "args": ["", ""]}
+{"fn": "areUrlsEqual", "args": ["", "https://www.example.com//"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\n", "example.com\n"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\n\n", "example.com\n\n"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\n", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\n/", "example.com/\n"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\r", "example.com\r"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\r\r", "example.com\r\r"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\r", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\r/", "example.com/\r"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\r\n", "example.com\r\n"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\r\n\r\n", "example.com\r\n\r\n"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\r\n", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\r\n/", "example.com/\r\n"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\n\r", "example.com\n\r"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\n\r\n\r", "example.com\n\r\n\r"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\n\r", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\n\r/", "example.com/\n\r"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\u000b", "example.com\u000b"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\u000b\u000b", "example.com\u000b\u000b"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\u000b", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\u000b/", "example.com/\u000b"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\f", "example.com\f"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\f\f", "example.com\f\f"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\f", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\f/", "example.com/\f"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com//", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com//", "example.com/"]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/ ", "example.com "]}
+{"fn": "areUrlsEqual", "args": ["example.com//  ", "example.com  "]}
+{"fn": "areUrlsEqual", "args": ["example.com/ ", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/ /", "example.com/ "]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/ ", "example.com "]}
+{"fn": "areUrlsEqual", "args": ["example.com//  ", "example.com  "]}
+{"fn": "areUrlsEqual", "args": ["example.com/ ", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/ /", "example.com/ "]}
+{"fn": "areUrlsEqual", "args": ["http://example.com/\u001c", "example.com\u001c"]}
+{"fn": "areUrlsEqual", "args": ["example.com//\u001c\u001c", "example.com\u001c\u001c"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\u001c", "example.com"]}
+{"fn": "areUrlsEqual", "args": ["example.com/\u001c/", "example.com/\u001c"]}

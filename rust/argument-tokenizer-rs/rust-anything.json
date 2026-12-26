@@ -1,0 +1,42 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/ArgumentTokenizerReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "argument-tokenizer-rs",
+  "exports": [
+    {
+      "name": "tokenizeArguments",
+      "file": "src/main/java/reference/ArgumentTokenizerReference.java",
+      "line": 64,
+      "params": [
+        {
+          "name": "arguments",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "stringify",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "reference.ArgumentTokenizerReference.tokenizeArguments(String arguments, boolean stringify)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

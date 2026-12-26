@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/java/reference/DataUtilsReference.java",
+  "files": 1,
+  "fingerprint": "241465c654b410ec",
+  "file_sha256": {
+    "src/main/java/reference/DataUtilsReference.java": "d8f0e0cee0c48f3c420b9be97e37444012ed2b84e8c1271db46561d9aed1cbeb"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": null,
+  "locale": null,
+  "cases": 601,
+  "cases_hash": "e2cd5fae73847653",
+  "sources": true,
+  "generated": 750,
+  "dropped": 0,
+  "inapplicable": 149,
+  "invocation": {
+    "args": [
+      "record",
+      "rust/data-utils-rs",
+      "--profile",
+      "android",
+      "--device",
+      "emulator-5580",
+      "--inputs",
+      "rust/data-utils-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}
