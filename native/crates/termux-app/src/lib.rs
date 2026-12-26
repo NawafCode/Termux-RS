@@ -17,6 +17,9 @@ pub mod file_names;
 /// Decisions of the extra keys, the session list and the shortcuts.
 #[path = "../../../../rust/interface-logic-rs/src/port.rs"]
 pub mod interface_logic;
+/// Decisions on the space around the terminal.
+#[path = "../../../../rust/layout-logic-rs/src/port.rs"]
+pub mod layout_logic;
 /// Texts for errors, reports and long log messages.
 #[path = "../../../../rust/messages-rs/src/port.rs"]
 pub mod messages;

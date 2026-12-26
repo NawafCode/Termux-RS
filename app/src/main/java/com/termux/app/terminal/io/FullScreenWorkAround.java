@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.termux.app.TermuxActivity;
+import com.termux.shared.jni.InterfaceJni;
 
 /**
  * Work around for fullscreen mode in Termux to fix ExtraKeysView not being visible.
@@ -38,24 +39,10 @@ public class FullScreenWorkAround {
         int usableHeightNow = computeUsableHeight();
         if (usableHeightNow != mUsableHeightPrevious) {
             int usableHeightSansKeyboard = mChildOfContent.getRootView().getHeight();
-            int heightDifference = usableHeightSansKeyboard - usableHeightNow;
-            if (heightDifference > (usableHeightSansKeyboard / 4)) {
-                // keyboard probably just became visible
-
-                // ensures that usable layout space does not extend behind the
-                // soft keyboard, causing the extra keys to not be visible
-                mViewGroupLayoutParams.height = (usableHeightSansKeyboard - heightDifference) + getNavBarHeight();
-            } else {
-                // keyboard probably just became hidden
-                mViewGroupLayoutParams.height = usableHeightSansKeyboard;
-            }
+            mViewGroupLayoutParams.height = InterfaceJni.fullScreenHeight(usableHeightSansKeyboard, usableHeightNow, mNavBarHeight);
             mChildOfContent.requestLayout();
             mUsableHeightPrevious = usableHeightNow;
         }
-    }
-
-    private int getNavBarHeight() {
-        return mNavBarHeight;
     }
 
     private int computeUsableHeight() {
