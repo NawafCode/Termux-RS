@@ -89,8 +89,8 @@ only what a function returns, not what it does to files.
 Decision: `termux_app::files` does the work and returns the same errors, and the
 Java class turns them into `Error`. The original is kept as a device test and
 compared on real files.
-- Character sets, serialized objects and `FileAttributes` stay in Java. So does
-  the case change of file names, which depends on the locale of the user.
+- Character sets and serialized objects stay in Java. So does the case
+  change of file names, which depends on the locale of the user.
 - The throwable of an error shows the class and message of the original
   exception, but is a subclass of `IOException` with a stack trace of its own.
 - Messages go through a Java method, so the log level applies to them.
@@ -113,7 +113,6 @@ its output with a single loop. `NativeProcess` gives it to Java as a `Process`.
   output was always read by `AppShell` itself.
 - Interrupting a thread that runs a command does not end the wait. Before, the
   command went on without anyone waiting for it.
-- `StreamGobbler` stays for apps that use the library.
 - `killIfExecuting()` was ported as it was: it marked the command as failed first,
   so it never found one to kill. Fixed afterwards in its own commit. Like
   `kill()`, it ends the command itself and not the programs that it started.
@@ -229,3 +228,24 @@ keyboard) and `FullScreenWorkAround` (height in full screen) as `layout_logic`.
 - `MessageDialogUtils` still uses a light theme at night, as in the original.
 - With `use-fullscreen-workaround` on Android 16 the room for the keyboard is still
   reserved twice, as in the original.
+
+## ADR-019: Unused Java is removed, Canvas and what the plugins use stay
+Status: accepted by the owner (2026-12-26)
+Context: the release build does not reach some classes of the libraries. The
+source of six plugin apps (API, Boot, Float, Styling, Tasker, Widget) was searched
+for them.
+Decision: remove from the public API what neither the app nor a plugin uses:
+`FileAttributes`, `FileKey`, `FileTime`, `FilePermission`, `FilePermissions`,
+`NativeDispatcher`, `UnixConstants`, `FileTypes.getFileType(FileAttributes)`,
+`UrlUtils`, `StreamGobbler`, `TermuxBootAppSharedPreferences`,
+`TermuxStylingAppSharedPreferences` and unused resources. This is an exception to
+ADR-002 and breaks other apps that use them.
+- What the Java originals in the device tests need moved to
+  `app/src/androidTest/java/com/termux/app/original`, with `FileUtilsTests`.
+- `TextIOActivity` and `TextIOInfo` stay: Termux:Tasker uses them. So do the
+  resources that plugins use.
+- The Canvas renderer stays. It draws the terminal when the GPU renderer cannot
+  start, for example without OpenGL ES 3.0, and gives the view its text size.
+- Unused methods of classes that are still used stay, as part of the public API.
+- Classes such as `Logger` and `FileUtils` need `libtermux.so`, which three
+  plugins leave out of their package. See "Plugin apps" in the README.

@@ -256,29 +256,6 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionFinish(
     }));
 }
 
-/// The child process id, or -1 once it has been reaped.
-#[no_mangle]
-pub extern "system" fn Java_com_termux_terminal_JNI_sessionGetPid(
-    mut env: JNIEnv,
-    _class: JClass,
-    session: jlong,
-) -> jint {
-    let result = catch_unwind(AssertUnwindSafe(|| -> Result<jint, String> {
-        Ok(lookup(session)?.pid())
-    }));
-    match result {
-        Ok(Ok(pid)) => pid,
-        Ok(Err(message)) => {
-            throw_runtime(&mut env, &message);
-            -1
-        }
-        Err(_) => {
-            throw_runtime(&mut env, "native panic while reading the session pid");
-            -1
-        }
-    }
-}
-
 /// The waitpid status, only valid after the process exited.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_sessionGetExitStatus(
@@ -299,28 +276,6 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionGetExitStatus(
             throw_runtime(&mut env, "native panic while reading the exit status");
             0
         }
-    }
-}
-
-/// Stops the IO threads and closes the descriptors. Idempotent.
-#[no_mangle]
-pub extern "system" fn Java_com_termux_terminal_JNI_sessionShutdown(
-    mut env: JNIEnv,
-    _class: JClass,
-    session: jlong,
-) {
-    if session == 0 {
-        return;
-    }
-    let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
-        if let Ok(entry) = lookup(session) {
-            entry.shutdown();
-        }
-        Ok(())
-    }));
-
-    if let Ok(Err(message)) = result {
-        throw_runtime(&mut env, &message);
     }
 }
 

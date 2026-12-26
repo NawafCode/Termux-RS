@@ -12,8 +12,8 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 | 2 | Pure logic with rust-anything | done 2026-12-26, see [Phase 2](#phase-2) |
 | 3 | App logic and services (`termux-app` crate) | done 2026-12-26, see [Phase 3](#phase-3) |
 | 4 | UI prototype with Slint, then a go/no-go decision | done 2026-12-26: no, Android views stay, see ADR-014 |
-| 5 | UI port behind a switch | open |
-| 6 | Cut-over and removal of unused Java | open |
+| 5 | Decisions of the UI | done 2026-12-26, see [Phase 5](#phase-5) |
+| 6 | Removal of unused Java | done 2026-12-26, see ADR-019 for what was kept |
 
 ## Phase 2
 
@@ -25,12 +25,11 @@ The Java classes keep their API and call the port through JNI
 | `TermuxUrlUtils.extractUrls` | `find-urls-rs` | `urls` |
 | `KeyHandler.getCode` | `key-handler-rs` | `key_codes` |
 | `ArgumentTokenizer.tokenize` | `argument-tokenizer-rs` | `arguments` |
-| `FilePermissions` | `file-permissions-rs` | `file_permissions` |
-| `UrlUtils.removeProtocol`, `areUrlsEqual` | `url-utils-rs` | `url_text` |
 | `DataUtils.getIntFromString`, `getFloatFromString`, `bytesToHex` | `data-utils-rs` | `conversions` |
 
-Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
-`UrlUtils.getUrl`, `getUrlPart` and `joinUrl`, and `WcWidth`.
+Still in Java, for the reasons in ADR-007: the rest of `DataUtils`, and `WcWidth`.
+`FilePermissions` and `UrlUtils` were ported too, and removed in phase 6 because
+nothing used them, see ADR-019.
 
 ## Phase 3
 

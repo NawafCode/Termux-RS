@@ -11,7 +11,7 @@ use jni::objects::{JByteArray, JClass, JObject, JString, JValue};
 use jni::sys::{jboolean, jfloat, jint, jobjectArray, jsize, jstring};
 use jni::JNIEnv;
 
-use termux_core::{arguments, conversions, emulator, file_permissions, key_codes, url_text};
+use termux_core::{arguments, conversions, emulator, key_codes};
 
 use crate::{read_java_string, throw_runtime};
 
@@ -189,54 +189,5 @@ pub extern "system" fn Java_com_termux_shared_jni_TextUtilsJni_bytesToHex(
             .map_err(|error| error.to_string())?;
         let hex = conversions::bytes_to_hex(bytes.into_iter().map(i64::from).collect())?;
         new_string(env, &hex)
-    })
-}
-
-#[no_mangle]
-pub extern "system" fn Java_com_termux_shared_jni_TextUtilsJni_formatMode(
-    mut env: JNIEnv,
-    _class: JClass,
-    mode: jint,
-) -> jstring {
-    guarded(&mut env, ptr::null_mut(), |env| {
-        new_string(env, &file_permissions::format_mode(mode.into())?)
-    })
-}
-
-#[no_mangle]
-pub extern "system" fn Java_com_termux_shared_jni_TextUtilsJni_parseMode(
-    mut env: JNIEnv,
-    _class: JClass,
-    permissions: JString,
-) -> jint {
-    guarded(&mut env, 0, |env| {
-        let permissions = text_argument(env, &permissions)?;
-        Ok(file_permissions::parse_mode(permissions)? as jint)
-    })
-}
-
-#[no_mangle]
-pub extern "system" fn Java_com_termux_shared_jni_TextUtilsJni_removeProtocol(
-    mut env: JNIEnv,
-    _class: JClass,
-    url: JString,
-) -> jstring {
-    guarded(&mut env, ptr::null_mut(), |env| {
-        let url = text_argument(env, &url)?;
-        new_string(env, &url_text::remove_protocol(url)?)
-    })
-}
-
-#[no_mangle]
-pub extern "system" fn Java_com_termux_shared_jni_TextUtilsJni_areUrlsEqual(
-    mut env: JNIEnv,
-    _class: JClass,
-    url1: JString,
-    url2: JString,
-) -> jboolean {
-    guarded(&mut env, 0, |env| {
-        let url1 = text_argument(env, &url1)?;
-        let url2 = text_argument(env, &url2)?;
-        Ok(url_text::are_urls_equal(url1, url2)?.into())
     })
 }

@@ -47,7 +47,7 @@ Generated files (`wcwidth` tables, color schemes) are produced by the scripts
 in [`tools/`](tools/) from the Java sources; do not edit them by hand.
 
 * **Ports checked by rust-anything** (`urls`, `key_codes`, `arguments`,
-  `file_permissions`, `url_text`, `conversions`, and in `termux-app`
+  `conversions`, and in `termux-app`
   `properties`, `preferences`, `messages`, `file_names`, `shell_text`,
   `service_logic`, `view_logic`, `interface_logic`, `layout_logic` and `system_properties`): compiled from
   `rust/<unit>/src/port.rs`, which is verified against the Java original. See
@@ -83,7 +83,7 @@ The core has no Android dependency, so the PTY, emulator and session behavior
 can be exercised directly on a Linux machine:
 
 ```sh
-cargo test                 # PTY + emulator + session integration tests (~190)
+cargo test                 # PTY + emulator + session integration tests (~300)
 cargo clippy --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```

@@ -1,4 +1,4 @@
-package com.termux.shared.file.filesystem;
+package com.termux.app.original;
 
 import android.system.ErrnoException;
 import android.system.Os;

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.termux.shared.shell;
+package com.termux.app.original;
 
 import java.io.BufferedReader;
 import java.io.IOException;

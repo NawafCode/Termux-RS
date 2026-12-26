@@ -23,7 +23,7 @@
  * questions.
  */
 
-package com.termux.shared.file.filesystem;
+package com.termux.app.original;
 
 import androidx.annotation.NonNull;
 

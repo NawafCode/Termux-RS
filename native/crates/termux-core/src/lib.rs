@@ -21,15 +21,9 @@ pub mod arguments;
 /// Conversions between text and values.
 #[path = "../../../../rust/data-utils-rs/src/port.rs"]
 pub mod conversions;
-/// Text form of file permissions.
-#[path = "../../../../rust/file-permissions-rs/src/port.rs"]
-pub mod file_permissions;
 /// The bytes a terminal sends for a key.
 #[path = "../../../../rust/key-handler-rs/src/port.rs"]
 pub mod key_codes;
-/// Compares and shortens URLs.
-#[path = "../../../../rust/url-utils-rs/src/port.rs"]
-pub mod url_text;
 /// URL search in terminal text.
 #[path = "../../../../rust/find-urls-rs/src/port.rs"]
 pub mod urls;

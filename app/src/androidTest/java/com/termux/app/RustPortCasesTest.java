@@ -13,8 +13,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.shared.android.AndroidUtils;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.file.FileUtils;
-import com.termux.shared.file.filesystem.FilePermission;
-import com.termux.shared.file.filesystem.FilePermissions;
 import com.termux.shared.file.filesystem.FileTypes;
 import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.jni.AppJni;
@@ -23,7 +21,6 @@ import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.jni.ShellJni;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.markdown.MarkdownUtils;
-import com.termux.shared.net.url.UrlUtils;
 import com.termux.shared.settings.properties.SharedProperties;
 import com.termux.shared.shell.ArgumentTokenizer;
 import com.termux.shared.shell.command.environment.ShellEnvironmentUtils;
@@ -45,10 +42,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Properties;
-import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -108,15 +103,6 @@ public class RustPortCasesTest {
         replay("argument-tokenizer-rs", (function, arguments) ->
             new JSONArray(ArgumentTokenizer.tokenize(arguments.getString(0), arguments.getBoolean(1))));
         assertThrows(NullPointerException.class, () -> ArgumentTokenizer.tokenize(null));
-    }
-
-    @Test
-    public void filePermissions() throws Exception {
-        replay("file-permissions-rs", (function, arguments) -> {
-            if (function.equals("parseMode")) return toMode(FilePermissions.fromString(arguments.getString(0)));
-            return FilePermissions.toString(toPermissions(arguments.getInt(0)));
-        });
-        assertThrows(NullPointerException.class, () -> FilePermissions.fromString(null));
     }
 
     @Test
@@ -245,37 +231,6 @@ public class RustPortCasesTest {
                     throw new IllegalArgumentException(function);
             }
         });
-    }
-
-    private static int toMode(Set<FilePermission> permissions) {
-        int mode = 0;
-        if (permissions.contains(FilePermission.OWNER_READ)) mode |= 0400;
-        if (permissions.contains(FilePermission.OWNER_WRITE)) mode |= 0200;
-        if (permissions.contains(FilePermission.OWNER_EXECUTE)) mode |= 0100;
-        if (permissions.contains(FilePermission.GROUP_READ)) mode |= 040;
-        if (permissions.contains(FilePermission.GROUP_WRITE)) mode |= 020;
-        if (permissions.contains(FilePermission.GROUP_EXECUTE)) mode |= 010;
-        if (permissions.contains(FilePermission.OTHERS_READ)) mode |= 04;
-        if (permissions.contains(FilePermission.OTHERS_WRITE)) mode |= 02;
-        if (permissions.contains(FilePermission.OTHERS_EXECUTE)) mode |= 01;
-        return mode;
-    }
-
-    private static Set<FilePermission> toPermissions(int mode) {
-        Set<FilePermission> permissions = EnumSet.noneOf(FilePermission.class);
-        for (FilePermission permission : FilePermission.values()) {
-            if ((mode & toMode(EnumSet.of(permission))) != 0) permissions.add(permission);
-        }
-        return permissions;
-    }
-
-    @Test
-    public void urlUtils() throws Exception {
-        replay("url-utils-rs", (function, arguments) -> function.equals("removeProtocol")
-            ? UrlUtils.removeProtocol(arguments.getString(0))
-            : UrlUtils.areUrlsEqual(arguments.getString(0), arguments.getString(1)));
-        assertNull(UrlUtils.removeProtocol(null));
-        assertTrue(UrlUtils.areUrlsEqual(null, null));
     }
 
     @Test

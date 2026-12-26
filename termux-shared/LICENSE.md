@@ -12,11 +12,11 @@ The `GPLv3 only` license applies to all files unless specifically specified by a
 
 #### [GPLv2 only with "Classpath" exception](https://openjdk.java.net/legal/gplv2+ce.html)
 
-- [`src/main/java/com/termux/shared/file/filesystem/*`](src/main/java/com/termux/shared/file/filesystem) files that use code from [libcore/ojluni](https://cs.android.com/android/platform/superproject/+/android-11.0.0_r3:libcore/ojluni/).
+- [`src/main/java/com/termux/shared/file/filesystem/*`](src/main/java/com/termux/shared/file/filesystem) files, and the ones moved from there to [`app/src/androidTest/java/com/termux/app/original`](../app/src/androidTest/java/com/termux/app/original), that use code from [libcore/ojluni](https://cs.android.com/android/platform/superproject/+/android-11.0.0_r3:libcore/ojluni/).
 ##
 
 
 #### [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 
-- [`src/main/java/com/termux/shared/shell/StreamGobbler.java`](src/main/java/com/termux/shared/shell/StreamGobbler.java) uses code from [libsuperuser ](https://github.com/Chainfire/libsuperuser).
+- [`StreamGobbler.java`](../app/src/androidTest/java/com/termux/app/original/StreamGobbler.java), which is now only used by the tests of the app, uses code from [libsuperuser ](https://github.com/Chainfire/libsuperuser).
 ##

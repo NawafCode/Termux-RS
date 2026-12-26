@@ -9,7 +9,6 @@
     <string name="error_enable_component_failed">تعذّر تفعيل المكوّن %1$s/%2$s</string>
     <string name="error_disable_component_failed">تعذّر تعطيل المكوّن %1$s/%2$s</string>
 
-    <string name="message_sudo_please_grant_permissions">يرجى منح الأذونات المطلوبة</string>
     <string name="error_failed_to_request_permissions">تعذّر طلب الأذونات برمز الطلب %1$d: %2$s</string>
     <string name="error_attempted_to_check_for_permissions_not_requested">جرت محاولة التحقق من أذونات غير مطلوبة في ملف تعريف التطبيق: %1$s</string>
     <string name="error_attempted_to_ask_for_permissions_not_requested">جرت محاولة طلب أذونات غير معلنة في ملف تعريف التطبيق: %1$s</string>
@@ -32,7 +31,6 @@
     <string name="error_execution_cancelled">أُلغي التنفيذ بسبب إنهاء خدمة التنفيذ</string>
     <string name="error_failed_to_execute_termux_session_command">تعذّر تنفيذ أمر جلسة Termux: \"%1$s\"</string>
     <string name="error_failed_to_execute_app_shell_command">تعذّر تنفيذ أمر صدفة التطبيق: \"%1$s\"</string>
-    <string name="error_exception_received_while_executing_termux_session_command">حدث استثناء أثناء تنفيذ أمر جلسة Termux: \"%1$s\".\nالاستثناء: %2$s</string>
     <string name="error_exception_received_while_executing_app_shell_command">حدث استثناء أثناء تنفيذ أمر صدفة التطبيق: \"%1$s\".\nالاستثناء: %2$s</string>
 
     <string name="msg_report_issue">للإبلاغ عن هذه المشكلة، انسخ نص التقرير من قائمة الخيارات (النقاط الثلاث في الأعلى) وافتح بلاغًا عبر أحد الروابط التالية.\n\nإذا كنت ترسل تقرير تعطّل لتطبيق Termux، فاذكر ما كنت تفعله عند التعطّل وخطوات إعادة حدوثه إن أمكن.\n\nإذا كنت تفتح بلاغًا على GitHub، فاختر المستودع الذي يخصّه التقرير. البلاغات أو الرسائل التي تحتوي على **صور شاشة (جزئية)** بدل النص المنسوخ أو ملف التقرير **قد تُغلق أو تُحذف تلقائيًا**. يمكنك حذف معلومات الجهاز التي تراها خاصة أو لا تريد مشاركتها أو لا صلة لها بالمشكلة.\n\nلا نقدّم دعمًا للأدوات أو السكربتات المتعلقة بالاختراق. الأسئلة عنها عبر البريد أو GitHub أو منتديات مجتمع Termux الرسمية **قد تُغلق أو تُحذف تلقائيًا**، وقد تؤدي إلى حظر **مؤقت أو دائم**. راجع %1$s/wiki/Hacking للتفاصيل.</string>
@@ -53,9 +51,6 @@
     <string name="action_disable_launcher_icon">إخفاء أيقونة التطبيق</string>
     <string name="msg_enabling_launcher_icon">جارٍ إظهار أيقونة التطبيق %1$s</string>
     <string name="msg_disabling_launcher_icon">جارٍ إخفاء أيقونة التطبيق %1$s</string>
-    <string name="setting_launcher_icon_title">إظهار أيقونة التطبيق</string>
-    <string name="setting_launcher_icon_enabled_off">ستُخفى أيقونة التطبيق.</string>
-    <string name="setting_launcher_icon_enabled_on">ستظهر أيقونة التطبيق. (الافتراضي)</string>
 
     <string name="log_level_title">مستوى التسجيل</string>
     <string name="log_level_off">معطّل</string>

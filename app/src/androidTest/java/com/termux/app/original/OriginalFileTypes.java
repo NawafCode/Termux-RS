@@ -3,7 +3,6 @@ package com.termux.app.original;
 
 import androidx.annotation.NonNull;
 
-import com.termux.shared.file.filesystem.FileAttributes;
 import com.termux.shared.file.filesystem.FileType;
 
 import com.termux.shared.logger.Logger;

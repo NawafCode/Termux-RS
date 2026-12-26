@@ -74,25 +74,6 @@ public class FileTypes {
         return fromValue(FilesJni.fileType(filePath, followLinks));
     }
 
-    public static FileType getFileType(@NonNull final FileAttributes fileAttributes) {
-        if (fileAttributes.isRegularFile())
-            return FileType.REGULAR;
-        else if (fileAttributes.isDirectory())
-            return FileType.DIRECTORY;
-        else if (fileAttributes.isSymbolicLink())
-            return FileType.SYMLINK;
-        else if (fileAttributes.isSocket())
-            return FileType.SOCKET;
-        else if (fileAttributes.isCharacter())
-            return FileType.CHARACTER;
-        else if (fileAttributes.isFifo())
-            return FileType.FIFO;
-        else if (fileAttributes.isBlock())
-            return FileType.BLOCK;
-        else
-            return FileType.UNKNOWN;
-    }
-
     private static FileType fromValue(int value) {
         for (FileType fileType : FileType.values()) {
             if (fileType.getValue() == value) return fileType;
