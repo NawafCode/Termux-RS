@@ -1,0 +1,98 @@
+{"fn": "findUrls", "args": ["http://a.com:١٢/x"]}
+{"fn": "findUrls", "args": ["http://a.com:１"]}
+{"fn": "findUrls", "args": ["httpſ://a.com"]}
+{"fn": "findUrls", "args": ["K http://Ka.com/Kb"]}
+{"fn": "findUrls", "args": ["http://a.com/ſb"]}
+{"fn": "findUrls", "args": ["http://us er@example.com/x"]}
+{"fn": "findUrls", "args": ["http://us　er@example.com"]}
+{"fn": "findUrls", "args": ["http://us\u000ber@example.com"]}
+{"fn": "findUrls", "args": ["http://user@example.com"]}
+{"fn": "findUrls", "args": ["http://us\u001cer@example.com"]}
+{"fn": "findUrls", "args": ["http://us er@example.com"]}
+{"fn": "findUrls", "args": ["http://us​er@example.com"]}
+{"fn": "findUrls", "args": ["HTTP://EX.COM/A"]}
+{"fn": "findUrls", "args": ["http://مثال.com/م"]}
+{"fn": "findUrls", "args": ["http://a😀b.com"]}
+{"fn": "findUrls", "args": ["http://x😀@example.com/z"]}
+{"fn": "findUrls", "args": ["file:///etc/passwd"]}
+{"fn": "findUrls", "args": ["file:///"]}
+{"fn": "findUrls", "args": ["http://1.2.3.4.5"]}
+{"fn": "findUrls", "args": ["http://999.1.1.1:123456/"]}
+{"fn": "findUrls", "args": ["http://a--b-.c-"]}
+{"fn": "findUrls", "args": ["http://a.com?x=1"]}
+{"fn": "findUrls", "args": ["http://a.com#?/"]}
+{"fn": "findUrls", "args": ["http://u:p@h:80/p?q#f"]}
+{"fn": "findUrls", "args": ["svn+ssh://h/x"]}
+{"fn": "findUrls", "args": ["ip6s://x ipfs://Qm ipns://k"]}
+{"fn": "findUrls", "args": ["irc6://a ircs://b ircx://c"]}
+{"fn": "findUrls", "args": ["xhttp://a.com"]}
+{"fn": "findUrls", "args": ["http://http://a.com"]}
+{"fn": "findUrls", "args": ["http://a..b"]}
+{"fn": "findUrls", "args": ["http://.a"]}
+{"fn": "findUrls", "args": ["http://a.com."]}
+{"fn": "findUrls", "args": ["http://a@example.com/e"]}
+{"fn": "findUrls", "args": ["http://a:b:c@example.com"]}
+{"fn": "findUrls", "args": ["http://a.com:/"]}
+{"fn": "findUrls", "args": ["http://a_b.com"]}
+{"fn": "findUrls", "args": ["http:// a.com"]}
+{"fn": "findUrls", "args": ["http://¡a.com"]}
+{"fn": "findUrls", "args": ["http://￿a.com"]}
+{"fn": "findUrls", "args": ["a\nhttp://a\nb.com"]}
+{"fn": "findUrls", "args": ["http://a.com/x\\y"]}
+{"fn": "findUrls", "args": ["http://a.com/%20~!$&()*+,;=:@|x"]}
+{"fn": "findUrls", "args": [""]}
+{"fn": "findUrls", "args": ["hello http://example.com world and http://more.example.com with secure https://more.example.com"]}
+{"fn": "findUrls", "args": ["http://example.com\nhttp://another.com\nhttp://example.com"]}
+{"fn": "findUrls", "args": ["hello https://example.com/#bar https://example.com/foo#bar"]}
+{"fn": "findUrls", "args": ["http://a.b.c http://a.b.cd http://a-.bc http://-a.com"]}
+{"fn": "findUrls", "args": ["http://a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:"]}
+{"fn": "findUrls", "args": ["http://a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-b"]}
+{"fn": "findUrls", "args": ["dav://h.example/x"]}
+{"fn": "findUrls", "args": ["dict://h.example/x"]}
+{"fn": "findUrls", "args": ["dns://h.example/x"]}
+{"fn": "findUrls", "args": ["file://h.example/x"]}
+{"fn": "findUrls", "args": ["finger://h.example/x"]}
+{"fn": "findUrls", "args": ["ftp://h.example/x"]}
+{"fn": "findUrls", "args": ["ftps://h.example/x"]}
+{"fn": "findUrls", "args": ["git://h.example/x"]}
+{"fn": "findUrls", "args": ["gemini://h.example/x"]}
+{"fn": "findUrls", "args": ["gopher://h.example/x"]}
+{"fn": "findUrls", "args": ["http://h.example/x"]}
+{"fn": "findUrls", "args": ["https://h.example/x"]}
+{"fn": "findUrls", "args": ["imap://h.example/x"]}
+{"fn": "findUrls", "args": ["imaps://h.example/x"]}
+{"fn": "findUrls", "args": ["irc://h.example/x"]}
+{"fn": "findUrls", "args": ["irc6://h.example/x"]}
+{"fn": "findUrls", "args": ["ircs://h.example/x"]}
+{"fn": "findUrls", "args": ["ipfs://h.example/x"]}
+{"fn": "findUrls", "args": ["ipns://h.example/x"]}
+{"fn": "findUrls", "args": ["ldap://h.example/x"]}
+{"fn": "findUrls", "args": ["ldaps://h.example/x"]}
+{"fn": "findUrls", "args": ["pop3://h.example/x"]}
+{"fn": "findUrls", "args": ["pop3s://h.example/x"]}
+{"fn": "findUrls", "args": ["redis://h.example/x"]}
+{"fn": "findUrls", "args": ["rediss://h.example/x"]}
+{"fn": "findUrls", "args": ["rsync://h.example/x"]}
+{"fn": "findUrls", "args": ["rtsp://h.example/x"]}
+{"fn": "findUrls", "args": ["rtsps://h.example/x"]}
+{"fn": "findUrls", "args": ["rtspu://h.example/x"]}
+{"fn": "findUrls", "args": ["sftp://h.example/x"]}
+{"fn": "findUrls", "args": ["smb://h.example/x"]}
+{"fn": "findUrls", "args": ["smbs://h.example/x"]}
+{"fn": "findUrls", "args": ["smtp://h.example/x"]}
+{"fn": "findUrls", "args": ["smtps://h.example/x"]}
+{"fn": "findUrls", "args": ["svn://h.example/x"]}
+{"fn": "findUrls", "args": ["svn+ssh://h.example/x"]}
+{"fn": "findUrls", "args": ["tcp://h.example/x"]}
+{"fn": "findUrls", "args": ["telnet://h.example/x"]}
+{"fn": "findUrls", "args": ["tftp://h.example/x"]}
+{"fn": "findUrls", "args": ["udp://h.example/x"]}
+{"fn": "findUrls", "args": ["vnc://h.example/x"]}
+{"fn": "findUrls", "args": ["ws://h.example/x"]}
+{"fn": "findUrls", "args": ["wss://h.example/x"]}
+{"fn": "findUrls", "args": ["WSS://h.example/x"]}
+{"fn": "findUrls", "args": ["mailto://h.example/x"]}
+{"fn": "findUrls", "args": ["ircc://h.example/x"]}
+{"fn": "findUrls", "args": ["ipxs://h.example/x"]}
+{"fn": "findUrls", "args": ["rtspx://h.example/x"]}
+{"fn": "findUrls", "args": ["Get:12 https://packages.example.com/apt/termux-main stable/main aarch64 Packages [120 kB]\n[4] تم التنزيل من https://example.com/ملف?id=4 بنجاح\n\"GET / HTTP/1.1\" 200 \"http://user:pw@192.0.2.10:8080/a/b#frag\"\nGet:12 https://packages.example.com/apt/termux-main stable/main aarch64 Packages [120 kB]\n[4] تم التنزيل من https://example.com/ملف?id=4 بنجاح\n\"GET / HTTP/1.1\" 200 \"http://user:pw@192.0.2.10:8080/a/b#frag\"\nGet:12 https://packages.example.com/apt/termux-main stable/main aarch64 Packages [120 kB]\n[4] تم التنزيل من https://example.com/ملف?id=4 بنجاح\n\"GET / HTTP/1.1\" 200 \"http://user:pw@192.0.2.10:8080/a/b#frag\"\n"]}

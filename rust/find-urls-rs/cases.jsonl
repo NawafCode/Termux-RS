@@ -1,0 +1,321 @@
+{"fn":"findUrls","args":["trailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":[":ünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ab"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a"],"ok":[],"post":true}
+{"fn":"findUrls","args":["﻿bom"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ékey_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":["HELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a:b:c"],"ok":[],"post":true}
+{"fn":"findUrls","args":[""],"ok":[],"post":true}
+{"fn":"findUrls","args":["é"],"ok":[],"post":true}
+{"fn":"findUrls","args":["Hello World"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["src/a/b.tsHello World"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparatedünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":["﻿bomns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":["{name} has {count} items"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leading"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["src/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.jsonhello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ΣΊΣΥΦΟΣ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  ünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2{name} has {count} items"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a..b"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded    padded  "],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b\ud83d\ude00c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["emoji \ud83d\udc4d\ud83c\udffd mixHELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["Hello Worldİstanbul"],"ok":[],"post":true}
+{"fn":"findUrls","args":["éHello World"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abchello"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparated日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["key_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":["İstanbul"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b\ud83d\ude00cabc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語のテキストstraße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["aba"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a..bstraße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["key_name-1﻿bom"],"ok":[],"post":true}
+{"fn":"findUrls","args":["emoji \ud83d\udc4d\ud83c\udffd mixΣΊΣΥΦΟΣ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ΣΊΣΥΦΟΣ\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödé日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b\ud83d\ude00cns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b\ud83d\ude00ctrailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":["key_name-1hello"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello worldstraße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["Hello World  padded  "],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2é"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語のテキストline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.jsonns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2ab"],"ok":[],"post":true}
+{"fn":"findUrls","args":["HELLO日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  "],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00a\ud83d\ude00b\ud83d\ude00c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["éhello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["{name} has {count} itemstab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparateda.b.c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00a..b"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b\ud83d\ude00c:"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.ca:b:c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.jsonsrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["src/a/b.ts./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abc:"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":trailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":["İstanbulsrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéhello"],"ok":[],"post":true}
+{"fn":"findUrls","args":["éİstanbul"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  tab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2hello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2İstanbul"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.jsontab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straßea:b:c"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadingabc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["key_name-1line1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéa:b:c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2tab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ΣΊΣΥΦΟΣhello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  abc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ns:key.pathtab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a:b:c.leading"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.cünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a:b:cünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leading日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["emoji \ud83d\udc4d\ud83c\udffd mix\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["helloemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ns:key.path./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":tab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["HELLOkey_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.jsonHELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":["src/a/b.tsa.b.c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéabc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.cHELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2Hello World"],"ok":[],"post":true}
+{"fn":"findUrls","args":["key_name-1a\ud83d\ude00b\ud83d\ude00c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straßeHELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b\ud83d\ude00csrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ab\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ΣΊΣΥΦΟΣ﻿bom"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparated:"],"ok":[],"post":true}
+{"fn":"findUrls","args":["helloΣΊΣΥΦΟΣ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a:b:ckey_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadinga\ud83d\ude00b\ud83d\ude00c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  hello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語のテキストa"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparatedHELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadinghello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello worldhello"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straßeΣΊΣΥΦΟΣ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abctab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ns:key.path﻿bom"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abcstraße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.json./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["éa.b.c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2straße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00abc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00:"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":ns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語のテキストab"],"ok":[],"post":true}
+{"fn":"findUrls","args":["{name} has {count} items日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéHello World"],"ok":[],"post":true}
+{"fn":"findUrls","args":["emoji \ud83d\udc4d\ud83c\udffd mix﻿bom"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello worldünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":["Hello Worldab"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":straße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straßestraße"],"ok":[],"post":true}
+{"fn":"findUrls","args":["İstanbul\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["{name} has {count} itemskey_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abhello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello world日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straßehello world"],"ok":[],"post":true}
+{"fn":"findUrls","args":["key_name-1a"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.cΣΊΣΥΦΟΣ"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadingünïcödé"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadingΣΊΣΥΦΟΣ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ns:key.pathline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a{name} has {count} items"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello world:"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello.leading"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["abtrailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":["ns:key.pathsrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  ab"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00日本語のテキスト"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadingtrailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2trailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  line1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a..btrailing."],"ok":[],"post":true}
+{"fn":"findUrls","args":["trailing.line1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["HELLOsrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00tab\tseparated"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":abc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.c\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["﻿bomkey_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":["é\ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a..bab"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ésrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":[":a"],"ok":[],"post":true}
+{"fn":"findUrls","args":["Hello Worldkey_name-1"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2HELLO"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語のテキストns:key.path"],"ok":[],"post":true}
+{"fn":"findUrls","args":["helloHello World"],"ok":[],"post":true}
+{"fn":"findUrls","args":["line1\nline2a:b:c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["İstanbulab"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ΣΊΣΥΦΟΣ./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["HELLOa.b.c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["  padded  \ud83d\ude00"],"ok":[],"post":true}
+{"fn":"findUrls","args":["{name} has {count} itemsİstanbul"],"ok":[],"post":true}
+{"fn":"findUrls","args":["{name} has {count} itemsline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["İstanbulline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["straßea..b"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.csrc/a/b.ts"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ababc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello﻿bom"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ünïcödéa..b"],"ok":[],"post":true}
+{"fn":"findUrls","args":["./x/**/*.jsonabc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a.b.cline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["tab\tseparateda..b"],"ok":[],"post":true}
+{"fn":"findUrls","args":[".leadingline1\nline2"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a:b:c./x/**/*.json"],"ok":[],"post":true}
+{"fn":"findUrls","args":["hello worlda\ud83d\ude00b\ud83d\ude00c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["HELLOa\ud83d\ude00b\ud83d\ude00c"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\ude00İstanbul"],"ok":[],"post":true}
+{"fn":"findUrls","args":["héllo wörld"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":[],"post":true}
+{"fn":"findUrls","args":["日本語"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ılık ırmak"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a b"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud83d\ude00b"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a²b x½ y①"],"ok":[],"post":true}
+{"fn":"findUrls","args":["aⅠb Ⅻ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":[],"post":true}
+{"fn":"findUrls","args":["कि ٣٤"],"ok":[],"post":true}
+{"fn":"findUrls","args":["Iı İi"],"ok":[],"post":true}
+{"fn":"findUrls","args":["K K k"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ſ s S"],"ok":[],"post":true}
+{"fn":"findUrls","args":["x‍y \ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67"],"ok":[],"post":true}
+{"fn":"findUrls","args":["a b c　d"],"ok":[],"post":true}
+{"fn":"findUrls","args":["١٢٣ ٤٥"],"ok":[],"post":true}
+{"fn":"findUrls","args":["\ud835\udfd8\ud835\udfd9 ²³"],"ok":[],"post":true}
+{"fn":"findUrls","args":["snake_case foo-bar o'neil"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ǅungla Ǆ"],"ok":[],"post":true}
+{"fn":"findUrls","args":["one\r\ntwo threefour"],"ok":[],"post":true}
+{"fn":"findUrls","args":["café café"],"ok":[],"post":true}
+{"fn":"findUrls","args":["ΣΑΣ σας ς"],"ok":[],"post":true}
+{"fn":"findUrls","args":["http://a.com:١٢/x"],"ok":["http://a.com:١٢/x"],"post":true,"from":{"source":"inputs","line":1,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com:１"],"ok":["http://a.com:１"],"post":true,"from":{"source":"inputs","line":2,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["httpſ://a.com"],"ok":["httpſ://a.com"],"post":true,"from":{"source":"inputs","line":3,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["K http://Ka.com/Kb"],"ok":["http://Ka.com/Kb"],"post":true,"from":{"source":"inputs","line":4,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com/ſb"],"ok":["http://a.com/ſb"],"post":true,"from":{"source":"inputs","line":5,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://us er@example.com/x"],"ok":["http://us"],"post":true,"from":{"source":"inputs","line":6,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://us　er@example.com"],"ok":["http://us　er"],"post":true,"from":{"source":"inputs","line":7,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://us\u000ber@example.com"],"ok":["http://us"],"post":true,"from":{"source":"inputs","line":8,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://user@example.com"],"ok":["http://us"],"post":true,"from":{"source":"inputs","line":9,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://us\u001cer@example.com"],"ok":["http://us\u001cer@example.com"],"post":true,"from":{"source":"inputs","line":10,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://us er@example.com"],"ok":["http://us er"],"post":true,"from":{"source":"inputs","line":11,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://us​er@example.com"],"ok":["http://us​er@example.com"],"post":true,"from":{"source":"inputs","line":12,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["HTTP://EX.COM/A"],"ok":["HTTP://EX.COM/A"],"post":true,"from":{"source":"inputs","line":13,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://مثال.com/م"],"ok":["http://مثال.com/"],"post":true,"from":{"source":"inputs","line":14,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a\ud83d\ude00b.com"],"ok":["http://a"],"post":true,"from":{"source":"inputs","line":15,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://x\ud83d\ude00@example.com/z"],"ok":["http://x\ud83d\ude00@example.com/z"],"post":true,"from":{"source":"inputs","line":16,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["file:///etc/passwd"],"ok":["file:///etc/passwd"],"post":true,"from":{"source":"inputs","line":17,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["file:///"],"ok":[],"post":true,"from":{"source":"inputs","line":18,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://1.2.3.4.5"],"ok":["http://1.2.3.4"],"post":true,"from":{"source":"inputs","line":19,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://999.1.1.1:123456/"],"ok":["http://999"],"post":true,"from":{"source":"inputs","line":20,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a--b-.c-"],"ok":["http://a--b"],"post":true,"from":{"source":"inputs","line":21,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com?x=1"],"ok":["http://a.com"],"post":true,"from":{"source":"inputs","line":22,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com#?/"],"ok":["http://a.com#?/"],"post":true,"from":{"source":"inputs","line":23,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://u:p@h:80/p?q#f"],"ok":["http://u:p@h:80/p?q#f"],"post":true,"from":{"source":"inputs","line":24,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["svn+ssh://h/x"],"ok":["svn+ssh://h/x"],"post":true,"from":{"source":"inputs","line":25,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ip6s://x ipfs://Qm ipns://k"],"ok":["ipfs://Qm","ipns://k"],"post":true,"from":{"source":"inputs","line":26,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["irc6://a ircs://b ircx://c"],"ok":["irc6://a","ircs://b"],"post":true,"from":{"source":"inputs","line":27,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["xhttp://a.com"],"ok":["http://a.com"],"post":true,"from":{"source":"inputs","line":28,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://http://a.com"],"ok":["http://http"],"post":true,"from":{"source":"inputs","line":29,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a..b"],"ok":["http://a"],"post":true,"from":{"source":"inputs","line":30,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://.a"],"ok":[],"post":true,"from":{"source":"inputs","line":31,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com."],"ok":["http://a.com"],"post":true,"from":{"source":"inputs","line":32,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a@example.com/e"],"ok":["http://a@example.com/e"],"post":true,"from":{"source":"inputs","line":33,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a:b:c@example.com"],"ok":["http://a:b:c@example.com"],"post":true,"from":{"source":"inputs","line":34,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com:/"],"ok":["http://a.com"],"post":true,"from":{"source":"inputs","line":35,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a_b.com"],"ok":["http://a"],"post":true,"from":{"source":"inputs","line":36,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http:// a.com"],"ok":[],"post":true,"from":{"source":"inputs","line":37,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://¡a.com"],"ok":["http://¡a.com"],"post":true,"from":{"source":"inputs","line":38,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://￿a.com"],"ok":["http://￿a.com"],"post":true,"from":{"source":"inputs","line":39,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["a\nhttp://a\nb.com"],"ok":["http://a"],"post":true,"from":{"source":"inputs","line":40,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com/x\\y"],"ok":["http://a.com/x"],"post":true,"from":{"source":"inputs","line":41,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.com/%20~!$&()*+,;=:@|x"],"ok":["http://a.com/%20~!$&()*+,;=:@"],"post":true,"from":{"source":"inputs","line":42,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":[""],"ok":[],"post":true,"from":{"source":"inputs","line":43,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["hello http://example.com world and http://more.example.com with secure https://more.example.com"],"ok":["http://example.com","http://more.example.com","https://more.example.com"],"post":true,"from":{"source":"inputs","line":44,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://example.com\nhttp://another.com\nhttp://example.com"],"ok":["http://example.com","http://another.com"],"post":true,"from":{"source":"inputs","line":45,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["hello https://example.com/#bar https://example.com/foo#bar"],"ok":["https://example.com/#bar","https://example.com/foo#bar"],"post":true,"from":{"source":"inputs","line":46,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a.b.c http://a.b.cd http://a-.bc http://-a.com"],"ok":["http://a","http://a.b.cd"],"post":true,"from":{"source":"inputs","line":47,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:"],"ok":["http://a"],"post":true,"from":{"source":"inputs","line":48,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-b"],"ok":["http://a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-b"],"post":true,"from":{"source":"inputs","line":49,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["dav://h.example/x"],"ok":["dav://h.example/x"],"post":true,"from":{"source":"inputs","line":50,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["dict://h.example/x"],"ok":["dict://h.example/x"],"post":true,"from":{"source":"inputs","line":51,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["dns://h.example/x"],"ok":["dns://h.example/x"],"post":true,"from":{"source":"inputs","line":52,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["file://h.example/x"],"ok":["file://h.example/x"],"post":true,"from":{"source":"inputs","line":53,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["finger://h.example/x"],"ok":["finger://h.example/x"],"post":true,"from":{"source":"inputs","line":54,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ftp://h.example/x"],"ok":["ftp://h.example/x"],"post":true,"from":{"source":"inputs","line":55,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ftps://h.example/x"],"ok":["ftps://h.example/x"],"post":true,"from":{"source":"inputs","line":56,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["git://h.example/x"],"ok":["git://h.example/x"],"post":true,"from":{"source":"inputs","line":57,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["gemini://h.example/x"],"ok":["gemini://h.example/x"],"post":true,"from":{"source":"inputs","line":58,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["gopher://h.example/x"],"ok":["gopher://h.example/x"],"post":true,"from":{"source":"inputs","line":59,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["http://h.example/x"],"ok":["http://h.example/x"],"post":true,"from":{"source":"inputs","line":60,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["https://h.example/x"],"ok":["https://h.example/x"],"post":true,"from":{"source":"inputs","line":61,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["imap://h.example/x"],"ok":["imap://h.example/x"],"post":true,"from":{"source":"inputs","line":62,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["imaps://h.example/x"],"ok":["imaps://h.example/x"],"post":true,"from":{"source":"inputs","line":63,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["irc://h.example/x"],"ok":["irc://h.example/x"],"post":true,"from":{"source":"inputs","line":64,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["irc6://h.example/x"],"ok":["irc6://h.example/x"],"post":true,"from":{"source":"inputs","line":65,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ircs://h.example/x"],"ok":["ircs://h.example/x"],"post":true,"from":{"source":"inputs","line":66,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ipfs://h.example/x"],"ok":["ipfs://h.example/x"],"post":true,"from":{"source":"inputs","line":67,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ipns://h.example/x"],"ok":["ipns://h.example/x"],"post":true,"from":{"source":"inputs","line":68,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ldap://h.example/x"],"ok":["ldap://h.example/x"],"post":true,"from":{"source":"inputs","line":69,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ldaps://h.example/x"],"ok":["ldaps://h.example/x"],"post":true,"from":{"source":"inputs","line":70,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["pop3://h.example/x"],"ok":["pop3://h.example/x"],"post":true,"from":{"source":"inputs","line":71,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["pop3s://h.example/x"],"ok":["pop3s://h.example/x"],"post":true,"from":{"source":"inputs","line":72,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["redis://h.example/x"],"ok":["redis://h.example/x"],"post":true,"from":{"source":"inputs","line":73,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["rediss://h.example/x"],"ok":["rediss://h.example/x"],"post":true,"from":{"source":"inputs","line":74,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["rsync://h.example/x"],"ok":["rsync://h.example/x"],"post":true,"from":{"source":"inputs","line":75,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["rtsp://h.example/x"],"ok":["rtsp://h.example/x"],"post":true,"from":{"source":"inputs","line":76,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["rtsps://h.example/x"],"ok":["rtsps://h.example/x"],"post":true,"from":{"source":"inputs","line":77,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["rtspu://h.example/x"],"ok":["rtspu://h.example/x"],"post":true,"from":{"source":"inputs","line":78,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["sftp://h.example/x"],"ok":["sftp://h.example/x"],"post":true,"from":{"source":"inputs","line":79,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["smb://h.example/x"],"ok":["smb://h.example/x"],"post":true,"from":{"source":"inputs","line":80,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["smbs://h.example/x"],"ok":["smbs://h.example/x"],"post":true,"from":{"source":"inputs","line":81,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["smtp://h.example/x"],"ok":["smtp://h.example/x"],"post":true,"from":{"source":"inputs","line":82,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["smtps://h.example/x"],"ok":["smtps://h.example/x"],"post":true,"from":{"source":"inputs","line":83,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["svn://h.example/x"],"ok":["svn://h.example/x"],"post":true,"from":{"source":"inputs","line":84,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["svn+ssh://h.example/x"],"ok":["svn+ssh://h.example/x"],"post":true,"from":{"source":"inputs","line":85,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["tcp://h.example/x"],"ok":["tcp://h.example/x"],"post":true,"from":{"source":"inputs","line":86,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["telnet://h.example/x"],"ok":["telnet://h.example/x"],"post":true,"from":{"source":"inputs","line":87,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["tftp://h.example/x"],"ok":["tftp://h.example/x"],"post":true,"from":{"source":"inputs","line":88,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["udp://h.example/x"],"ok":["udp://h.example/x"],"post":true,"from":{"source":"inputs","line":89,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["vnc://h.example/x"],"ok":["vnc://h.example/x"],"post":true,"from":{"source":"inputs","line":90,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ws://h.example/x"],"ok":["ws://h.example/x"],"post":true,"from":{"source":"inputs","line":91,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["wss://h.example/x"],"ok":["wss://h.example/x"],"post":true,"from":{"source":"inputs","line":92,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["WSS://h.example/x"],"ok":["WSS://h.example/x"],"post":true,"from":{"source":"inputs","line":93,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["mailto://h.example/x"],"ok":[],"post":true,"from":{"source":"inputs","line":94,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ircc://h.example/x"],"ok":[],"post":true,"from":{"source":"inputs","line":95,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["ipxs://h.example/x"],"ok":[],"post":true,"from":{"source":"inputs","line":96,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["rtspx://h.example/x"],"ok":[],"post":true,"from":{"source":"inputs","line":97,"file":"rust/find-urls-rs/inputs.jsonl"}}
+{"fn":"findUrls","args":["Get:12 https://packages.example.com/apt/termux-main stable/main aarch64 Packages [120 kB]\n[4] تم التنزيل من https://example.com/ملف?id=4 بنجاح\n\"GET / HTTP/1.1\" 200 \"http://user:pw@192.0.2.10:8080/a/b#frag\"\nGet:12 https://packages.example.com/apt/termux-main stable/main aarch64 Packages [120 kB]\n[4] تم التنزيل من https://example.com/ملف?id=4 بنجاح\n\"GET / HTTP/1.1\" 200 \"http://user:pw@192.0.2.10:8080/a/b#frag\"\nGet:12 https://packages.example.com/apt/termux-main stable/main aarch64 Packages [120 kB]\n[4] تم التنزيل من https://example.com/ملف?id=4 بنجاح\n\"GET / HTTP/1.1\" 200 \"http://user:pw@192.0.2.10:8080/a/b#frag\"\n"],"ok":["https://packages.example.com/apt/termux-main","https://example.com/","http://user:pw@192.0.2.10:8080/a/b#frag"],"post":true,"from":{"source":"inputs","line":98,"file":"rust/find-urls-rs/inputs.jsonl"}}

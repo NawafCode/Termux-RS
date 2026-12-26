@@ -48,6 +48,8 @@ ext.registerRustJniLibs = { String taskName, String library, File outputDir, Lis
             include "crates/**/*.rs"
             include "crates/**/Cargo.toml"
         })
+        // Ports that rust-anything verifies are compiled into termux-core.
+        inputs.files(fileTree(rootProject.file("rust")) { include "*/src/port.rs" })
         inputs.property("extraArgs", extraArgs)
         outputs.dir(outputDir)
         doFirst {

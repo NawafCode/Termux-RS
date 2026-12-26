@@ -1,0 +1,48 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../termux-shared",
+  "unit": "src/main/java/com/termux/shared/termux/data/TermuxUrlUtils.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "find-urls-rs",
+  "exports": [
+    {
+      "name": "findUrls",
+      "file": "src/main/java/com/termux/shared/termux/data/TermuxUrlUtils.java",
+      "line": 124,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "LinkedHashSet<String>",
+      "prototype": "com.termux.shared.termux.data.TermuxUrlUtils.findUrls(String text)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "getUrlMatchRegex",
+      "file": "src/main/java/com/termux/shared/termux/data/TermuxUrlUtils.java",
+      "line": 11,
+      "reason": "uses the class `Pattern`"
+    },
+    {
+      "name": "extractUrls",
+      "file": "src/main/java/com/termux/shared/termux/data/TermuxUrlUtils.java",
+      "line": 90,
+      "reason": "reads app state (the static field `URL_MATCH_REGEX`)"
+    }
+  ],
+  "messages": true,
+  "end_state": "bindings"
+}
