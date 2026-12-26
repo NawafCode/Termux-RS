@@ -127,6 +127,19 @@
     <string name="action_file_received_edit">Edit</string>
     <string name="action_file_received_open_directory">Open directory</string>
     <string name="error_file_received_name_has_slash">The file name cannot contain \"/\".</string>
+    <string name="error_file_received_no_content">Nothing was shared, so there is nothing to save.</string>
+    <string name="error_file_received_no_uri">The file has no address.</string>
+    <string name="error_file_received_invalid_path">The path of the file is empty or invalid.</string>
+    <string name="error_file_received_cannot_open">Cannot open file: %1$s.</string>
+    <string name="error_file_received_unsupported">Unable to receive any file or URL.</string>
+    <string name="error_file_received_content">Unable to handle shared content:\n\n%1$s</string>
+    <string name="error_file_received_no_editor">The following file does not exist:\n$HOME/bin/termux-file-editor\n\nCreate this file as a script or a symlink - it will be called with the received file as only argument.</string>
+    <string name="error_file_received_no_name">The file name cannot be empty.</string>
+    <string name="error_file_received_no_directory">Cannot create directory: %1$s</string>
+    <string name="error_file_received_save">Error saving file:\n\n%1$s</string>
+    <string name="error_file_received_no_url_opener">The following file does not exist:\n$HOME/bin/termux-url-opener\n\nCreate this file as a script or a symlink - it will be called with the shared URL as the first argument.</string>
+    <string name="error_extra_keys_invalid">Could not load and set the \"%1$s\" property from the properties file: %2$s</string>
+    <string name="error_extra_keys_default">Can\'t create default extra keys</string>
 
 
 

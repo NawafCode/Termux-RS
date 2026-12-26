@@ -70,6 +70,19 @@
     <string name="action_file_received_edit">تحرير</string>
     <string name="action_file_received_open_directory">فتح المجلد</string>
     <string name="error_file_received_name_has_slash">لا يمكن أن يحتوي اسم الملف على «/».</string>
+    <string name="error_file_received_no_content">لم تتم مشاركة أي محتوى، فلا يوجد ما يُحفظ.</string>
+    <string name="error_file_received_no_uri">لا يوجد عنوان للملف.</string>
+    <string name="error_file_received_invalid_path">مسار الملف فارغ أو غير صالح.</string>
+    <string name="error_file_received_cannot_open">تعذّر فتح الملف: %1$s.</string>
+    <string name="error_file_received_unsupported">تعذّر استقبال أي ملف أو رابط.</string>
+    <string name="error_file_received_content">تعذّر التعامل مع المحتوى المشترك:\n\n%1$s</string>
+    <string name="error_file_received_no_editor">الملف التالي غير موجود:\n\u200f\u202a$HOME/bin/termux-file-editor\u202c\n\nأنشئه كسكربت أو رابط رمزي، وسيُستدعى مع الملف المستلَم كوسيط وحيد.</string>
+    <string name="error_file_received_no_name">لا يمكن أن يكون اسم الملف فارغًا.</string>
+    <string name="error_file_received_no_directory">تعذّر إنشاء المجلد: %1$s</string>
+    <string name="error_file_received_save">خطأ في حفظ الملف:\n\n%1$s</string>
+    <string name="error_file_received_no_url_opener">الملف التالي غير موجود:\n\u200f\u202a$HOME/bin/termux-url-opener\u202c\n\nأنشئه كسكربت أو رابط رمزي، وسيُستدعى مع الرابط المشترك كوسيط أول.</string>
+    <string name="error_extra_keys_invalid">تعذّر تحميل الخاصية «%1$s» من ملف الخصائص: %2$s</string>
+    <string name="error_extra_keys_default">تعذّر إنشاء الأزرار الإضافية الافتراضية</string>
     <string name="error_termux_service_start_failed_general">تعذّر بدء TermuxService. راجع logcat للاطلاع على رسالة الاستثناء.</string>
     <string name="error_termux_service_start_failed_bg">تعذّر بدء TermuxService أثناء وجود التطبيق في الخلفية بسبب قيود Android.</string>
 
