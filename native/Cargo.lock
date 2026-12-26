@@ -519,6 +519,7 @@ name = "termux-jni"
 version = "0.1.0"
 dependencies = [
  "jni",
+ "libc",
  "log",
  "termux-app",
  "termux-core",

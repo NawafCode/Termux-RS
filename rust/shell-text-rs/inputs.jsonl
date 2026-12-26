@@ -1,0 +1,871 @@
+{"fn": "isVariableName", "args": ["PATH"]}
+{"fn": "isVariableName", "args": ["_"]}
+{"fn": "isVariableName", "args": ["_1"]}
+{"fn": "isVariableName", "args": ["1A"]}
+{"fn": "isVariableName", "args": [""]}
+{"fn": "isVariableName", "args": ["A B"]}
+{"fn": "isVariableName", "args": ["A\n"]}
+{"fn": "isVariableName", "args": ["A=B"]}
+{"fn": "isVariableName", "args": ["É"]}
+{"fn": "isVariableName", "args": ["a-b"]}
+{"fn": "isVariableName", "args": ["A\u0000"]}
+{"fn": "isVariableName", "args": ["ＰＡＴＨ"]}
+{"fn": "isVariableName", "args": ["TERMUX_APP__PID"]}
+{"fn": "isVariableName", "args": ["A\r"]}
+{"fn": "dotEnvLine", "args": ["NAME", "", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "plain", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "plain", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "a\"b", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "a\"b", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "`id`", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "`id`", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "$HOME", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "$HOME", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "\\", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "\\", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "\\\\$x", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "\\\\$x", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "a\nb", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "a\nb", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "نص 😀", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "نص 😀", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "$1 \\$1", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "$1 \\$1", false]}
+{"fn": "dotEnvLine", "args": ["NAME", "\"`\\$\"`\\$\"`\\$", true]}
+{"fn": "dotEnvLine", "args": ["NAME", "\"`\\$\"`\\$\"`\\$", false]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 115, 104, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 115, 104]]}
+{"fn": "interpreterName", "args": [[35, 33, 32, 47, 98, 105, 110, 47, 98, 97, 115, 104, 32, 45, 101, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 117, 115, 114, 47, 98, 105, 110, 47, 101, 110, 118, 32, 112, 121, 116, 104, 111, 110, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 117, 115, 114, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 117, 115, 114, 47, 47, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 120, 47, 121, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 100, 97, 116, 97, 47, 120, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 10, 10, 32, 32, 47, 98, 105, 110, 47, 97, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 32, 32, 32, 32, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 115, 104, 13, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 117, 115, 114, 47, 98, 105, 110, 47, 9, 32, 120]]}
+{"fn": "interpreterName", "args": [[35, 33, 115, 104, 10]]}
+{"fn": "interpreterName", "args": [[101, 99, 104, 111, 32, 104, 105, 10]]}
+{"fn": "interpreterName", "args": [[97, 98]]}
+{"fn": "interpreterName", "args": [[97, 98, 99, 100]]}
+{"fn": "interpreterName", "args": [[97, 98, 99, 100, 101]]}
+{"fn": "interpreterName", "args": [[127, 69, 76, 70, 2]]}
+{"fn": "interpreterName", "args": [[127, 69, 76, 70]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98]]}
+{"fn": "interpreterName", "args": [[35, 33, 120, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 117, 115, 114, 47, 98, 105, 110, 47, 99, 97, 102, -23, 32, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 117, 115, 114, 47, 98, 105, 110, 47, -1, -128, 10]]}
+{"fn": "interpreterName", "args": [[]]}
+{"fn": "interpreterName", "args": [[0, 0, 0, 0, 0]]}
+{"fn": "interpreterName", "args": [[35, 33, 32, 10, 47, 117, 115, 114, 47, 98, 105, 110, 47, 112, 101, 114, 108, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 10]]}
+{"fn": "interpreterName", "args": [[35, 33, 47, 98, 105, 110, 47, 97, 10, 500]]}
+{"fn": "interpreterName", "args": [[291, 33, 47, 98, 105, 110, 47, 97, 10]]}
+{"fn": "truncate", "args": ["", -1, true, true, true]}
+{"fn": "truncate", "args": ["", -1, true, true, false]}
+{"fn": "truncate", "args": ["", -1, true, false, true]}
+{"fn": "truncate", "args": ["", -1, true, false, false]}
+{"fn": "truncate", "args": ["", -1, false, true, true]}
+{"fn": "truncate", "args": ["", -1, false, true, false]}
+{"fn": "truncate", "args": ["", -1, false, false, true]}
+{"fn": "truncate", "args": ["", -1, false, false, false]}
+{"fn": "truncate", "args": ["", 0, true, true, true]}
+{"fn": "truncate", "args": ["", 0, true, true, false]}
+{"fn": "truncate", "args": ["", 0, true, false, true]}
+{"fn": "truncate", "args": ["", 0, true, false, false]}
+{"fn": "truncate", "args": ["", 0, false, true, true]}
+{"fn": "truncate", "args": ["", 0, false, true, false]}
+{"fn": "truncate", "args": ["", 0, false, false, true]}
+{"fn": "truncate", "args": ["", 0, false, false, false]}
+{"fn": "truncate", "args": ["", 1, true, true, true]}
+{"fn": "truncate", "args": ["", 1, true, true, false]}
+{"fn": "truncate", "args": ["", 1, true, false, true]}
+{"fn": "truncate", "args": ["", 1, true, false, false]}
+{"fn": "truncate", "args": ["", 1, false, true, true]}
+{"fn": "truncate", "args": ["", 1, false, true, false]}
+{"fn": "truncate", "args": ["", 1, false, false, true]}
+{"fn": "truncate", "args": ["", 1, false, false, false]}
+{"fn": "truncate", "args": ["", 5, true, true, true]}
+{"fn": "truncate", "args": ["", 5, true, true, false]}
+{"fn": "truncate", "args": ["", 5, true, false, true]}
+{"fn": "truncate", "args": ["", 5, true, false, false]}
+{"fn": "truncate", "args": ["", 5, false, true, true]}
+{"fn": "truncate", "args": ["", 5, false, true, false]}
+{"fn": "truncate", "args": ["", 5, false, false, true]}
+{"fn": "truncate", "args": ["", 5, false, false, false]}
+{"fn": "truncate", "args": ["", 12, true, true, true]}
+{"fn": "truncate", "args": ["", 12, true, true, false]}
+{"fn": "truncate", "args": ["", 12, true, false, true]}
+{"fn": "truncate", "args": ["", 12, true, false, false]}
+{"fn": "truncate", "args": ["", 12, false, true, true]}
+{"fn": "truncate", "args": ["", 12, false, true, false]}
+{"fn": "truncate", "args": ["", 12, false, false, true]}
+{"fn": "truncate", "args": ["", 12, false, false, false]}
+{"fn": "truncate", "args": ["", 13, true, true, true]}
+{"fn": "truncate", "args": ["", 13, true, true, false]}
+{"fn": "truncate", "args": ["", 13, true, false, true]}
+{"fn": "truncate", "args": ["", 13, true, false, false]}
+{"fn": "truncate", "args": ["", 13, false, true, true]}
+{"fn": "truncate", "args": ["", 13, false, true, false]}
+{"fn": "truncate", "args": ["", 13, false, false, true]}
+{"fn": "truncate", "args": ["", 13, false, false, false]}
+{"fn": "truncate", "args": ["", 17, true, true, true]}
+{"fn": "truncate", "args": ["", 17, true, true, false]}
+{"fn": "truncate", "args": ["", 17, true, false, true]}
+{"fn": "truncate", "args": ["", 17, true, false, false]}
+{"fn": "truncate", "args": ["", 17, false, true, true]}
+{"fn": "truncate", "args": ["", 17, false, true, false]}
+{"fn": "truncate", "args": ["", 17, false, false, true]}
+{"fn": "truncate", "args": ["", 17, false, false, false]}
+{"fn": "truncate", "args": ["", 20, true, true, true]}
+{"fn": "truncate", "args": ["", 20, true, true, false]}
+{"fn": "truncate", "args": ["", 20, true, false, true]}
+{"fn": "truncate", "args": ["", 20, true, false, false]}
+{"fn": "truncate", "args": ["", 20, false, true, true]}
+{"fn": "truncate", "args": ["", 20, false, true, false]}
+{"fn": "truncate", "args": ["", 20, false, false, true]}
+{"fn": "truncate", "args": ["", 20, false, false, false]}
+{"fn": "truncate", "args": ["", 24, true, true, true]}
+{"fn": "truncate", "args": ["", 24, true, true, false]}
+{"fn": "truncate", "args": ["", 24, true, false, true]}
+{"fn": "truncate", "args": ["", 24, true, false, false]}
+{"fn": "truncate", "args": ["", 24, false, true, true]}
+{"fn": "truncate", "args": ["", 24, false, true, false]}
+{"fn": "truncate", "args": ["", 24, false, false, true]}
+{"fn": "truncate", "args": ["", 24, false, false, false]}
+{"fn": "truncate", "args": ["", 40, true, true, true]}
+{"fn": "truncate", "args": ["", 40, true, true, false]}
+{"fn": "truncate", "args": ["", 40, true, false, true]}
+{"fn": "truncate", "args": ["", 40, true, false, false]}
+{"fn": "truncate", "args": ["", 40, false, true, true]}
+{"fn": "truncate", "args": ["", 40, false, true, false]}
+{"fn": "truncate", "args": ["", 40, false, false, true]}
+{"fn": "truncate", "args": ["", 40, false, false, false]}
+{"fn": "truncate", "args": ["", 100, true, true, true]}
+{"fn": "truncate", "args": ["", 100, true, true, false]}
+{"fn": "truncate", "args": ["", 100, true, false, true]}
+{"fn": "truncate", "args": ["", 100, true, false, false]}
+{"fn": "truncate", "args": ["", 100, false, true, true]}
+{"fn": "truncate", "args": ["", 100, false, true, false]}
+{"fn": "truncate", "args": ["", 100, false, false, true]}
+{"fn": "truncate", "args": ["", 100, false, false, false]}
+{"fn": "truncate", "args": ["abc", -1, true, true, true]}
+{"fn": "truncate", "args": ["abc", -1, true, true, false]}
+{"fn": "truncate", "args": ["abc", -1, true, false, true]}
+{"fn": "truncate", "args": ["abc", -1, true, false, false]}
+{"fn": "truncate", "args": ["abc", -1, false, true, true]}
+{"fn": "truncate", "args": ["abc", -1, false, true, false]}
+{"fn": "truncate", "args": ["abc", -1, false, false, true]}
+{"fn": "truncate", "args": ["abc", -1, false, false, false]}
+{"fn": "truncate", "args": ["abc", 0, true, true, true]}
+{"fn": "truncate", "args": ["abc", 0, true, true, false]}
+{"fn": "truncate", "args": ["abc", 0, true, false, true]}
+{"fn": "truncate", "args": ["abc", 0, true, false, false]}
+{"fn": "truncate", "args": ["abc", 0, false, true, true]}
+{"fn": "truncate", "args": ["abc", 0, false, true, false]}
+{"fn": "truncate", "args": ["abc", 0, false, false, true]}
+{"fn": "truncate", "args": ["abc", 0, false, false, false]}
+{"fn": "truncate", "args": ["abc", 1, true, true, true]}
+{"fn": "truncate", "args": ["abc", 1, true, true, false]}
+{"fn": "truncate", "args": ["abc", 1, true, false, true]}
+{"fn": "truncate", "args": ["abc", 1, true, false, false]}
+{"fn": "truncate", "args": ["abc", 1, false, true, true]}
+{"fn": "truncate", "args": ["abc", 1, false, true, false]}
+{"fn": "truncate", "args": ["abc", 1, false, false, true]}
+{"fn": "truncate", "args": ["abc", 1, false, false, false]}
+{"fn": "truncate", "args": ["abc", 5, true, true, true]}
+{"fn": "truncate", "args": ["abc", 5, true, true, false]}
+{"fn": "truncate", "args": ["abc", 5, true, false, true]}
+{"fn": "truncate", "args": ["abc", 5, true, false, false]}
+{"fn": "truncate", "args": ["abc", 5, false, true, true]}
+{"fn": "truncate", "args": ["abc", 5, false, true, false]}
+{"fn": "truncate", "args": ["abc", 5, false, false, true]}
+{"fn": "truncate", "args": ["abc", 5, false, false, false]}
+{"fn": "truncate", "args": ["abc", 12, true, true, true]}
+{"fn": "truncate", "args": ["abc", 12, true, true, false]}
+{"fn": "truncate", "args": ["abc", 12, true, false, true]}
+{"fn": "truncate", "args": ["abc", 12, true, false, false]}
+{"fn": "truncate", "args": ["abc", 12, false, true, true]}
+{"fn": "truncate", "args": ["abc", 12, false, true, false]}
+{"fn": "truncate", "args": ["abc", 12, false, false, true]}
+{"fn": "truncate", "args": ["abc", 12, false, false, false]}
+{"fn": "truncate", "args": ["abc", 13, true, true, true]}
+{"fn": "truncate", "args": ["abc", 13, true, true, false]}
+{"fn": "truncate", "args": ["abc", 13, true, false, true]}
+{"fn": "truncate", "args": ["abc", 13, true, false, false]}
+{"fn": "truncate", "args": ["abc", 13, false, true, true]}
+{"fn": "truncate", "args": ["abc", 13, false, true, false]}
+{"fn": "truncate", "args": ["abc", 13, false, false, true]}
+{"fn": "truncate", "args": ["abc", 13, false, false, false]}
+{"fn": "truncate", "args": ["abc", 17, true, true, true]}
+{"fn": "truncate", "args": ["abc", 17, true, true, false]}
+{"fn": "truncate", "args": ["abc", 17, true, false, true]}
+{"fn": "truncate", "args": ["abc", 17, true, false, false]}
+{"fn": "truncate", "args": ["abc", 17, false, true, true]}
+{"fn": "truncate", "args": ["abc", 17, false, true, false]}
+{"fn": "truncate", "args": ["abc", 17, false, false, true]}
+{"fn": "truncate", "args": ["abc", 17, false, false, false]}
+{"fn": "truncate", "args": ["abc", 20, true, true, true]}
+{"fn": "truncate", "args": ["abc", 20, true, true, false]}
+{"fn": "truncate", "args": ["abc", 20, true, false, true]}
+{"fn": "truncate", "args": ["abc", 20, true, false, false]}
+{"fn": "truncate", "args": ["abc", 20, false, true, true]}
+{"fn": "truncate", "args": ["abc", 20, false, true, false]}
+{"fn": "truncate", "args": ["abc", 20, false, false, true]}
+{"fn": "truncate", "args": ["abc", 20, false, false, false]}
+{"fn": "truncate", "args": ["abc", 24, true, true, true]}
+{"fn": "truncate", "args": ["abc", 24, true, true, false]}
+{"fn": "truncate", "args": ["abc", 24, true, false, true]}
+{"fn": "truncate", "args": ["abc", 24, true, false, false]}
+{"fn": "truncate", "args": ["abc", 24, false, true, true]}
+{"fn": "truncate", "args": ["abc", 24, false, true, false]}
+{"fn": "truncate", "args": ["abc", 24, false, false, true]}
+{"fn": "truncate", "args": ["abc", 24, false, false, false]}
+{"fn": "truncate", "args": ["abc", 40, true, true, true]}
+{"fn": "truncate", "args": ["abc", 40, true, true, false]}
+{"fn": "truncate", "args": ["abc", 40, true, false, true]}
+{"fn": "truncate", "args": ["abc", 40, true, false, false]}
+{"fn": "truncate", "args": ["abc", 40, false, true, true]}
+{"fn": "truncate", "args": ["abc", 40, false, true, false]}
+{"fn": "truncate", "args": ["abc", 40, false, false, true]}
+{"fn": "truncate", "args": ["abc", 40, false, false, false]}
+{"fn": "truncate", "args": ["abc", 100, true, true, true]}
+{"fn": "truncate", "args": ["abc", 100, true, true, false]}
+{"fn": "truncate", "args": ["abc", 100, true, false, true]}
+{"fn": "truncate", "args": ["abc", 100, true, false, false]}
+{"fn": "truncate", "args": ["abc", 100, false, true, true]}
+{"fn": "truncate", "args": ["abc", 100, false, true, false]}
+{"fn": "truncate", "args": ["abc", 100, false, false, true]}
+{"fn": "truncate", "args": ["abc", 100, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", -1, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 0, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 1, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 5, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 12, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 13, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 17, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 20, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 24, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 40, false, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, true, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, true, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, true, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, true, false, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, false, true, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, false, true, false]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, false, false, true]}
+{"fn": "truncate", "args": ["line one\nline two\nline three\n", 100, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", -1, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", -1, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", -1, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", -1, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", -1, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", -1, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", -1, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", -1, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 0, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 0, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 0, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 0, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 0, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 0, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 0, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 0, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 1, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 1, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 1, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 1, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 1, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 1, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 1, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 1, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 5, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 5, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 5, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 5, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 5, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 5, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 5, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 5, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 12, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 12, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 12, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 12, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 12, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 12, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 12, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 12, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 13, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 13, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 13, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 13, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 13, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 13, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 13, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 13, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 17, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 17, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 17, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 17, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 17, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 17, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 17, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 17, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 20, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 20, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 20, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 20, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 20, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 20, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 20, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 20, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 24, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 24, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 24, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 24, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 24, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 24, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 24, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 24, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 40, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 40, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 40, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 40, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 40, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 40, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 40, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 40, false, false, false]}
+{"fn": "truncate", "args": ["a\nb", 100, true, true, true]}
+{"fn": "truncate", "args": ["a\nb", 100, true, true, false]}
+{"fn": "truncate", "args": ["a\nb", 100, true, false, true]}
+{"fn": "truncate", "args": ["a\nb", 100, true, false, false]}
+{"fn": "truncate", "args": ["a\nb", 100, false, true, true]}
+{"fn": "truncate", "args": ["a\nb", 100, false, true, false]}
+{"fn": "truncate", "args": ["a\nb", 100, false, false, true]}
+{"fn": "truncate", "args": ["a\nb", 100, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", -1, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 0, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 1, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 5, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 12, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 13, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 17, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 20, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 24, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, false, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, true, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, true, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, true, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, true, false, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, false, true, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, false, true, false]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, false, false, true]}
+{"fn": "truncate", "args": ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 100, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", -1, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 0, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 1, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 5, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 12, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 13, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 17, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 20, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 24, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 40, false, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, true, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, true, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, true, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, true, false, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, false, true, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, false, true, false]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, false, false, true]}
+{"fn": "truncate", "args": ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", 100, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", -1, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 0, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 1, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 5, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 12, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 13, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 17, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 20, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 24, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 40, false, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, true, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, true, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, true, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, true, false, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, false, true, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, false, true, false]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, false, false, true]}
+{"fn": "truncate", "args": ["😀😀😀😀😀😀😀😀😀😀😀😀", 100, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", -1, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 0, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 1, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 5, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 12, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 13, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 17, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 20, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 24, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 40, false, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, true, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, true, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, true, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, true, false, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, false, true, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, false, true, false]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, false, false, true]}
+{"fn": "truncate", "args": ["نص طويل\nسطر آخر\nنهاية", 100, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", -1, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", -1, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", -1, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", -1, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", -1, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", -1, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", -1, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", -1, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 0, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 0, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 0, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 0, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 0, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 0, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 0, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 0, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 1, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 1, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 1, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 1, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 1, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 1, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 1, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 1, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 5, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 5, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 5, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 5, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 5, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 5, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 5, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 5, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 12, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 12, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 12, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 12, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 12, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 12, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 12, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 12, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 13, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 13, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 13, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 13, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 13, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 13, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 13, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 13, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 17, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 17, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 17, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 17, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 17, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 17, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 17, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 17, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 20, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 20, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 20, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 20, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 20, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 20, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 20, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 20, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 24, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 24, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 24, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 24, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 24, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 24, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 24, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 24, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 40, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 40, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 40, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 40, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 40, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 40, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 40, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 40, false, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 100, true, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 100, true, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 100, true, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 100, true, false, false]}
+{"fn": "truncate", "args": ["no newline here at all", 100, false, true, true]}
+{"fn": "truncate", "args": ["no newline here at all", 100, false, true, false]}
+{"fn": "truncate", "args": ["no newline here at all", 100, false, false, true]}
+{"fn": "truncate", "args": ["no newline here at all", 100, false, false, false]}
+{"fn": "failedResult", "args": ["`1`", "```\nx\n```", "", "-", "`0`"]}
+{"fn": "fullResult", "args": ["`1`", "```\nx\n```", ""]}
+{"fn": "stdoutResult", "args": ["`1`", "```\nx\n```"]}
+{"fn": "failedResult", "args": ["", "", "", "", ""]}
+{"fn": "fullResult", "args": ["", "", ""]}
+{"fn": "stdoutResult", "args": ["", ""]}
+{"fn": "failedResult", "args": ["%n", "%1$s", "😀", "a\r\nb", "%"]}
+{"fn": "fullResult", "args": ["%n", "%1$s", "😀"]}
+{"fn": "stdoutResult", "args": ["%n", "%1$s"]}

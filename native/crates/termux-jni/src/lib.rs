@@ -22,6 +22,7 @@ mod messages;
 mod renderer;
 mod session;
 mod settings;
+mod shell;
 mod text_utils;
 mod urls;
 

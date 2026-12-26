@@ -9,7 +9,7 @@ shaping) remain Java; the computation-heavy core moves here.
 | Crate | Role | Android dependency |
 |---|---|---|
 | `crates/termux-core` | PTY + subprocess management, terminal emulator core, terminal sessions (reader/writer/waiter threads) | none — testable on a Linux host |
-| `crates/termux-app` | App logic: settings, operations on files, texts for errors and reports | none — testable on a Linux host |
+| `crates/termux-app` | App logic: settings, operations on files, results of commands, texts for errors and reports | none — testable on a Linux host |
 | `crates/termux-jni` | JNI bridge exposing `termux-core` and `termux-app` to `com.termux.terminal.JNI` | yes (builds `libtermux.so`) |
 | `crates/termux-bootstrap` | Embeds the bootstrap ZIP for `TermuxInstaller` | yes (builds `libtermux-bootstrap.so`) |
 
@@ -33,12 +33,15 @@ thin layer over the Rust core.
 * **Files** (`termux-app`, `files/`): the operations behind `FileUtils`. The
   device test `FileUtilsParityTest` compares them with the Java original.
 
+* **Commands** (`process.rs`): starts the commands of `AppShell` and reads their
+  output. `ShellParityTest` compares it with the Java original.
+
 Generated files (`wcwidth` tables, color schemes) are produced by the scripts
 in [`tools/`](tools/) from the Java sources; do not edit them by hand.
 
 * **Ports checked by rust-anything** (`urls`, `key_codes`, `arguments`,
   `file_permissions`, `url_text`, `conversions`, and in `termux-app`
-  `properties`, `preferences`, `messages` and `file_names`): compiled from
+  `properties`, `preferences`, `messages`, `file_names` and `shell_text`): compiled from
   `rust/<unit>/src/port.rs`, which is verified against the Java original. See
   [`rust/MAP.md`](../rust/MAP.md).
 

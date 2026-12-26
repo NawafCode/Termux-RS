@@ -39,7 +39,7 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 | 1a | `termux.properties` and preferences | done 2026-12-26 |
 | 1b | Errors and log | done 2026-12-26 |
 | 2 | `FileUtils` and `file/filesystem` | done 2026-12-26 |
-| 3 | Shell environment, `ExecutionCommand`, `AppShell`, `ResultSender` | open |
+| 3 | Shell environment, `AppShell`, `ResultSender` | done 2026-12-26 |
 | 4 | `am` sockets, `TermuxInstaller` | open |
 | 5 | Services, receivers, `TermuxDocumentsProvider` | open |
 
@@ -50,6 +50,9 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 | `Error` (log, toast and report texts), `Logger` (stack traces, splitting long messages), `MarkdownUtils` (code, links) | `messages-rs` | `messages` |
 | `FileUtils` and `FileTypes` (names, permission texts, file types) | `file-names-rs` | `file_names` |
 | `FileUtils` (operations on files), `FileTypes.getFileType` | none, see ADR-010 | `files` |
+| `ShellEnvironmentUtils` (names, `termux.env`), `TermuxShellUtils` (interpreter), result formats | `shell-text-rs` | `shell_text` |
+| `AppShell` (starting a command, its input and output) | none, see ADR-011 | `process` in `termux_core` |
+| `ResultSender` (result files), `FileUtils.writeTextToFile` for UTF-8 | none, see ADR-011 | `results`, `files` |
 
 Android keeps the preferences: the Java classes read and write
 `SharedPreferences` directly. The generic `BiMap` helpers of `SharedProperties`
@@ -83,5 +86,6 @@ Android from the Java code kept in `reference/`: add `--profile android --device
 <serial>` to `record`. `RustPortCasesTest` replays those recordings on a device
 through the public Java classes. `FileUtilsParityTest` runs the operations on
 files and their Java original (`app/src/androidTest/java/com/termux/app/original`)
-on equal directories, and compares errors and files. `workload/UrlWorkload.java` is the workload
+on equal directories, and compares errors and files.
+`ShellParityTest` does the same for commands and their result files. `workload/UrlWorkload.java` is the workload
 used with `rust-anything go`.

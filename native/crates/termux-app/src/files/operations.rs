@@ -1,6 +1,7 @@
 //! The operations on files, with the checks before and after them.
 
 use std::fs;
+use std::io::Write;
 use std::os::unix::fs::{symlink, OpenOptionsExt, PermissionsExt};
 use std::path::Path;
 
@@ -13,6 +14,7 @@ use super::{file_type, transfer, Host, Log};
 use crate::file_names::{
     file_type_names, is_permission_text, type_name, DIRECTORY, NO_EXIST, REGULAR, SYMLINK,
 };
+use crate::shell_text;
 
 type Result = std::result::Result<(), FileError>;
 
@@ -618,6 +620,38 @@ impl<'a> Files<'a> {
             return Err(error::NON_REGULAR_FILE.labelled(format!("{label}file"), path));
         }
         self.create_parent_directory(Some(&format!("{label}file parent")), Some(path))
+    }
+
+    /// Writes text to a file and creates its parent directory.
+    ///
+    /// `label` ends with a space if there is one, as in the Java method.
+    pub fn write_text(&mut self, label: &str, path: &str, text: &str, append: bool) -> Result {
+        const MAX_LOG_LENGTH: i64 = 4000;
+        let units: Vec<u16> = text.encode_utf16().collect();
+        let shown = shell_text::cut(&units, MAX_LOG_LENGTH, true, false, true);
+        self.verbose(format!(
+            "Writing text to {label}file at path \"{path}\":\n```\n{}\n```\n",
+            String::from_utf16_lossy(&shown)
+        ));
+        self.prepare_file_to_write(label, path)?;
+
+        let failed = |exception| {
+            error::WRITING_TEXT_FAILED.caused_by(&[&format!("{label}file"), path], exception)
+        };
+        let path = file_path(path);
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .append(append)
+            .truncate(!append)
+            .open(&path)
+            .map_err(|failure| failed(Exception::open(&path, &failure)))?;
+        file.write_all(text.as_bytes()).map_err(|failure| {
+            failed(Exception::io(format!(
+                "write failed: {}",
+                error::errno_text(&failure)
+            )))
+        })
     }
 
     fn apply_permissions(&mut self, label: &str, path: &str, permissions: Permissions) {

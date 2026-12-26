@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import com.termux.shared.errors.Error;
 import com.termux.shared.file.FileUtils;
+import com.termux.shared.jni.ShellJni;
 import com.termux.shared.logger.Logger;
 
 import java.util.ArrayList;
@@ -76,9 +77,7 @@ public class ShellEnvironmentUtils {
         Collections.sort(environmentList);
         for (ShellEnvironmentVariable variable : environmentList) {
             if (isValidEnvironmentVariableNameValuePair(variable.name, variable.value, true) && variable.value != null) {
-                environment.append("export ").append(variable.name).append("=\"")
-                    .append(variable.escaped ? variable.value : variable.value.replaceAll("([\"`\\\\$])", "\\\\$1"))
-                    .append("\"\n");
+                environment.append(ShellJni.dotEnvLine(variable.name, variable.value, variable.escaped));
             }
         }
         return environment.toString();
@@ -126,7 +125,7 @@ public class ShellEnvironmentUtils {
      * start with a digit.
      */
     public static boolean isValidEnvironmentVariableName(@Nullable String name) {
-        return name != null && !name.contains("\0") && name.matches("[a-zA-Z_][a-zA-Z0-9_]*");
+        return name != null && ShellJni.isVariableName(name);
     }
 
     /**

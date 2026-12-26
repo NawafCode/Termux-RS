@@ -12,6 +12,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 jni = "0.21"
+libc = "0.2"
 log = "0.4"
 termux-app = { path = "../termux-app" }
 termux-core = { path = "../termux-core" }

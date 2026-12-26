@@ -8,6 +8,7 @@ use jni::JNIEnv;
 
 use termux_app::file_names;
 use termux_app::files::{self, paths, Copy, Exception, FileError, Files, Host, Log, Permissions};
+use termux_app::results::{self, CommandResult};
 
 use crate::settings::optional_text;
 use crate::text_utils::{guarded, new_string, text_argument};
@@ -612,6 +613,94 @@ pub extern "system" fn Java_com_termux_shared_jni_FilesJni_checkPermissions<'loc
                 permissions.as_deref().unwrap_or("null"),
                 ignore_not_executable != 0,
             )
+        })
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_FilesJni_writeText<'local>(
+    mut env: JNIEnv<'local>,
+    class: JClass<'local>,
+    label: JString<'local>,
+    path: JString<'local>,
+    text: JString<'local>,
+    append: jboolean,
+) -> jobjectArray {
+    operation(&mut env, &class, None, |env| {
+        let label = text_argument(env, &label)?;
+        let path = text_argument(env, &path)?;
+        let text = text_argument(env, &text)?;
+        Ok(move |files: &mut Files| files.write_text(&label, &path, &text, append != 0))
+    })
+}
+
+/// Reads the stdout, stderr, exit code and error messages of a command.
+fn read_result(env: &mut JNIEnv, texts: &JObjectArray, err: jint) -> Result<CommandResult, String> {
+    let texts = crate::read_string_array(env, texts)?;
+    let [stdout, stderr, exit_code, errmsg] =
+        <[String; 4]>::try_from(texts).map_err(|_| "a result has four texts".to_owned())?;
+    Ok(CommandResult {
+        stdout,
+        stderr,
+        exit_code,
+        errmsg,
+        err,
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_FilesJni_resultText<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    texts: JObjectArray<'local>,
+    err: jint,
+    failed: jboolean,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let text = read_result(env, &texts, err)?.text(failed != 0)?;
+        new_string(env, &text)
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_FilesJni_writeResultFile<'local>(
+    mut env: JNIEnv<'local>,
+    class: JClass<'local>,
+    directory: JString<'local>,
+    name: JString<'local>,
+    text: JString<'local>,
+    timestamp: JString<'local>,
+    keep_time: jboolean,
+) -> jobjectArray {
+    operation(&mut env, &class, None, |env| {
+        let directory = text_argument(env, &directory)?;
+        let name = text_argument(env, &name)?;
+        let text = text_argument(env, &text)?;
+        let timestamp = text_argument(env, &timestamp)?;
+        Ok(move |files: &mut Files| {
+            results::write_file(files, &directory, &name, &text, &timestamp, keep_time != 0)
+        })
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_FilesJni_writeResultFiles<'local>(
+    mut env: JNIEnv<'local>,
+    class: JClass<'local>,
+    directory: JString<'local>,
+    suffix: JString<'local>,
+    texts: JObjectArray<'local>,
+    err: jint,
+    timestamp: JString<'local>,
+    keep_time: jboolean,
+) -> jobjectArray {
+    operation(&mut env, &class, None, |env| {
+        let directory = text_argument(env, &directory)?;
+        let suffix = text_argument(env, &suffix)?;
+        let result = read_result(env, &texts, err)?;
+        let timestamp = text_argument(env, &timestamp)?;
+        Ok(move |files: &mut Files| {
+            result.write_files(files, &directory, &suffix, &timestamp, keep_time != 0)
         })
     })
 }

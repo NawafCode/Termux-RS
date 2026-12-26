@@ -4,17 +4,17 @@ import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 
 import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
-import com.termux.shared.markdown.MarkdownUtils;
 import com.termux.shared.errors.Error;
 import com.termux.shared.file.FileUtils;
+import com.termux.shared.jni.FilesJni;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.errors.FunctionErrno;
 import com.termux.shared.android.AndroidUtils;
-import com.termux.shared.shell.command.ShellCommandConstants.RESULT_SENDER;
 
 public class ResultSender {
 
@@ -196,6 +196,9 @@ public class ResultSender {
             return error;
         }
 
+        String[] resultTexts = {resultDataStdout, resultDataStderr, resultDataExitCode, resultDataErrmsg};
+        boolean keepTime = Build.VERSION.SDK_INT < Build.VERSION_CODES.O;
+
         if (resultConfig.resultSingleFile) {
             // If resultFileBasename is null, empty or contains forward slashes "/"
             if (DataUtils.isNullOrEmpty(resultConfig.resultFileBasename) ||
@@ -209,12 +212,7 @@ public class ResultSender {
             if (resultData.isStateFailed()) {
                 try {
                     if (DataUtils.isNullOrEmpty(resultConfig.resultFileErrorFormat)) {
-                        error_or_output = String.format(RESULT_SENDER.FORMAT_FAILED_ERR__ERRMSG__STDOUT__STDERR__EXIT_CODE,
-                            MarkdownUtils.getMarkdownCodeForString(String.valueOf(resultData.getErrCode()), false),
-                            MarkdownUtils.getMarkdownCodeForString(resultDataErrmsg, true),
-                            MarkdownUtils.getMarkdownCodeForString(resultDataStdout, true),
-                            MarkdownUtils.getMarkdownCodeForString(resultDataStderr, true),
-                            MarkdownUtils.getMarkdownCodeForString(resultDataExitCode, false));
+                        error_or_output = FilesJni.resultText(resultTexts, resultData.getErrCode(), true);
                     } else {
                         error_or_output = String.format(resultConfig.resultFileErrorFormat,
                             resultData.getErrCode(), resultDataErrmsg, resultDataStdout, resultDataStderr, resultDataExitCode);
@@ -226,17 +224,7 @@ public class ResultSender {
             } else {
                 try {
                     if (DataUtils.isNullOrEmpty(resultConfig.resultFileOutputFormat)) {
-                        if (resultDataStderr.isEmpty() && resultDataExitCode.equals("0"))
-                            error_or_output = String.format(RESULT_SENDER.FORMAT_SUCCESS_STDOUT, resultDataStdout);
-                        else if (resultDataStderr.isEmpty())
-                            error_or_output = String.format(RESULT_SENDER.FORMAT_SUCCESS_STDOUT__EXIT_CODE,
-                                resultDataStdout,
-                                MarkdownUtils.getMarkdownCodeForString(resultDataExitCode, false));
-                        else
-                            error_or_output = String.format(RESULT_SENDER.FORMAT_SUCCESS_STDOUT__STDERR__EXIT_CODE,
-                                MarkdownUtils.getMarkdownCodeForString(resultDataStdout, true),
-                                MarkdownUtils.getMarkdownCodeForString(resultDataStderr, true),
-                                MarkdownUtils.getMarkdownCodeForString(resultDataExitCode, false));
+                        error_or_output = FilesJni.resultText(resultTexts, resultData.getErrCode(), false);
                     } else {
                         error_or_output = String.format(resultConfig.resultFileOutputFormat,
                             resultDataStdout, resultDataStderr, resultDataExitCode);
@@ -247,24 +235,9 @@ public class ResultSender {
                 }
             }
 
-            // Write error or output to temp file
-            // Check errCode file creation below for explanation for why temp file is used
-            String temp_filename = resultConfig.resultFileBasename + "-" + AndroidUtils.getCurrentMilliSecondLocalTimeStamp();
-            error = FileUtils.writeTextToFile(temp_filename, resultConfig.resultDirectoryPath + "/" + temp_filename,
-                null, error_or_output, false);
-            if (error != null) {
-                return error;
-            }
-
-            // Move error or output temp file to final destination
-            error = FileUtils.moveRegularFile("error or output temp file", resultConfig.resultDirectoryPath + "/" + temp_filename,
-                resultConfig.resultDirectoryPath + "/" + resultConfig.resultFileBasename, false);
-            if (error != null) {
-                return error;
-            }
+            return FilesJni.toError(FilesJni.writeResultFile(resultConfig.resultDirectoryPath, resultConfig.resultFileBasename,
+                error_or_output, AndroidUtils.getCurrentMilliSecondLocalTimeStamp(), keepTime));
         } else {
-            String filename;
-
             // Default to no suffix, useful if user expects result in an empty directory, like created with mktemp
             if (resultConfig.resultFilesSuffix == null)
                 resultConfig.resultFilesSuffix = "";
@@ -275,75 +248,9 @@ public class ResultSender {
                 return error;
             }
 
-            // Write result to result files under resultDirectoryPath
-
-            // Write stdout to file
-            if (!resultDataStdout.isEmpty()) {
-                filename = RESULT_SENDER.RESULT_FILE_STDOUT_PREFIX + resultConfig.resultFilesSuffix;
-                error = FileUtils.writeTextToFile(filename, resultConfig.resultDirectoryPath + "/" + filename,
-                    null, resultDataStdout, false);
-                if (error != null) {
-                    return error;
-                }
-            }
-
-            // Write stderr to file
-            if (!resultDataStderr.isEmpty()) {
-                filename = RESULT_SENDER.RESULT_FILE_STDERR_PREFIX + resultConfig.resultFilesSuffix;
-                error = FileUtils.writeTextToFile(filename, resultConfig.resultDirectoryPath + "/" + filename,
-                    null, resultDataStderr, false);
-                if (error != null) {
-                    return error;
-                }
-            }
-
-            // Write exitCode to file
-            if (!resultDataExitCode.isEmpty()) {
-                filename = RESULT_SENDER.RESULT_FILE_EXIT_CODE_PREFIX + resultConfig.resultFilesSuffix;
-                error = FileUtils.writeTextToFile(filename, resultConfig.resultDirectoryPath + "/" + filename,
-                    null, resultDataExitCode, false);
-                if (error != null) {
-                    return error;
-                }
-            }
-
-            // Write errmsg to file
-            if (resultData.isStateFailed() && !resultDataErrmsg.isEmpty()) {
-                filename = RESULT_SENDER.RESULT_FILE_ERRMSG_PREFIX + resultConfig.resultFilesSuffix;
-                error = FileUtils.writeTextToFile(filename, resultConfig.resultDirectoryPath + "/" + filename,
-                    null, resultDataErrmsg, false);
-                if (error != null) {
-                    return error;
-                }
-            }
-
-            // Write errCode to file
-            // This must be created after writing to other result files has already finished since
-            // caller should wait for this file to be created to be notified that the command has
-            // finished and should then start reading from the rest of the result files if they exist.
-            // Since there may be a delay between creation of errCode file and writing to it or flushing
-            // to disk, we create a temp file first and then move it to the final destination, since
-            // caller may otherwise read from an empty file in some cases.
-
-            // Write errCode to temp file
-            String temp_filename = RESULT_SENDER.RESULT_FILE_ERR_PREFIX + "-" + AndroidUtils.getCurrentMilliSecondLocalTimeStamp();
-            if (!resultConfig.resultFilesSuffix.isEmpty()) temp_filename = temp_filename + "-" + resultConfig.resultFilesSuffix;
-            error = FileUtils.writeTextToFile(temp_filename, resultConfig.resultDirectoryPath + "/" + temp_filename,
-                null, String.valueOf(resultData.getErrCode()), false);
-            if (error != null) {
-                return error;
-            }
-
-            // Move errCode temp file to final destination
-            filename = RESULT_SENDER.RESULT_FILE_ERR_PREFIX + resultConfig.resultFilesSuffix;
-            error = FileUtils.moveRegularFile(RESULT_SENDER.RESULT_FILE_ERR_PREFIX + " temp file", resultConfig.resultDirectoryPath + "/" + temp_filename,
-                resultConfig.resultDirectoryPath + "/" + filename, false);
-            if (error != null) {
-                return error;
-            }
+            return FilesJni.toError(FilesJni.writeResultFiles(resultConfig.resultDirectoryPath, resultConfig.resultFilesSuffix,
+                resultTexts, resultData.getErrCode(), AndroidUtils.getCurrentMilliSecondLocalTimeStamp(), keepTime));
         }
-
-        return null;
     }
 
 }
