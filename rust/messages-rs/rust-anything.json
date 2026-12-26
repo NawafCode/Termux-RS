@@ -1,0 +1,294 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/MessagesReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "messages-rs",
+  "exports": [
+    {
+      "name": "maxConsecutiveBackticks",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 18,
+      "params": [
+        {
+          "name": "string",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.MessagesReference.maxConsecutiveBackticks(String string)"
+    },
+    {
+      "name": "markdownCode",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 31,
+      "params": [
+        {
+          "name": "string",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "codeBlock",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.markdownCode(String string, boolean codeBlock)"
+    },
+    {
+      "name": "markdownLink",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 62,
+      "params": [
+        {
+          "name": "label",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "url",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.markdownLink(String label, String url)"
+    },
+    {
+      "name": "stackTraces",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 67,
+      "params": [
+        {
+          "name": "label",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "stackTraces",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "String[]"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.stackTraces(String label, String[] stackTraces)"
+    },
+    {
+      "name": "stackTracesMarkdown",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 85,
+      "params": [
+        {
+          "name": "label",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "stackTraces",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "String[]"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.stackTracesMarkdown(String label, String[] stackTraces)"
+    },
+    {
+      "name": "errorLog",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 105,
+      "params": [
+        {
+          "name": "type",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "code",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "message",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<String>"
+        },
+        {
+          "name": "stackTraces",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "String[]"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.errorLog(String type, int code, Optional<String> message, String[] stackTraces)"
+    },
+    {
+      "name": "minimalErrorLog",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 113,
+      "params": [
+        {
+          "name": "type",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "code",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "message",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<String>"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.minimalErrorLog(String type, int code, Optional<String> message)"
+    },
+    {
+      "name": "errorMarkdown",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 126,
+      "params": [
+        {
+          "name": "type",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "code",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "message",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "Optional<String>"
+        },
+        {
+          "name": "stackTraces",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "String[]"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.MessagesReference.errorMarkdown(String type, int code, Optional<String> message, String[] stackTraces)"
+    },
+    {
+      "name": "logPartEnds",
+      "file": "src/main/java/reference/MessagesReference.java",
+      "line": 143,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "maxEntrySize",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int[]",
+      "prototype": "reference.MessagesReference.logPartEnds(String message, int maxEntrySize)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

@@ -87,6 +87,9 @@ ext.useRustLibraryInUnitTests = { ->
     }
     android.testOptions.unitTests.all {
         dependsOn hostTask
+        // Robolectric has a class loader of its own, and Java loads a library for only one
+        // class loader in a process.
+        forkEvery = 1
         systemProperty "java.library.path", new File(rustSourceDir, "target/debug").absolutePath
     }
 }

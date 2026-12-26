@@ -37,7 +37,7 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 | Step | Content | State |
 |---|---|---|
 | 1a | `termux.properties` and preferences | done 2026-12-26 |
-| 1b | Errors and log | open |
+| 1b | Errors and log | done 2026-12-26 |
 | 2 | `FileUtils` and `file/filesystem` | open |
 | 3 | Shell environment, `ExecutionCommand`, `AppShell`, `ResultSender` | open |
 | 4 | `am` sockets, `TermuxInstaller` | open |
@@ -47,6 +47,7 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 |---|---|---|
 | `SharedProperties.getPropertiesFromFile` (format), `TermuxSharedProperties` (values, defaults, error messages) | `properties-rs` | `properties`, `settings` |
 | `getDefaultFontSizes`, `changeFontSize` | `preferences-rs` | `preferences` |
+| `Error` (log, toast and report texts), `Logger` (stack traces, splitting long messages), `MarkdownUtils` (code, links) | `messages-rs` | `messages` |
 
 Android keeps the preferences: the Java classes read and write
 `SharedPreferences` directly. The generic `BiMap` helpers of `SharedProperties`

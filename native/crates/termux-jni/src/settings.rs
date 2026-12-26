@@ -2,14 +2,14 @@
 
 use std::ptr;
 
-use jni::objects::{JClass, JObject, JString, JValue};
+use jni::objects::{JClass, JObject, JString};
 use jni::sys::{jboolean, jfloat, jint, jintArray, jobjectArray, jsize, jstring};
 use jni::JNIEnv;
 
 use termux_app::{preferences, properties, settings};
 
 use crate::read_java_string;
-use crate::text_utils::{guarded, new_string, new_string_array, text_argument};
+use crate::text_utils::{guarded, new_string, new_string_array, text_argument, utf16_string};
 
 fn optional_text(env: &mut JNIEnv, text: &JString) -> Result<Option<String>, String> {
     if text.as_raw().is_null() {
@@ -40,21 +40,6 @@ pub extern "system" fn Java_com_termux_shared_jni_SettingsJni_parseProperties(
         }
         Ok(array.into_raw())
     })
-}
-
-/// Creates a Java string, also from text with half a surrogate pair.
-fn utf16_string<'local>(
-    env: &mut JNIEnv<'local>,
-    text: &[u16],
-) -> jni::errors::Result<JObject<'local>> {
-    if let Ok(text) = String::from_utf16(text) {
-        return env.new_string(text).map(JObject::from);
-    }
-    let chars = env.new_char_array(text.len() as jsize)?;
-    env.set_char_array_region(&chars, 0, text)?;
-    let string = env.new_object("java/lang/String", "([C)V", &[JValue::Object(&chars)])?;
-    env.delete_local_ref(chars)?;
-    Ok(string)
 }
 
 /// Returns null if there is no night mode to set.

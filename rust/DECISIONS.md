@@ -65,3 +65,19 @@ passes in the text and logs. `SharedPreferences` stays in Java.
 - Defaults and ranges exist in Rust and as public Java constants.
   `TermuxPropertiesTest` fails if they drift apart.
 - Unit tests on a computer load a `libtermux` that Gradle builds for it.
+
+## ADR-009: Texts of errors and the log come from Rust, the log itself stays in Java
+Status: accepted (2026-12-26)
+Context: `Error`, `Logger` and `MarkdownUtils` mix text formats with Android's
+log, toasts and `Throwable`. Most log calls are filtered or a single line.
+Decision: Rust writes the texts and splits messages that are too long.
+- `Log`, toasts, the log level, printing a `Throwable`, the `Errno` registry and
+  `String.format()` with Java arguments stay in Java. The tables of `Errno` move
+  with the code that raises them.
+- One line entries (`label: value`) stay in Java, since a call into Rust costs
+  more than joining them.
+- Text crosses as UTF-16, so output that was cut inside a character stays as it is.
+- `CrashHandler` passes a crash on to Android even if `libtermux` is missing.
+  The report is not written then.
+- For a log tag of exactly 4056 characters the original filled the memory. The
+  port throws an `IllegalArgumentException`.

@@ -15,8 +15,8 @@ import android.text.util.Linkify;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
-import com.google.common.base.Strings;
 import com.termux.shared.R;
+import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.theme.ThemeUtils;
 
 import org.commonmark.ext.gfm.strikethrough.Strikethrough;
@@ -27,7 +27,6 @@ import org.commonmark.node.FencedCodeBlock;
 import org.commonmark.node.ListItem;
 import org.commonmark.node.StrongEmphasis;
 
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.noties.markwon.AbstractMarkwonPlugin;
@@ -52,32 +51,7 @@ public class MarkdownUtils {
      */
     public static String getMarkdownCodeForString(String string, boolean codeBlock) {
         if (string == null) return null;
-        if (string.isEmpty()) return "";
-
-        int maxConsecutiveBackTicksCount = getMaxConsecutiveBackTicksCount(string);
-
-        // markdown requires surrounding backticks count to be at least one more than the count
-        // of consecutive ticks in the string itself
-        int backticksCountToUse;
-        if (codeBlock)
-            backticksCountToUse = maxConsecutiveBackTicksCount + 3;
-        else
-            backticksCountToUse = maxConsecutiveBackTicksCount + 1;
-
-        // create a string with n backticks where n==backticksCountToUse
-        String backticksToUse = Strings.repeat(backtick, backticksCountToUse);
-
-        if (codeBlock)
-            return backticksToUse + "\n" + string + "\n" + backticksToUse;
-        else {
-            // add a space to any prefixed or suffixed backtick characters
-            if (string.startsWith(backtick))
-                string = " " + string;
-            if (string.endsWith(backtick))
-                string = string + " ";
-
-            return backticksToUse + string + backticksToUse;
-        }
+        return MessagesJni.markdownCode(string, codeBlock);
     }
 
     /**
@@ -87,21 +61,8 @@ public class MarkdownUtils {
      * @return Returns the max consecutive backticks count.
      */
     public static int getMaxConsecutiveBackTicksCount(String string) {
-        if (string == null || string.isEmpty()) return 0;
-
-        int maxCount = 0;
-        int matchCount;
-        String match;
-
-        Matcher matcher = backticksPattern.matcher(string);
-        while(matcher.find()) {
-            match = matcher.group(1);
-            matchCount = match != null ? match.length() : 0;
-            if (matchCount > maxCount)
-                maxCount = matchCount;
-        }
-
-        return maxCount;
+        if (string == null) return 0;
+        return MessagesJni.maxConsecutiveBackticks(string);
     }
 
 
@@ -125,10 +86,8 @@ public class MarkdownUtils {
     }
 
     public static String getLinkMarkdownString(String label, String url) {
-        if (url != null)
-            return "[" + label.replaceAll("]", "\\\\]") + "](" + url.replaceAll("\\)", "\\\\)") +  ")";
-        else
-            return label;
+        if (url == null) return label;
+        return MessagesJni.markdownLink(label, url);
     }
 
 

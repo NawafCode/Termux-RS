@@ -11,7 +11,10 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.file.filesystem.FilePermission;
 import com.termux.shared.file.filesystem.FilePermissions;
+import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.jni.SettingsJni;
+import com.termux.shared.logger.Logger;
+import com.termux.shared.markdown.MarkdownUtils;
 import com.termux.shared.net.url.UrlUtils;
 import com.termux.shared.settings.properties.SharedProperties;
 import com.termux.shared.shell.ArgumentTokenizer;
@@ -215,6 +218,45 @@ public class RustPortCasesTest {
         replay("preferences-rs", (function, arguments) -> function.equals("changedFontSize")
             ? SettingsJni.changedFontSize(arguments.getInt(0), arguments.getBoolean(1), arguments.getInt(2), arguments.getInt(3))
             : new JSONArray(SettingsJni.defaultFontSizes(floatArgument(arguments.get(0)))));
+    }
+
+    @Test
+    public void messages() throws Exception {
+        replay("messages-rs", (function, arguments) -> {
+            switch (function) {
+                case "maxConsecutiveBackticks":
+                    return MarkdownUtils.getMaxConsecutiveBackTicksCount(arguments.getString(0));
+                case "markdownCode":
+                    return MarkdownUtils.getMarkdownCodeForString(arguments.getString(0), arguments.getBoolean(1));
+                case "markdownLink":
+                    return MarkdownUtils.getLinkMarkdownString(arguments.getString(0), arguments.getString(1));
+                case "stackTraces":
+                    return Logger.getStackTracesString(arguments.getString(0), strings(arguments.getJSONArray(1)));
+                case "stackTracesMarkdown":
+                    return Logger.getStackTracesMarkdownString(arguments.getString(0), strings(arguments.getJSONArray(1)));
+                case "errorLog":
+                    return MessagesJni.errorLog(arguments.getString(0), arguments.getInt(1), optString(arguments, 2), strings(arguments.getJSONArray(3)));
+                case "minimalErrorLog":
+                    return MessagesJni.minimalErrorLog(arguments.getString(0), arguments.getInt(1), optString(arguments, 2));
+                case "errorMarkdown":
+                    return MessagesJni.errorMarkdown(arguments.getString(0), arguments.getInt(1), optString(arguments, 2), strings(arguments.getJSONArray(3)));
+                case "logPartEnds":
+                    return new JSONArray(MessagesJni.logPartEnds(arguments.getString(0), arguments.getInt(1)));
+                default:
+                    throw new AssertionError(function);
+            }
+        });
+    }
+
+    private static String optString(JSONArray arguments, int index) throws Exception {
+        // A missing value is recorded as {"$undefined": true}.
+        return arguments.isNull(index) || arguments.get(index) instanceof JSONObject ? null : arguments.getString(index);
+    }
+
+    private static String[] strings(JSONArray recorded) throws Exception {
+        String[] strings = new String[recorded.length()];
+        for (int i = 0; i < strings.length; i++) strings[i] = recorded.getString(i);
+        return strings;
     }
 
     /** NaN, the infinities and negative zero are recorded as {@code {"$num": "NaN"}}. */

@@ -34,7 +34,12 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
 
     public void uncaughtException(@NonNull Thread thread, @NonNull Throwable throwable) {
         Logger.logInfo(LOG_TAG, "uncaughtException() for " + thread +  ": " + throwable.getMessage());
-        logCrash(thread, throwable);
+        try {
+            logCrash(thread, throwable);
+        } catch (LinkageError e) {
+            // The report needs the native library. Android must still get the crash if that is missing.
+            Logger.logError(LOG_TAG, "Failed to report the crash: " + e);
+        }
 
         // Don't stop the app if not on the main thread
         if (mIsDefaultHandler)

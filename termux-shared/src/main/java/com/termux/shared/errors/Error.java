@@ -4,8 +4,8 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.logger.Logger;
-import com.termux.shared.markdown.MarkdownUtils;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -205,14 +205,7 @@ public class Error implements Serializable {
     }
 
     public String getErrorLogString() {
-        StringBuilder logString = new StringBuilder();
-
-        logString.append(getCodeString());
-        logString.append("\n").append(getTypeAndMessageLogString());
-        if (throwablesList != null && throwablesList.size() > 0)
-            logString.append("\n").append(geStackTracesLogString());
-
-        return logString.toString();
+        return MessagesJni.errorLog(type, code, message, Logger.getStackTracesStringArray(throwablesList));
     }
 
     /**
@@ -227,12 +220,7 @@ public class Error implements Serializable {
     }
 
     public String getMinimalErrorLogString() {
-        StringBuilder logString = new StringBuilder();
-
-        logString.append(getCodeString());
-        logString.append(getTypeAndMessageLogString());
-
-        return logString.toString();
+        return MessagesJni.minimalErrorLog(type, code, message);
     }
 
     /**
@@ -267,15 +255,7 @@ public class Error implements Serializable {
     }
 
     public String getErrorMarkdownString() {
-        StringBuilder markdownString = new StringBuilder();
-
-        markdownString.append(MarkdownUtils.getSingleLineMarkdownStringEntry("Error Code", getCode(), "-"));
-        markdownString.append("\n").append(MarkdownUtils.getMultiLineMarkdownStringEntry(
-            (Errno.TYPE.equals(getType()) ? "Error Message" : "Error Message (" + getType() + ")"), message, "-"));
-        if (throwablesList != null && throwablesList.size() > 0)
-            markdownString.append("\n\n").append(geStackTracesMarkdownString());
-
-        return markdownString.toString();
+        return MessagesJni.errorMarkdown(type, code, message, Logger.getStackTracesStringArray(throwablesList));
     }
 
 

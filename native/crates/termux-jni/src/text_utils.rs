@@ -7,7 +7,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
-use jni::objects::{JByteArray, JClass, JObject, JString};
+use jni::objects::{JByteArray, JClass, JObject, JString, JValue};
 use jni::sys::{jboolean, jfloat, jint, jobjectArray, jsize, jstring};
 use jni::JNIEnv;
 
@@ -76,6 +76,21 @@ pub(crate) fn new_string_array(
         let _ = env.delete_local_ref(value);
     }
     Ok(array.into_raw())
+}
+
+/// Creates a Java string, also from text with half a surrogate pair.
+pub(crate) fn utf16_string<'local>(
+    env: &mut JNIEnv<'local>,
+    text: &[u16],
+) -> jni::errors::Result<JObject<'local>> {
+    if let Ok(text) = String::from_utf16(text) {
+        return env.new_string(text).map(JObject::from);
+    }
+    let chars = env.new_char_array(text.len() as jsize)?;
+    env.set_char_array_region(&chars, 0, text)?;
+    let string = env.new_object("java/lang/String", "([C)V", &[JValue::Object(&chars)])?;
+    env.delete_local_ref(chars)?;
+    Ok(string)
 }
 
 /// Returns null for a key that has no code of its own.
