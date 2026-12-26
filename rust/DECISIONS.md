@@ -81,3 +81,20 @@ Decision: Rust writes the texts and splits messages that are too long.
   The report is not written then.
 - For a log tag of exactly 4056 characters the original filled the memory. The
   port throws an `IllegalArgumentException`.
+
+## ADR-010: Rust works on files, Java keeps text, objects and the API
+Status: accepted (2026-12-26)
+Context: `FileUtils` used `java.nio`, Guava and Commons IO. rust-anything compares
+only what a function returns, not what it does to files.
+Decision: `termux_app::files` does the work and returns the same errors, and the
+Java class turns them into `Error`. The original is kept as a device test and
+compared on real files.
+- Character sets, serialized objects and `FileAttributes` stay in Java. So does
+  the case change of file names, which depends on the locale of the user.
+- The throwable of an error shows the class and message of the original
+  exception, but is a subclass of `IOException` with a stack trace of its own.
+- Messages go through a Java method, so the log level applies to them.
+- An operation that would wait for the other end of a pipe still does.
+- Android 5 to 7: regular files are copied as before (with the time, without the
+  mode). The text of an error while deleting is the one of Android 8 and later.
+  Neither was tested on such a version.

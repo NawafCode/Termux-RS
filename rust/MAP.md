@@ -38,7 +38,7 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 |---|---|---|
 | 1a | `termux.properties` and preferences | done 2026-12-26 |
 | 1b | Errors and log | done 2026-12-26 |
-| 2 | `FileUtils` and `file/filesystem` | open |
+| 2 | `FileUtils` and `file/filesystem` | done 2026-12-26 |
 | 3 | Shell environment, `ExecutionCommand`, `AppShell`, `ResultSender` | open |
 | 4 | `am` sockets, `TermuxInstaller` | open |
 | 5 | Services, receivers, `TermuxDocumentsProvider` | open |
@@ -48,6 +48,8 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 | `SharedProperties.getPropertiesFromFile` (format), `TermuxSharedProperties` (values, defaults, error messages) | `properties-rs` | `properties`, `settings` |
 | `getDefaultFontSizes`, `changeFontSize` | `preferences-rs` | `preferences` |
 | `Error` (log, toast and report texts), `Logger` (stack traces, splitting long messages), `MarkdownUtils` (code, links) | `messages-rs` | `messages` |
+| `FileUtils` and `FileTypes` (names, permission texts, file types) | `file-names-rs` | `file_names` |
+| `FileUtils` (operations on files), `FileTypes.getFileType` | none, see ADR-010 | `files` |
 
 Android keeps the preferences: the Java classes read and write
 `SharedPreferences` directly. The generic `BiMap` helpers of `SharedProperties`
@@ -79,5 +81,7 @@ rust-anything gate rust/find-urls-rs
 comparison with Android's own regex engine. The other units are recorded on
 Android from the Java code kept in `reference/`: add `--profile android --device
 <serial>` to `record`. `RustPortCasesTest` replays those recordings on a device
-through the public Java classes. `workload/UrlWorkload.java` is the workload
+through the public Java classes. `FileUtilsParityTest` runs the operations on
+files and their Java original (`app/src/androidTest/java/com/termux/app/original`)
+on equal directories, and compares errors and files. `workload/UrlWorkload.java` is the workload
 used with `rust-anything go`.

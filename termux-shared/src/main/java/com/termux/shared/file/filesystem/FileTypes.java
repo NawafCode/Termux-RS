@@ -4,7 +4,7 @@ import android.system.Os;
 
 import androidx.annotation.NonNull;
 
-import com.termux.shared.logger.Logger;
+import com.termux.shared.jni.FilesJni;
 
 import java.io.File;
 
@@ -17,20 +17,7 @@ public class FileTypes {
     public static final int FILE_TYPE_ANY_FLAGS = Integer.MAX_VALUE; // 1111111111111111111111111111111 (31 1's)
 
     public static String convertFileTypeFlagsToNamesString(int fileTypeFlags) {
-        StringBuilder fileTypeFlagsStringBuilder = new StringBuilder();
-
-        FileType[] fileTypes = {FileType.REGULAR, FileType.DIRECTORY, FileType.SYMLINK, FileType.CHARACTER, FileType.FIFO, FileType.BLOCK, FileType.UNKNOWN};
-        for (FileType fileType : fileTypes) {
-            if ((fileTypeFlags & fileType.getValue()) > 0)
-                fileTypeFlagsStringBuilder.append(fileType.getName()).append(",");
-        }
-
-        String fileTypeFlagsString = fileTypeFlagsStringBuilder.toString();
-
-        if (fileTypeFlagsString.endsWith(","))
-            fileTypeFlagsString = fileTypeFlagsString.substring(0, fileTypeFlagsString.lastIndexOf(","));
-
-        return fileTypeFlagsString;
+        return FilesJni.fileTypeNames(fileTypeFlags);
     }
 
     /**
@@ -84,17 +71,7 @@ public class FileTypes {
      */
     @NonNull
     public static FileType getFileType(final String filePath, final boolean followLinks) {
-        if (filePath == null || filePath.isEmpty()) return FileType.NO_EXIST;
-
-        try {
-            FileAttributes fileAttributes = FileAttributes.get(filePath, followLinks);
-            return getFileType(fileAttributes);
-        } catch (Exception e) {
-            // If not a ENOENT (No such file or directory) exception
-            if (e.getMessage() != null && !e.getMessage().contains("ENOENT"))
-                Logger.logError("Failed to get file type for file at path \"" + filePath + "\": " + e.getMessage());
-            return FileType.NO_EXIST;
-        }
+        return fromValue(FilesJni.fileType(filePath, followLinks));
     }
 
     public static FileType getFileType(@NonNull final FileAttributes fileAttributes) {
@@ -114,6 +91,13 @@ public class FileTypes {
             return FileType.BLOCK;
         else
             return FileType.UNKNOWN;
+    }
+
+    private static FileType fromValue(int value) {
+        for (FileType fileType : FileType.values()) {
+            if (fileType.getValue() == value) return fileType;
+        }
+        return FileType.UNKNOWN;
     }
 
 }

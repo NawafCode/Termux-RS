@@ -9,8 +9,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.termux.shared.data.DataUtils;
+import com.termux.shared.file.FileUtils;
 import com.termux.shared.file.filesystem.FilePermission;
 import com.termux.shared.file.filesystem.FilePermissions;
+import com.termux.shared.file.filesystem.FileTypes;
 import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.logger.Logger;
@@ -102,6 +104,27 @@ public class RustPortCasesTest {
             return FilePermissions.toString(toPermissions(arguments.getInt(0)));
         });
         assertThrows(NullPointerException.class, () -> FilePermissions.fromString(null));
+    }
+
+    @Test
+    public void fileNames() throws Exception {
+        replay("file-names-rs", (function, arguments) -> {
+            switch (function) {
+                case "normalizePath":
+                    return FileUtils.normalizePath(arguments.getString(0));
+                case "sanitizeFileName":
+                    return FileUtils.sanitizeFileName(arguments.getString(0), arguments.getBoolean(1), false);
+                case "isValidPermissionString":
+                    return FileUtils.isValidPermissionString(arguments.getString(0));
+                case "fileTypeNames":
+                    return FileTypes.convertFileTypeFlagsToNamesString(arguments.getInt(0));
+                default:
+                    // The mode of a file is only read from disk
+                    return SKIPPED;
+            }
+        });
+        assertNull(FileUtils.normalizePath(null));
+        assertNull(FileUtils.sanitizeFileName(null, true, true));
     }
 
     private static int toMode(Set<FilePermission> permissions) {

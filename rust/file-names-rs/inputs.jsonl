@@ -1,0 +1,1180 @@
+{"fn": "normalizePath", "args": [""]}
+{"fn": "sanitizeFileName", "args": ["", true]}
+{"fn": "sanitizeFileName", "args": ["", false]}
+{"fn": "normalizePath", "args": ["/"]}
+{"fn": "sanitizeFileName", "args": ["/", true]}
+{"fn": "sanitizeFileName", "args": ["/", false]}
+{"fn": "normalizePath", "args": ["//"]}
+{"fn": "sanitizeFileName", "args": ["//", true]}
+{"fn": "sanitizeFileName", "args": ["//", false]}
+{"fn": "normalizePath", "args": ["/a"]}
+{"fn": "sanitizeFileName", "args": ["/a", true]}
+{"fn": "sanitizeFileName", "args": ["/a", false]}
+{"fn": "normalizePath", "args": ["a"]}
+{"fn": "sanitizeFileName", "args": ["a", true]}
+{"fn": "sanitizeFileName", "args": ["a", false]}
+{"fn": "normalizePath", "args": ["a/"]}
+{"fn": "sanitizeFileName", "args": ["a/", true]}
+{"fn": "sanitizeFileName", "args": ["a/", false]}
+{"fn": "normalizePath", "args": ["/a/b/"]}
+{"fn": "sanitizeFileName", "args": ["/a/b/", true]}
+{"fn": "sanitizeFileName", "args": ["/a/b/", false]}
+{"fn": "normalizePath", "args": ["/a//b///"]}
+{"fn": "sanitizeFileName", "args": ["/a//b///", true]}
+{"fn": "sanitizeFileName", "args": ["/a//b///", false]}
+{"fn": "normalizePath", "args": ["./a"]}
+{"fn": "sanitizeFileName", "args": ["./a", true]}
+{"fn": "sanitizeFileName", "args": ["./a", false]}
+{"fn": "normalizePath", "args": ["../a"]}
+{"fn": "sanitizeFileName", "args": ["../a", true]}
+{"fn": "sanitizeFileName", "args": ["../a", false]}
+{"fn": "normalizePath", "args": ["/a/./b"]}
+{"fn": "sanitizeFileName", "args": ["/a/./b", true]}
+{"fn": "sanitizeFileName", "args": ["/a/./b", false]}
+{"fn": "normalizePath", "args": ["/a/../b"]}
+{"fn": "sanitizeFileName", "args": ["/a/../b", true]}
+{"fn": "sanitizeFileName", "args": ["/a/../b", false]}
+{"fn": "normalizePath", "args": ["a./b"]}
+{"fn": "sanitizeFileName", "args": ["a./b", true]}
+{"fn": "sanitizeFileName", "args": ["a./b", false]}
+{"fn": "normalizePath", "args": ["/a/."]}
+{"fn": "sanitizeFileName", "args": ["/a/.", true]}
+{"fn": "sanitizeFileName", "args": ["/a/.", false]}
+{"fn": "normalizePath", "args": ["/a/.."]}
+{"fn": "sanitizeFileName", "args": ["/a/..", true]}
+{"fn": "sanitizeFileName", "args": ["/a/..", false]}
+{"fn": "normalizePath", "args": ["...//"]}
+{"fn": "sanitizeFileName", "args": ["...//", true]}
+{"fn": "sanitizeFileName", "args": ["...//", false]}
+{"fn": "normalizePath", "args": ["/./././"]}
+{"fn": "sanitizeFileName", "args": ["/./././", true]}
+{"fn": "sanitizeFileName", "args": ["/./././", false]}
+{"fn": "normalizePath", "args": ["/data/data/com.termux/files/home/"]}
+{"fn": "sanitizeFileName", "args": ["/data/data/com.termux/files/home/", true]}
+{"fn": "sanitizeFileName", "args": ["/data/data/com.termux/files/home/", false]}
+{"fn": "normalizePath", "args": ["/ا/ب/"]}
+{"fn": "sanitizeFileName", "args": ["/ا/ب/", true]}
+{"fn": "sanitizeFileName", "args": ["/ا/ب/", false]}
+{"fn": "normalizePath", "args": ["/😀//x"]}
+{"fn": "sanitizeFileName", "args": ["/😀//x", true]}
+{"fn": "sanitizeFileName", "args": ["/😀//x", false]}
+{"fn": "normalizePath", "args": ["/a\n/"]}
+{"fn": "sanitizeFileName", "args": ["/a\n/", true]}
+{"fn": "sanitizeFileName", "args": ["/a\n/", false]}
+{"fn": "normalizePath", "args": ["a/\n/"]}
+{"fn": "sanitizeFileName", "args": ["a/\n/", true]}
+{"fn": "sanitizeFileName", "args": ["a/\n/", false]}
+{"fn": "normalizePath", "args": ["/a/\n"]}
+{"fn": "sanitizeFileName", "args": ["/a/\n", true]}
+{"fn": "sanitizeFileName", "args": ["/a/\n", false]}
+{"fn": "normalizePath", "args": ["\n/"]}
+{"fn": "sanitizeFileName", "args": ["\n/", true]}
+{"fn": "sanitizeFileName", "args": ["\n/", false]}
+{"fn": "normalizePath", "args": ["/\r/"]}
+{"fn": "sanitizeFileName", "args": ["/\r/", true]}
+{"fn": "sanitizeFileName", "args": ["/\r/", false]}
+{"fn": "normalizePath", "args": ["/a b/./c/"]}
+{"fn": "sanitizeFileName", "args": ["/a b/./c/", true]}
+{"fn": "sanitizeFileName", "args": ["/a b/./c/", false]}
+{"fn": "normalizePath", "args": ["./"]}
+{"fn": "sanitizeFileName", "args": ["./", true]}
+{"fn": "sanitizeFileName", "args": ["./", false]}
+{"fn": "normalizePath", "args": ["/."]}
+{"fn": "sanitizeFileName", "args": ["/.", true]}
+{"fn": "sanitizeFileName", "args": ["/.", false]}
+{"fn": "normalizePath", "args": ["/a/.//b"]}
+{"fn": "sanitizeFileName", "args": ["/a/.//b", true]}
+{"fn": "sanitizeFileName", "args": ["/a/.//b", false]}
+{"fn": "normalizePath", "args": ["a\naم\nم\n\n.//"]}
+{"fn": "sanitizeFileName", "args": ["a\naم\nم\n\n.//", true]}
+{"fn": "sanitizeFileName", "args": ["a\naم\nم\n\n.//", false]}
+{"fn": "normalizePath", "args": [".م/\n///a.م/..//"]}
+{"fn": "sanitizeFileName", "args": [".م/\n///a.م/..//", true]}
+{"fn": "sanitizeFileName", "args": [".م/\n///a.م/..//", false]}
+{"fn": "normalizePath", "args": ["//\n/.a/مم."]}
+{"fn": "sanitizeFileName", "args": ["//\n/.a/مم.", true]}
+{"fn": "sanitizeFileName", "args": ["//\n/.a/مم.", false]}
+{"fn": "normalizePath", "args": ["مم/"]}
+{"fn": "sanitizeFileName", "args": ["مم/", true]}
+{"fn": "sanitizeFileName", "args": ["مم/", false]}
+{"fn": "normalizePath", "args": ["././."]}
+{"fn": "sanitizeFileName", "args": ["././.", true]}
+{"fn": "sanitizeFileName", "args": ["././.", false]}
+{"fn": "normalizePath", "args": ["//م"]}
+{"fn": "sanitizeFileName", "args": ["//م", true]}
+{"fn": "sanitizeFileName", "args": ["//م", false]}
+{"fn": "normalizePath", "args": ["/"]}
+{"fn": "sanitizeFileName", "args": ["/", true]}
+{"fn": "sanitizeFileName", "args": ["/", false]}
+{"fn": "normalizePath", "args": ["//م/aa/./\n\n//\n"]}
+{"fn": "sanitizeFileName", "args": ["//م/aa/./\n\n//\n", true]}
+{"fn": "sanitizeFileName", "args": ["//م/aa/./\n\n//\n", false]}
+{"fn": "normalizePath", "args": [".a/a"]}
+{"fn": "sanitizeFileName", "args": [".a/a", true]}
+{"fn": "sanitizeFileName", "args": [".a/a", false]}
+{"fn": "normalizePath", "args": ["//a/aaم"]}
+{"fn": "sanitizeFileName", "args": ["//a/aaم", true]}
+{"fn": "sanitizeFileName", "args": ["//a/aaم", false]}
+{"fn": "normalizePath", "args": [".//./\n\na/aaم"]}
+{"fn": "sanitizeFileName", "args": [".//./\n\na/aaم", true]}
+{"fn": "sanitizeFileName", "args": [".//./\n\na/aaم", false]}
+{"fn": "normalizePath", "args": [".\na/."]}
+{"fn": "sanitizeFileName", "args": [".\na/.", true]}
+{"fn": "sanitizeFileName", "args": [".\na/.", false]}
+{"fn": "normalizePath", "args": ["\n//a/\naم"]}
+{"fn": "sanitizeFileName", "args": ["\n//a/\naم", true]}
+{"fn": "sanitizeFileName", "args": ["\n//a/\naم", false]}
+{"fn": "normalizePath", "args": ["/./م.a../"]}
+{"fn": "sanitizeFileName", "args": ["/./م.a../", true]}
+{"fn": "sanitizeFileName", "args": ["/./م.a../", false]}
+{"fn": "normalizePath", "args": ["/./\n/.///م/م.a./"]}
+{"fn": "sanitizeFileName", "args": ["/./\n/.///م/م.a./", true]}
+{"fn": "sanitizeFileName", "args": ["/./\n/.///م/م.a./", false]}
+{"fn": "normalizePath", "args": ["./aم././"]}
+{"fn": "sanitizeFileName", "args": ["./aم././", true]}
+{"fn": "sanitizeFileName", "args": ["./aم././", false]}
+{"fn": "normalizePath", "args": ["ممaمa/.//a././"]}
+{"fn": "sanitizeFileName", "args": ["ممaمa/.//a././", true]}
+{"fn": "sanitizeFileName", "args": ["ممaمa/.//a././", false]}
+{"fn": "normalizePath", "args": ["/aa\n.//"]}
+{"fn": "sanitizeFileName", "args": ["/aa\n.//", true]}
+{"fn": "sanitizeFileName", "args": ["/aa\n.//", false]}
+{"fn": "normalizePath", "args": ["\naa/م"]}
+{"fn": "sanitizeFileName", "args": ["\naa/م", true]}
+{"fn": "sanitizeFileName", "args": ["\naa/م", false]}
+{"fn": "normalizePath", "args": ["\n/"]}
+{"fn": "sanitizeFileName", "args": ["\n/", true]}
+{"fn": "sanitizeFileName", "args": ["\n/", false]}
+{"fn": "normalizePath", "args": ["\na./\n//./././/"]}
+{"fn": "sanitizeFileName", "args": ["\na./\n//./././/", true]}
+{"fn": "sanitizeFileName", "args": ["\na./\n//./././/", false]}
+{"fn": "normalizePath", "args": ["./aمa.\n.//\n/م"]}
+{"fn": "sanitizeFileName", "args": ["./aمa.\n.//\n/م", true]}
+{"fn": "sanitizeFileName", "args": ["./aمa.\n.//\n/م", false]}
+{"fn": "normalizePath", "args": ["aم//\n.//\n"]}
+{"fn": "sanitizeFileName", "args": ["aم//\n.//\n", true]}
+{"fn": "sanitizeFileName", "args": ["aم//\n.//\n", false]}
+{"fn": "normalizePath", "args": [".//.a//م.a/../"]}
+{"fn": "sanitizeFileName", "args": [".//.a//م.a/../", true]}
+{"fn": "sanitizeFileName", "args": [".//.a//م.a/../", false]}
+{"fn": "normalizePath", "args": ["/./..\n\na.aa..//"]}
+{"fn": "sanitizeFileName", "args": ["/./..\n\na.aa..//", true]}
+{"fn": "sanitizeFileName", "args": ["/./..\n\na.aa..//", false]}
+{"fn": "normalizePath", "args": ["م.//\n.مa"]}
+{"fn": "sanitizeFileName", "args": ["م.//\n.مa", true]}
+{"fn": "sanitizeFileName", "args": ["م.//\n.مa", false]}
+{"fn": "normalizePath", "args": ["/.a"]}
+{"fn": "sanitizeFileName", "args": ["/.a", true]}
+{"fn": "sanitizeFileName", "args": ["/.a", false]}
+{"fn": "normalizePath", "args": ["م./م./a/ممم"]}
+{"fn": "sanitizeFileName", "args": ["م./م./a/ممم", true]}
+{"fn": "sanitizeFileName", "args": ["م./م./a/ممم", false]}
+{"fn": "normalizePath", "args": ["\n./\n/مa"]}
+{"fn": "sanitizeFileName", "args": ["\n./\n/مa", true]}
+{"fn": "sanitizeFileName", "args": ["\n./\n/مa", false]}
+{"fn": "normalizePath", "args": ["./\n\naم."]}
+{"fn": "sanitizeFileName", "args": ["./\n\naم.", true]}
+{"fn": "sanitizeFileName", "args": ["./\n\naم.", false]}
+{"fn": "normalizePath", "args": ["م\n\naa"]}
+{"fn": "sanitizeFileName", "args": ["م\n\naa", true]}
+{"fn": "sanitizeFileName", "args": ["م\n\naa", false]}
+{"fn": "normalizePath", "args": ["/./م/../مaa\na"]}
+{"fn": "sanitizeFileName", "args": ["/./م/../مaa\na", true]}
+{"fn": "sanitizeFileName", "args": ["/./م/../مaa\na", false]}
+{"fn": "normalizePath", "args": ["aم./\n\nمaa"]}
+{"fn": "sanitizeFileName", "args": ["aم./\n\nمaa", true]}
+{"fn": "sanitizeFileName", "args": ["aم./\n\nمaa", false]}
+{"fn": "normalizePath", "args": ["\na\nم."]}
+{"fn": "sanitizeFileName", "args": ["\na\nم.", true]}
+{"fn": "sanitizeFileName", "args": ["\na\nم.", false]}
+{"fn": "normalizePath", "args": ["م/مم\n."]}
+{"fn": "sanitizeFileName", "args": ["م/مم\n.", true]}
+{"fn": "sanitizeFileName", "args": ["م/مم\n.", false]}
+{"fn": "normalizePath", "args": ["a.//.///"]}
+{"fn": "sanitizeFileName", "args": ["a.//.///", true]}
+{"fn": "sanitizeFileName", "args": ["a.//.///", false]}
+{"fn": "normalizePath", "args": ["aم.a\n/\n\n\n././م./"]}
+{"fn": "sanitizeFileName", "args": ["aم.a\n/\n\n\n././م./", true]}
+{"fn": "sanitizeFileName", "args": ["aم.a\n/\n\n\n././م./", false]}
+{"fn": "normalizePath", "args": ["\n.a././مم\na"]}
+{"fn": "sanitizeFileName", "args": ["\n.a././مم\na", true]}
+{"fn": "sanitizeFileName", "args": ["\n.a././مم\na", false]}
+{"fn": "normalizePath", "args": ["///./../\n//م\n/"]}
+{"fn": "sanitizeFileName", "args": ["///./../\n//م\n/", true]}
+{"fn": "sanitizeFileName", "args": ["///./../\n//م\n/", false]}
+{"fn": "normalizePath", "args": ["\n/./////a/."]}
+{"fn": "sanitizeFileName", "args": ["\n/./////a/.", true]}
+{"fn": "sanitizeFileName", "args": ["\n/./////a/.", false]}
+{"fn": "normalizePath", "args": [".//.."]}
+{"fn": "sanitizeFileName", "args": [".//..", true]}
+{"fn": "sanitizeFileName", "args": [".//..", false]}
+{"fn": "normalizePath", "args": [".\n.//.//"]}
+{"fn": "sanitizeFileName", "args": [".\n.//.//", true]}
+{"fn": "sanitizeFileName", "args": [".\n.//.//", false]}
+{"fn": "normalizePath", "args": ["\na/a"]}
+{"fn": "sanitizeFileName", "args": ["\na/a", true]}
+{"fn": "sanitizeFileName", "args": ["\na/a", false]}
+{"fn": "normalizePath", "args": ["aم.م/\nم"]}
+{"fn": "sanitizeFileName", "args": ["aم.م/\nم", true]}
+{"fn": "sanitizeFileName", "args": ["aم.م/\nم", false]}
+{"fn": "normalizePath", "args": ["a/././a/a././"]}
+{"fn": "sanitizeFileName", "args": ["a/././a/a././", true]}
+{"fn": "sanitizeFileName", "args": ["a/././a/a././", false]}
+{"fn": "normalizePath", "args": ["./aaم/."]}
+{"fn": "sanitizeFileName", "args": ["./aaم/.", true]}
+{"fn": "sanitizeFileName", "args": ["./aaم/.", false]}
+{"fn": "normalizePath", "args": ["م./\n./a./"]}
+{"fn": "sanitizeFileName", "args": ["م./\n./a./", true]}
+{"fn": "sanitizeFileName", "args": ["م./\n./a./", false]}
+{"fn": "normalizePath", "args": ["./../"]}
+{"fn": "sanitizeFileName", "args": ["./../", true]}
+{"fn": "sanitizeFileName", "args": ["./../", false]}
+{"fn": "normalizePath", "args": ["//.//aم\n/"]}
+{"fn": "sanitizeFileName", "args": ["//.//aم\n/", true]}
+{"fn": "sanitizeFileName", "args": ["//.//aم\n/", false]}
+{"fn": "normalizePath", "args": ["/a./././/a"]}
+{"fn": "sanitizeFileName", "args": ["/a./././/a", true]}
+{"fn": "sanitizeFileName", "args": ["/a./././/a", false]}
+{"fn": "normalizePath", "args": ["./.../.a.\n.."]}
+{"fn": "sanitizeFileName", "args": ["./.../.a.\n..", true]}
+{"fn": "sanitizeFileName", "args": ["./.../.a.\n..", false]}
+{"fn": "normalizePath", "args": ["/././a\na.a./aa.a"]}
+{"fn": "sanitizeFileName", "args": ["/././a\na.a./aa.a", true]}
+{"fn": "sanitizeFileName", "args": ["/././a\na.a./aa.a", false]}
+{"fn": "normalizePath", "args": [".//"]}
+{"fn": "sanitizeFileName", "args": [".//", true]}
+{"fn": "sanitizeFileName", "args": [".//", false]}
+{"fn": "normalizePath", "args": ["././a/م/م./."]}
+{"fn": "sanitizeFileName", "args": ["././a/م/م./.", true]}
+{"fn": "sanitizeFileName", "args": ["././a/م/م./.", false]}
+{"fn": "normalizePath", "args": ["./a/.م//.a"]}
+{"fn": "sanitizeFileName", "args": ["./a/.م//.a", true]}
+{"fn": "sanitizeFileName", "args": ["./a/.م//.a", false]}
+{"fn": "normalizePath", "args": ["/\naa../../\nم./\n//"]}
+{"fn": "sanitizeFileName", "args": ["/\naa../../\nم./\n//", true]}
+{"fn": "sanitizeFileName", "args": ["/\naa../../\nم./\n//", false]}
+{"fn": "normalizePath", "args": ["/aa./\na./a\n.//.a"]}
+{"fn": "sanitizeFileName", "args": ["/aa./\na./a\n.//.a", true]}
+{"fn": "sanitizeFileName", "args": ["/aa./\na./a\n.//.a", false]}
+{"fn": "normalizePath", "args": ["\n\nم.///"]}
+{"fn": "sanitizeFileName", "args": ["\n\nم.///", true]}
+{"fn": "sanitizeFileName", "args": ["\n\nم.///", false]}
+{"fn": "normalizePath", "args": ["a"]}
+{"fn": "sanitizeFileName", "args": ["a", true]}
+{"fn": "sanitizeFileName", "args": ["a", false]}
+{"fn": "normalizePath", "args": [".\n/\n.///.م"]}
+{"fn": "sanitizeFileName", "args": [".\n/\n.///.م", true]}
+{"fn": "sanitizeFileName", "args": [".\n/\n.///.م", false]}
+{"fn": "normalizePath", "args": [".././\n\n\n\n.مم..."]}
+{"fn": "sanitizeFileName", "args": [".././\n\n\n\n.مم...", true]}
+{"fn": "sanitizeFileName", "args": [".././\n\n\n\n.مم...", false]}
+{"fn": "normalizePath", "args": ["م\n/a.مم/aم/"]}
+{"fn": "sanitizeFileName", "args": ["م\n/a.مم/aم/", true]}
+{"fn": "sanitizeFileName", "args": ["م\n/a.مم/aم/", false]}
+{"fn": "normalizePath", "args": ["م../a\nم.a//.\n"]}
+{"fn": "sanitizeFileName", "args": ["م../a\nم.a//.\n", true]}
+{"fn": "sanitizeFileName", "args": ["م../a\nم.a//.\n", false]}
+{"fn": "normalizePath", "args": [".a.//.././م/"]}
+{"fn": "sanitizeFileName", "args": [".a.//.././م/", true]}
+{"fn": "sanitizeFileName", "args": [".a.//.././م/", false]}
+{"fn": "normalizePath", "args": ["\n/"]}
+{"fn": "sanitizeFileName", "args": ["\n/", true]}
+{"fn": "sanitizeFileName", "args": ["\n/", false]}
+{"fn": "normalizePath", "args": ["م/م/\n"]}
+{"fn": "sanitizeFileName", "args": ["م/م/\n", true]}
+{"fn": "sanitizeFileName", "args": ["م/م/\n", false]}
+{"fn": "normalizePath", "args": ["a"]}
+{"fn": "sanitizeFileName", "args": ["a", true]}
+{"fn": "sanitizeFileName", "args": ["a", false]}
+{"fn": "normalizePath", "args": ["./.\n.//م//./\n"]}
+{"fn": "sanitizeFileName", "args": ["./.\n.//م//./\n", true]}
+{"fn": "sanitizeFileName", "args": ["./.\n.//م//./\n", false]}
+{"fn": "normalizePath", "args": ["/\n/a\n.//.//.م//"]}
+{"fn": "sanitizeFileName", "args": ["/\n/a\n.//.//.م//", true]}
+{"fn": "sanitizeFileName", "args": ["/\n/a\n.//.//.م//", false]}
+{"fn": "normalizePath", "args": ["//.//\n.\n/a/"]}
+{"fn": "sanitizeFileName", "args": ["//.//\n.\n/a/", true]}
+{"fn": "sanitizeFileName", "args": ["//.//\n.\n/a/", false]}
+{"fn": "normalizePath", "args": [".//\n..///./a"]}
+{"fn": "sanitizeFileName", "args": [".//\n..///./a", true]}
+{"fn": "sanitizeFileName", "args": [".//\n..///./a", false]}
+{"fn": "normalizePath", "args": ["./..a\na//\na/"]}
+{"fn": "sanitizeFileName", "args": ["./..a\na//\na/", true]}
+{"fn": "sanitizeFileName", "args": ["./..a\na//\na/", false]}
+{"fn": "normalizePath", "args": ["\n\n./a./././/a/"]}
+{"fn": "sanitizeFileName", "args": ["\n\n./a./././/a/", true]}
+{"fn": "sanitizeFileName", "args": ["\n\n./a./././/a/", false]}
+{"fn": "normalizePath", "args": ["/aممa.//م/"]}
+{"fn": "sanitizeFileName", "args": ["/aممa.//م/", true]}
+{"fn": "sanitizeFileName", "args": ["/aممa.//م/", false]}
+{"fn": "normalizePath", "args": ["a.\n.//\n/\na/./\n/"]}
+{"fn": "sanitizeFileName", "args": ["a.\n.//\n/\na/./\n/", true]}
+{"fn": "sanitizeFileName", "args": ["a.\n.//\n/\na/./\n/", false]}
+{"fn": "normalizePath", "args": ["م/"]}
+{"fn": "sanitizeFileName", "args": ["م/", true]}
+{"fn": "sanitizeFileName", "args": ["م/", false]}
+{"fn": "normalizePath", "args": ["././...a/م"]}
+{"fn": "sanitizeFileName", "args": ["././...a/م", true]}
+{"fn": "sanitizeFileName", "args": ["././...a/م", false]}
+{"fn": "normalizePath", "args": ["/./\n./م/.\n"]}
+{"fn": "sanitizeFileName", "args": ["/./\n./م/.\n", true]}
+{"fn": "sanitizeFileName", "args": ["/./\n./م/.\n", false]}
+{"fn": "normalizePath", "args": ["/\n//\n.م//\n./.a"]}
+{"fn": "sanitizeFileName", "args": ["/\n//\n.م//\n./.a", true]}
+{"fn": "sanitizeFileName", "args": ["/\n//\n.م//\n./.a", false]}
+{"fn": "normalizePath", "args": ["/aa./\naم../\nمa\n"]}
+{"fn": "sanitizeFileName", "args": ["/aa./\naم../\nمa\n", true]}
+{"fn": "sanitizeFileName", "args": ["/aa./\naم../\nمa\n", false]}
+{"fn": "normalizePath", "args": ["م\n.مa"]}
+{"fn": "sanitizeFileName", "args": ["م\n.مa", true]}
+{"fn": "sanitizeFileName", "args": ["م\n.مa", false]}
+{"fn": "normalizePath", "args": ["/././/\n/.//"]}
+{"fn": "sanitizeFileName", "args": ["/././/\n/.//", true]}
+{"fn": "sanitizeFileName", "args": ["/././/\n/.//", false]}
+{"fn": "normalizePath", "args": ["/"]}
+{"fn": "sanitizeFileName", "args": ["/", true]}
+{"fn": "sanitizeFileName", "args": ["/", false]}
+{"fn": "normalizePath", "args": ["///"]}
+{"fn": "sanitizeFileName", "args": ["///", true]}
+{"fn": "sanitizeFileName", "args": ["///", false]}
+{"fn": "normalizePath", "args": [".\nمa/..a"]}
+{"fn": "sanitizeFileName", "args": [".\nمa/..a", true]}
+{"fn": "sanitizeFileName", "args": [".\nمa/..a", false]}
+{"fn": "normalizePath", "args": [".a..///\n//"]}
+{"fn": "sanitizeFileName", "args": [".a..///\n//", true]}
+{"fn": "sanitizeFileName", "args": [".a..///\n//", false]}
+{"fn": "normalizePath", "args": ["م.م././"]}
+{"fn": "sanitizeFileName", "args": ["م.م././", true]}
+{"fn": "sanitizeFileName", "args": ["م.م././", false]}
+{"fn": "normalizePath", "args": ["/aم/م"]}
+{"fn": "sanitizeFileName", "args": ["/aم/م", true]}
+{"fn": "sanitizeFileName", "args": ["/aم/م", false]}
+{"fn": "normalizePath", "args": ["\n//./"]}
+{"fn": "sanitizeFileName", "args": ["\n//./", true]}
+{"fn": "sanitizeFileName", "args": ["\n//./", false]}
+{"fn": "normalizePath", "args": ["مaa/\n/"]}
+{"fn": "sanitizeFileName", "args": ["مaa/\n/", true]}
+{"fn": "sanitizeFileName", "args": ["مaa/\n/", false]}
+{"fn": "normalizePath", "args": ["..م//م\naa.\n"]}
+{"fn": "sanitizeFileName", "args": ["..م//م\naa.\n", true]}
+{"fn": "sanitizeFileName", "args": ["..م//م\naa.\n", false]}
+{"fn": "normalizePath", "args": ["\n///"]}
+{"fn": "sanitizeFileName", "args": ["\n///", true]}
+{"fn": "sanitizeFileName", "args": ["\n///", false]}
+{"fn": "normalizePath", "args": ["/.//\n/./.\na\na/"]}
+{"fn": "sanitizeFileName", "args": ["/.//\n/./.\na\na/", true]}
+{"fn": "sanitizeFileName", "args": ["/.//\n/./.\na\na/", false]}
+{"fn": "normalizePath", "args": ["aa/\n\n./م"]}
+{"fn": "sanitizeFileName", "args": ["aa/\n\n./م", true]}
+{"fn": "sanitizeFileName", "args": ["aa/\n\n./م", false]}
+{"fn": "normalizePath", "args": ["/\n//"]}
+{"fn": "sanitizeFileName", "args": ["/\n//", true]}
+{"fn": "sanitizeFileName", "args": ["/\n//", false]}
+{"fn": "normalizePath", "args": ["./.\na/./.م\n."]}
+{"fn": "sanitizeFileName", "args": ["./.\na/./.م\n.", true]}
+{"fn": "sanitizeFileName", "args": ["./.\na/./.م\n.", false]}
+{"fn": "normalizePath", "args": ["//./"]}
+{"fn": "sanitizeFileName", "args": ["//./", true]}
+{"fn": "sanitizeFileName", "args": ["//./", false]}
+{"fn": "normalizePath", "args": ["م././a/\n//م././\n"]}
+{"fn": "sanitizeFileName", "args": ["م././a/\n//م././\n", true]}
+{"fn": "sanitizeFileName", "args": ["م././a/\n//م././\n", false]}
+{"fn": "normalizePath", "args": ["\n/.."]}
+{"fn": "sanitizeFileName", "args": ["\n/..", true]}
+{"fn": "sanitizeFileName", "args": ["\n/..", false]}
+{"fn": "normalizePath", "args": ["//aم..a\n////\n"]}
+{"fn": "sanitizeFileName", "args": ["//aم..a\n////\n", true]}
+{"fn": "sanitizeFileName", "args": ["//aم..a\n////\n", false]}
+{"fn": "normalizePath", "args": ["\n././//aم/"]}
+{"fn": "sanitizeFileName", "args": ["\n././//aم/", true]}
+{"fn": "sanitizeFileName", "args": ["\n././//aم/", false]}
+{"fn": "normalizePath", "args": [".//"]}
+{"fn": "sanitizeFileName", "args": [".//", true]}
+{"fn": "sanitizeFileName", "args": [".//", false]}
+{"fn": "normalizePath", "args": ["/م\n/.//../a."]}
+{"fn": "sanitizeFileName", "args": ["/م\n/.//../a.", true]}
+{"fn": "sanitizeFileName", "args": ["/م\n/.//../a.", false]}
+{"fn": "normalizePath", "args": ["./م../\n/\n"]}
+{"fn": "sanitizeFileName", "args": ["./م../\n/\n", true]}
+{"fn": "sanitizeFileName", "args": ["./م../\n/\n", false]}
+{"fn": "normalizePath", "args": ["م"]}
+{"fn": "sanitizeFileName", "args": ["م", true]}
+{"fn": "sanitizeFileName", "args": ["م", false]}
+{"fn": "normalizePath", "args": ["\n.م/./"]}
+{"fn": "sanitizeFileName", "args": ["\n.م/./", true]}
+{"fn": "sanitizeFileName", "args": ["\n.م/./", false]}
+{"fn": "normalizePath", "args": ["/a"]}
+{"fn": "sanitizeFileName", "args": ["/a", true]}
+{"fn": "sanitizeFileName", "args": ["/a", false]}
+{"fn": "normalizePath", "args": ["/ممaم.a/"]}
+{"fn": "sanitizeFileName", "args": ["/ممaم.a/", true]}
+{"fn": "sanitizeFileName", "args": ["/ممaم.a/", false]}
+{"fn": "normalizePath", "args": [".//."]}
+{"fn": "sanitizeFileName", "args": [".//.", true]}
+{"fn": "sanitizeFileName", "args": [".//.", false]}
+{"fn": "normalizePath", "args": ["\n/م."]}
+{"fn": "sanitizeFileName", "args": ["\n/م.", true]}
+{"fn": "sanitizeFileName", "args": ["\n/م.", false]}
+{"fn": "normalizePath", "args": ["\n/a/.\n//\n/"]}
+{"fn": "sanitizeFileName", "args": ["\n/a/.\n//\n/", true]}
+{"fn": "sanitizeFileName", "args": ["\n/a/.\n//\n/", false]}
+{"fn": "normalizePath", "args": ["aa//.مa.مم.//a"]}
+{"fn": "sanitizeFileName", "args": ["aa//.مa.مم.//a", true]}
+{"fn": "sanitizeFileName", "args": ["aa//.مa.مم.//a", false]}
+{"fn": "normalizePath", "args": ["م/.//./م\n\nم/"]}
+{"fn": "sanitizeFileName", "args": ["م/.//./م\n\nم/", true]}
+{"fn": "sanitizeFileName", "args": ["م/.//./م\n\nم/", false]}
+{"fn": "normalizePath", "args": ["/\n.a/مم..//a/"]}
+{"fn": "sanitizeFileName", "args": ["/\n.a/مم..//a/", true]}
+{"fn": "sanitizeFileName", "args": ["/\n.a/مم..//a/", false]}
+{"fn": "normalizePath", "args": ["//a.\n"]}
+{"fn": "sanitizeFileName", "args": ["//a.\n", true]}
+{"fn": "sanitizeFileName", "args": ["//a.\n", false]}
+{"fn": "normalizePath", "args": ["a//./م\n"]}
+{"fn": "sanitizeFileName", "args": ["a//./م\n", true]}
+{"fn": "sanitizeFileName", "args": ["a//./م\n", false]}
+{"fn": "normalizePath", "args": ["/////مa.م"]}
+{"fn": "sanitizeFileName", "args": ["/////مa.م", true]}
+{"fn": "sanitizeFileName", "args": ["/////مa.م", false]}
+{"fn": "normalizePath", "args": [".///./."]}
+{"fn": "sanitizeFileName", "args": [".///./.", true]}
+{"fn": "sanitizeFileName", "args": [".///./.", false]}
+{"fn": "normalizePath", "args": ["a/a"]}
+{"fn": "sanitizeFileName", "args": ["a/a", true]}
+{"fn": "sanitizeFileName", "args": ["a/a", false]}
+{"fn": "normalizePath", "args": ["//././م/"]}
+{"fn": "sanitizeFileName", "args": ["//././م/", true]}
+{"fn": "sanitizeFileName", "args": ["//././م/", false]}
+{"fn": "normalizePath", "args": ["/a././/\n\n/.م.م"]}
+{"fn": "sanitizeFileName", "args": ["/a././/\n\n/.م.م", true]}
+{"fn": "sanitizeFileName", "args": ["/a././/\n\n/.م.م", false]}
+{"fn": "normalizePath", "args": ["/aa./../"]}
+{"fn": "sanitizeFileName", "args": ["/aa./../", true]}
+{"fn": "sanitizeFileName", "args": ["/aa./../", false]}
+{"fn": "normalizePath", "args": ["/./م\n/./"]}
+{"fn": "sanitizeFileName", "args": ["/./م\n/./", true]}
+{"fn": "sanitizeFileName", "args": ["/./م\n/./", false]}
+{"fn": "normalizePath", "args": ["..////مم."]}
+{"fn": "sanitizeFileName", "args": ["..////مم.", true]}
+{"fn": "sanitizeFileName", "args": ["..////مم.", false]}
+{"fn": "normalizePath", "args": ["////.//.\na.."]}
+{"fn": "sanitizeFileName", "args": ["////.//.\na..", true]}
+{"fn": "sanitizeFileName", "args": ["////.//.\na..", false]}
+{"fn": "normalizePath", "args": ["/aم/"]}
+{"fn": "sanitizeFileName", "args": ["/aم/", true]}
+{"fn": "sanitizeFileName", "args": ["/aم/", false]}
+{"fn": "normalizePath", "args": ["././aمم"]}
+{"fn": "sanitizeFileName", "args": ["././aمم", true]}
+{"fn": "sanitizeFileName", "args": ["././aمم", false]}
+{"fn": "normalizePath", "args": ["/aaم/م\nمم/./.."]}
+{"fn": "sanitizeFileName", "args": ["/aaم/م\nمم/./..", true]}
+{"fn": "sanitizeFileName", "args": ["/aaم/م\nمم/./..", false]}
+{"fn": "normalizePath", "args": ["//م/.."]}
+{"fn": "sanitizeFileName", "args": ["//م/..", true]}
+{"fn": "sanitizeFileName", "args": ["//م/..", false]}
+{"fn": "normalizePath", "args": ["/"]}
+{"fn": "sanitizeFileName", "args": ["/", true]}
+{"fn": "sanitizeFileName", "args": ["/", false]}
+{"fn": "normalizePath", "args": ["./م"]}
+{"fn": "sanitizeFileName", "args": ["./م", true]}
+{"fn": "sanitizeFileName", "args": ["./م", false]}
+{"fn": "normalizePath", "args": ["a/مممa.\n.م././"]}
+{"fn": "sanitizeFileName", "args": ["a/مممa.\n.م././", true]}
+{"fn": "sanitizeFileName", "args": ["a/مممa.\n.م././", false]}
+{"fn": "normalizePath", "args": ["م/"]}
+{"fn": "sanitizeFileName", "args": ["م/", true]}
+{"fn": "sanitizeFileName", "args": ["م/", false]}
+{"fn": "normalizePath", "args": ["\n//././././"]}
+{"fn": "sanitizeFileName", "args": ["\n//././././", true]}
+{"fn": "sanitizeFileName", "args": ["\n//././././", false]}
+{"fn": "normalizePath", "args": ["م./"]}
+{"fn": "sanitizeFileName", "args": ["م./", true]}
+{"fn": "sanitizeFileName", "args": ["م./", false]}
+{"fn": "normalizePath", "args": ["\n/./a./."]}
+{"fn": "sanitizeFileName", "args": ["\n/./a./.", true]}
+{"fn": "sanitizeFileName", "args": ["\n/./a./.", false]}
+{"fn": "normalizePath", "args": ["../\n\n..مم./"]}
+{"fn": "sanitizeFileName", "args": ["../\n\n..مم./", true]}
+{"fn": "sanitizeFileName", "args": ["../\n\n..مم./", false]}
+{"fn": "normalizePath", "args": ["./\n/.//م.a.//\nم"]}
+{"fn": "sanitizeFileName", "args": ["./\n/.//م.a.//\nم", true]}
+{"fn": "sanitizeFileName", "args": ["./\n/.//م.a.//\nم", false]}
+{"fn": "normalizePath", "args": ["/aa///مa./"]}
+{"fn": "sanitizeFileName", "args": ["/aa///مa./", true]}
+{"fn": "sanitizeFileName", "args": ["/aa///مa./", false]}
+{"fn": "normalizePath", "args": ["مم\n.a/a\n//"]}
+{"fn": "sanitizeFileName", "args": ["مم\n.a/a\n//", true]}
+{"fn": "sanitizeFileName", "args": ["مم\n.a/a\n//", false]}
+{"fn": "normalizePath", "args": ["م"]}
+{"fn": "sanitizeFileName", "args": ["م", true]}
+{"fn": "sanitizeFileName", "args": ["م", false]}
+{"fn": "normalizePath", "args": ["\na"]}
+{"fn": "sanitizeFileName", "args": ["\na", true]}
+{"fn": "sanitizeFileName", "args": ["\na", false]}
+{"fn": "normalizePath", "args": ["\nمم\n././"]}
+{"fn": "sanitizeFileName", "args": ["\nمم\n././", true]}
+{"fn": "sanitizeFileName", "args": ["\nمم\n././", false]}
+{"fn": "normalizePath", "args": ["/..////aم./"]}
+{"fn": "sanitizeFileName", "args": ["/..////aم./", true]}
+{"fn": "sanitizeFileName", "args": ["/..////aم./", false]}
+{"fn": "normalizePath", "args": ["./\n../م"]}
+{"fn": "sanitizeFileName", "args": ["./\n../م", true]}
+{"fn": "sanitizeFileName", "args": ["./\n../م", false]}
+{"fn": "normalizePath", "args": [".//\n./a.a/م\n./"]}
+{"fn": "sanitizeFileName", "args": [".//\n./a.a/م\n./", true]}
+{"fn": "sanitizeFileName", "args": [".//\n./a.a/م\n./", false]}
+{"fn": "normalizePath", "args": ["\na///aaمaم.//"]}
+{"fn": "sanitizeFileName", "args": ["\na///aaمaم.//", true]}
+{"fn": "sanitizeFileName", "args": ["\na///aaمaم.//", false]}
+{"fn": "normalizePath", "args": ["/\n."]}
+{"fn": "sanitizeFileName", "args": ["/\n.", true]}
+{"fn": "sanitizeFileName", "args": ["/\n.", false]}
+{"fn": "normalizePath", "args": ["//\n/././\nم\n./\n.."]}
+{"fn": "sanitizeFileName", "args": ["//\n/././\nم\n./\n..", true]}
+{"fn": "sanitizeFileName", "args": ["//\n/././\nم\n./\n..", false]}
+{"fn": "normalizePath", "args": ["..././"]}
+{"fn": "sanitizeFileName", "args": ["..././", true]}
+{"fn": "sanitizeFileName", "args": ["..././", false]}
+{"fn": "normalizePath", "args": ["a.a/"]}
+{"fn": "sanitizeFileName", "args": ["a.a/", true]}
+{"fn": "sanitizeFileName", "args": ["a.a/", false]}
+{"fn": "normalizePath", "args": ["a/.///a./././"]}
+{"fn": "sanitizeFileName", "args": ["a/.///a./././", true]}
+{"fn": "sanitizeFileName", "args": ["a/.///a./././", false]}
+{"fn": "normalizePath", "args": ["/./a.//\nم\na"]}
+{"fn": "sanitizeFileName", "args": ["/./a.//\nم\na", true]}
+{"fn": "sanitizeFileName", "args": ["/./a.//\nم\na", false]}
+{"fn": "normalizePath", "args": ["//./م.//a/م.\n"]}
+{"fn": "sanitizeFileName", "args": ["//./م.//a/م.\n", true]}
+{"fn": "sanitizeFileName", "args": ["//./م.//a/م.\n", false]}
+{"fn": "normalizePath", "args": ["/\n./مم.م"]}
+{"fn": "sanitizeFileName", "args": ["/\n./مم.م", true]}
+{"fn": "sanitizeFileName", "args": ["/\n./مم.م", false]}
+{"fn": "normalizePath", "args": ["//"]}
+{"fn": "sanitizeFileName", "args": ["//", true]}
+{"fn": "sanitizeFileName", "args": ["//", false]}
+{"fn": "normalizePath", "args": ["///a/a./م/./م"]}
+{"fn": "sanitizeFileName", "args": ["///a/a./م/./م", true]}
+{"fn": "sanitizeFileName", "args": ["///a/a./م/./م", false]}
+{"fn": "normalizePath", "args": ["\naممم/\n./"]}
+{"fn": "sanitizeFileName", "args": ["\naممم/\n./", true]}
+{"fn": "sanitizeFileName", "args": ["\naممم/\n./", false]}
+{"fn": "normalizePath", "args": ["\nمم/a/م///"]}
+{"fn": "sanitizeFileName", "args": ["\nمم/a/م///", true]}
+{"fn": "sanitizeFileName", "args": ["\nمم/a/م///", false]}
+{"fn": "normalizePath", "args": ["a/.\n\nم"]}
+{"fn": "sanitizeFileName", "args": ["a/.\n\nم", true]}
+{"fn": "sanitizeFileName", "args": ["a/.\n\nم", false]}
+{"fn": "normalizePath", "args": ["/."]}
+{"fn": "sanitizeFileName", "args": ["/.", true]}
+{"fn": "sanitizeFileName", "args": ["/.", false]}
+{"fn": "normalizePath", "args": ["..//./a/\n/"]}
+{"fn": "sanitizeFileName", "args": ["..//./a/\n/", true]}
+{"fn": "sanitizeFileName", "args": ["..//./a/\n/", false]}
+{"fn": "normalizePath", "args": [".a\n/.م\n\n"]}
+{"fn": "sanitizeFileName", "args": [".a\n/.م\n\n", true]}
+{"fn": "sanitizeFileName", "args": [".a\n/.م\n\n", false]}
+{"fn": "normalizePath", "args": ["//م.a"]}
+{"fn": "sanitizeFileName", "args": ["//م.a", true]}
+{"fn": "sanitizeFileName", "args": ["//م.a", false]}
+{"fn": "normalizePath", "args": ["\n/a./a.\n\nمم/./"]}
+{"fn": "sanitizeFileName", "args": ["\n/a./a.\n\nمم/./", true]}
+{"fn": "sanitizeFileName", "args": ["\n/a./a.\n\nمم/./", false]}
+{"fn": "normalizePath", "args": ["a."]}
+{"fn": "sanitizeFileName", "args": ["a.", true]}
+{"fn": "sanitizeFileName", "args": ["a.", false]}
+{"fn": "normalizePath", "args": ["م/././/"]}
+{"fn": "sanitizeFileName", "args": ["م/././/", true]}
+{"fn": "sanitizeFileName", "args": ["م/././/", false]}
+{"fn": "normalizePath", "args": ["/a\n\n//a"]}
+{"fn": "sanitizeFileName", "args": ["/a\n\n//a", true]}
+{"fn": "sanitizeFileName", "args": ["/a\n\n//a", false]}
+{"fn": "normalizePath", "args": ["./."]}
+{"fn": "sanitizeFileName", "args": ["./.", true]}
+{"fn": "sanitizeFileName", "args": ["./.", false]}
+{"fn": "normalizePath", "args": ["/./م.م//"]}
+{"fn": "sanitizeFileName", "args": ["/./م.م//", true]}
+{"fn": "sanitizeFileName", "args": ["/./م.م//", false]}
+{"fn": "normalizePath", "args": ["a/م//مم/"]}
+{"fn": "sanitizeFileName", "args": ["a/م//مم/", true]}
+{"fn": "sanitizeFileName", "args": ["a/م//مم/", false]}
+{"fn": "normalizePath", "args": ["م//a./."]}
+{"fn": "sanitizeFileName", "args": ["م//a./.", true]}
+{"fn": "sanitizeFileName", "args": ["م//a./.", false]}
+{"fn": "normalizePath", "args": ["م./////م"]}
+{"fn": "sanitizeFileName", "args": ["م./////م", true]}
+{"fn": "sanitizeFileName", "args": ["م./////م", false]}
+{"fn": "normalizePath", "args": ["/..//a./م\n"]}
+{"fn": "sanitizeFileName", "args": ["/..//a./م\n", true]}
+{"fn": "sanitizeFileName", "args": ["/..//a./م\n", false]}
+{"fn": "normalizePath", "args": [".////.مم./"]}
+{"fn": "sanitizeFileName", "args": [".////.مم./", true]}
+{"fn": "sanitizeFileName", "args": [".////.مم./", false]}
+{"fn": "normalizePath", "args": ["م./\n\n./\n./"]}
+{"fn": "sanitizeFileName", "args": ["م./\n\n./\n./", true]}
+{"fn": "sanitizeFileName", "args": ["م./\n\n./\n./", false]}
+{"fn": "normalizePath", "args": ["/"]}
+{"fn": "sanitizeFileName", "args": ["/", true]}
+{"fn": "sanitizeFileName", "args": ["/", false]}
+{"fn": "normalizePath", "args": ["."]}
+{"fn": "sanitizeFileName", "args": [".", true]}
+{"fn": "sanitizeFileName", "args": [".", false]}
+{"fn": "normalizePath", "args": ["\n.مممم../مم/a"]}
+{"fn": "sanitizeFileName", "args": ["\n.مممم../مم/a", true]}
+{"fn": "sanitizeFileName", "args": ["\n.مممم../مم/a", false]}
+{"fn": "normalizePath", "args": ["aم/"]}
+{"fn": "sanitizeFileName", "args": ["aم/", true]}
+{"fn": "sanitizeFileName", "args": ["aم/", false]}
+{"fn": "normalizePath", "args": ["م/a/../"]}
+{"fn": "sanitizeFileName", "args": ["م/a/../", true]}
+{"fn": "sanitizeFileName", "args": ["م/a/../", false]}
+{"fn": "normalizePath", "args": ["/.aa/"]}
+{"fn": "sanitizeFileName", "args": ["/.aa/", true]}
+{"fn": "sanitizeFileName", "args": ["/.aa/", false]}
+{"fn": "normalizePath", "args": ["\n/م/م.//\n./"]}
+{"fn": "sanitizeFileName", "args": ["\n/م/م.//\n./", true]}
+{"fn": "sanitizeFileName", "args": ["\n/م/م.//\n./", false]}
+{"fn": "normalizePath", "args": ["//\n/\nم."]}
+{"fn": "sanitizeFileName", "args": ["//\n/\nم.", true]}
+{"fn": "sanitizeFileName", "args": ["//\n/\nم.", false]}
+{"fn": "normalizePath", "args": ["./././/"]}
+{"fn": "sanitizeFileName", "args": ["./././/", true]}
+{"fn": "sanitizeFileName", "args": ["./././/", false]}
+{"fn": "normalizePath", "args": [".////م."]}
+{"fn": "sanitizeFileName", "args": [".////م.", true]}
+{"fn": "sanitizeFileName", "args": [".////م.", false]}
+{"fn": "normalizePath", "args": ["a/"]}
+{"fn": "sanitizeFileName", "args": ["a/", true]}
+{"fn": "sanitizeFileName", "args": ["a/", false]}
+{"fn": "normalizePath", "args": ["\naaم//a./\n.//a/"]}
+{"fn": "sanitizeFileName", "args": ["\naaم//a./\n.//a/", true]}
+{"fn": "sanitizeFileName", "args": ["\naaم//a./\n.//a/", false]}
+{"fn": "normalizePath", "args": ["\n."]}
+{"fn": "sanitizeFileName", "args": ["\n.", true]}
+{"fn": "sanitizeFileName", "args": ["\n.", false]}
+{"fn": "normalizePath", "args": ["aa.././."]}
+{"fn": "sanitizeFileName", "args": ["aa.././.", true]}
+{"fn": "sanitizeFileName", "args": ["aa.././.", false]}
+{"fn": "normalizePath", "args": ["/.//a/.//\n.//.\n\n"]}
+{"fn": "sanitizeFileName", "args": ["/.//a/.//\n.//.\n\n", true]}
+{"fn": "sanitizeFileName", "args": ["/.//a/.//\n.//.\n\n", false]}
+{"fn": "normalizePath", "args": ["/"]}
+{"fn": "sanitizeFileName", "args": ["/", true]}
+{"fn": "sanitizeFileName", "args": ["/", false]}
+{"fn": "normalizePath", "args": ["م"]}
+{"fn": "sanitizeFileName", "args": ["م", true]}
+{"fn": "sanitizeFileName", "args": ["م", false]}
+{"fn": "normalizePath", "args": ["././\n"]}
+{"fn": "sanitizeFileName", "args": ["././\n", true]}
+{"fn": "sanitizeFileName", "args": ["././\n", false]}
+{"fn": "normalizePath", "args": ["/مa/م.///\n."]}
+{"fn": "sanitizeFileName", "args": ["/مa/م.///\n.", true]}
+{"fn": "sanitizeFileName", "args": ["/مa/م.///\n.", false]}
+{"fn": "normalizePath", "args": ["م/./a.."]}
+{"fn": "sanitizeFileName", "args": ["م/./a..", true]}
+{"fn": "sanitizeFileName", "args": ["م/./a..", false]}
+{"fn": "normalizePath", "args": ["\n/"]}
+{"fn": "sanitizeFileName", "args": ["\n/", true]}
+{"fn": "sanitizeFileName", "args": ["\n/", false]}
+{"fn": "normalizePath", "args": ["././a\n././"]}
+{"fn": "sanitizeFileName", "args": ["././a\n././", true]}
+{"fn": "sanitizeFileName", "args": ["././a\n././", false]}
+{"fn": "normalizePath", "args": [".aم/./\n/"]}
+{"fn": "sanitizeFileName", "args": [".aم/./\n/", true]}
+{"fn": "sanitizeFileName", "args": [".aم/./\n/", false]}
+{"fn": "normalizePath", "args": ["./\n/././././aم"]}
+{"fn": "sanitizeFileName", "args": ["./\n/././././aم", true]}
+{"fn": "sanitizeFileName", "args": ["./\n/././././aم", false]}
+{"fn": "sanitizeFileName", "args": ["a:b*c?\"d<e>f|g\\h", true]}
+{"fn": "sanitizeFileName", "args": ["a:b*c?\"d<e>f|g\\h", false]}
+{"fn": "sanitizeFileName", "args": ["tab\there", true]}
+{"fn": "sanitizeFileName", "args": ["tab\there", false]}
+{"fn": "sanitizeFileName", "args": ["new\nline", true]}
+{"fn": "sanitizeFileName", "args": ["new\nline", false]}
+{"fn": "sanitizeFileName", "args": [" x ", true]}
+{"fn": "sanitizeFileName", "args": [" x ", false]}
+{"fn": "sanitizeFileName", "args": [" x ", true]}
+{"fn": "sanitizeFileName", "args": [" x ", false]}
+{"fn": "sanitizeFileName", "args": ["\r\u000b\f", true]}
+{"fn": "sanitizeFileName", "args": ["\r\u000b\f", false]}
+{"fn": "sanitizeFileName", "args": ["مرحبا/😀", true]}
+{"fn": "sanitizeFileName", "args": ["مرحبا/😀", false]}
+{"fn": "sanitizeFileName", "args": ["$1\\", true]}
+{"fn": "sanitizeFileName", "args": ["$1\\", false]}
+{"fn": "isValidPermissionString", "args": ["rwx"]}
+{"fn": "isValidPermissionString", "args": ["rw-"]}
+{"fn": "isValidPermissionString", "args": ["rw\n"]}
+{"fn": "isValidPermissionString", "args": ["rwx\n"]}
+{"fn": "isValidPermissionString", "args": ["rwxx"]}
+{"fn": "isValidPermissionString", "args": ["rw"]}
+{"fn": "isValidPermissionString", "args": ["r-x"]}
+{"fn": "isValidPermissionString", "args": ["r--"]}
+{"fn": "isValidPermissionString", "args": ["r-\n"]}
+{"fn": "isValidPermissionString", "args": ["r-x\n"]}
+{"fn": "isValidPermissionString", "args": ["r-xx"]}
+{"fn": "isValidPermissionString", "args": ["r-"]}
+{"fn": "isValidPermissionString", "args": ["rrx"]}
+{"fn": "isValidPermissionString", "args": ["rr-"]}
+{"fn": "isValidPermissionString", "args": ["rr\n"]}
+{"fn": "isValidPermissionString", "args": ["rrx\n"]}
+{"fn": "isValidPermissionString", "args": ["rrxx"]}
+{"fn": "isValidPermissionString", "args": ["rr"]}
+{"fn": "isValidPermissionString", "args": ["rx"]}
+{"fn": "isValidPermissionString", "args": ["r-"]}
+{"fn": "isValidPermissionString", "args": ["r\n"]}
+{"fn": "isValidPermissionString", "args": ["rx\n"]}
+{"fn": "isValidPermissionString", "args": ["rxx"]}
+{"fn": "isValidPermissionString", "args": ["r"]}
+{"fn": "isValidPermissionString", "args": ["-wx"]}
+{"fn": "isValidPermissionString", "args": ["-w-"]}
+{"fn": "isValidPermissionString", "args": ["-w\n"]}
+{"fn": "isValidPermissionString", "args": ["-wx\n"]}
+{"fn": "isValidPermissionString", "args": ["-wxx"]}
+{"fn": "isValidPermissionString", "args": ["-w"]}
+{"fn": "isValidPermissionString", "args": ["--x"]}
+{"fn": "isValidPermissionString", "args": ["---"]}
+{"fn": "isValidPermissionString", "args": ["--\n"]}
+{"fn": "isValidPermissionString", "args": ["--x\n"]}
+{"fn": "isValidPermissionString", "args": ["--xx"]}
+{"fn": "isValidPermissionString", "args": ["--"]}
+{"fn": "isValidPermissionString", "args": ["-rx"]}
+{"fn": "isValidPermissionString", "args": ["-r-"]}
+{"fn": "isValidPermissionString", "args": ["-r\n"]}
+{"fn": "isValidPermissionString", "args": ["-rx\n"]}
+{"fn": "isValidPermissionString", "args": ["-rxx"]}
+{"fn": "isValidPermissionString", "args": ["-r"]}
+{"fn": "isValidPermissionString", "args": ["-x"]}
+{"fn": "isValidPermissionString", "args": ["--"]}
+{"fn": "isValidPermissionString", "args": ["-\n"]}
+{"fn": "isValidPermissionString", "args": ["-x\n"]}
+{"fn": "isValidPermissionString", "args": ["-xx"]}
+{"fn": "isValidPermissionString", "args": ["-"]}
+{"fn": "isValidPermissionString", "args": ["wwx"]}
+{"fn": "isValidPermissionString", "args": ["ww-"]}
+{"fn": "isValidPermissionString", "args": ["ww\n"]}
+{"fn": "isValidPermissionString", "args": ["wwx\n"]}
+{"fn": "isValidPermissionString", "args": ["wwxx"]}
+{"fn": "isValidPermissionString", "args": ["ww"]}
+{"fn": "isValidPermissionString", "args": ["w-x"]}
+{"fn": "isValidPermissionString", "args": ["w--"]}
+{"fn": "isValidPermissionString", "args": ["w-\n"]}
+{"fn": "isValidPermissionString", "args": ["w-x\n"]}
+{"fn": "isValidPermissionString", "args": ["w-xx"]}
+{"fn": "isValidPermissionString", "args": ["w-"]}
+{"fn": "isValidPermissionString", "args": ["wrx"]}
+{"fn": "isValidPermissionString", "args": ["wr-"]}
+{"fn": "isValidPermissionString", "args": ["wr\n"]}
+{"fn": "isValidPermissionString", "args": ["wrx\n"]}
+{"fn": "isValidPermissionString", "args": ["wrxx"]}
+{"fn": "isValidPermissionString", "args": ["wr"]}
+{"fn": "isValidPermissionString", "args": ["wx"]}
+{"fn": "isValidPermissionString", "args": ["w-"]}
+{"fn": "isValidPermissionString", "args": ["w\n"]}
+{"fn": "isValidPermissionString", "args": ["wx\n"]}
+{"fn": "isValidPermissionString", "args": ["wxx"]}
+{"fn": "isValidPermissionString", "args": ["w"]}
+{"fn": "isValidPermissionString", "args": ["xwx"]}
+{"fn": "isValidPermissionString", "args": ["xw-"]}
+{"fn": "isValidPermissionString", "args": ["xw\n"]}
+{"fn": "isValidPermissionString", "args": ["xwx\n"]}
+{"fn": "isValidPermissionString", "args": ["xwxx"]}
+{"fn": "isValidPermissionString", "args": ["xw"]}
+{"fn": "isValidPermissionString", "args": ["x-x"]}
+{"fn": "isValidPermissionString", "args": ["x--"]}
+{"fn": "isValidPermissionString", "args": ["x-\n"]}
+{"fn": "isValidPermissionString", "args": ["x-x\n"]}
+{"fn": "isValidPermissionString", "args": ["x-xx"]}
+{"fn": "isValidPermissionString", "args": ["x-"]}
+{"fn": "isValidPermissionString", "args": ["xrx"]}
+{"fn": "isValidPermissionString", "args": ["xr-"]}
+{"fn": "isValidPermissionString", "args": ["xr\n"]}
+{"fn": "isValidPermissionString", "args": ["xrx\n"]}
+{"fn": "isValidPermissionString", "args": ["xrxx"]}
+{"fn": "isValidPermissionString", "args": ["xr"]}
+{"fn": "isValidPermissionString", "args": ["xx"]}
+{"fn": "isValidPermissionString", "args": ["x-"]}
+{"fn": "isValidPermissionString", "args": ["x\n"]}
+{"fn": "isValidPermissionString", "args": ["xx\n"]}
+{"fn": "isValidPermissionString", "args": ["xxx"]}
+{"fn": "isValidPermissionString", "args": ["x"]}
+{"fn": "isValidPermissionString", "args": ["wx"]}
+{"fn": "isValidPermissionString", "args": ["w-"]}
+{"fn": "isValidPermissionString", "args": ["w\n"]}
+{"fn": "isValidPermissionString", "args": ["wx\n"]}
+{"fn": "isValidPermissionString", "args": ["wxx"]}
+{"fn": "isValidPermissionString", "args": ["w"]}
+{"fn": "isValidPermissionString", "args": ["-x"]}
+{"fn": "isValidPermissionString", "args": ["--"]}
+{"fn": "isValidPermissionString", "args": ["-\n"]}
+{"fn": "isValidPermissionString", "args": ["-x\n"]}
+{"fn": "isValidPermissionString", "args": ["-xx"]}
+{"fn": "isValidPermissionString", "args": ["-"]}
+{"fn": "isValidPermissionString", "args": ["rx"]}
+{"fn": "isValidPermissionString", "args": ["r-"]}
+{"fn": "isValidPermissionString", "args": ["r\n"]}
+{"fn": "isValidPermissionString", "args": ["rx\n"]}
+{"fn": "isValidPermissionString", "args": ["rxx"]}
+{"fn": "isValidPermissionString", "args": ["r"]}
+{"fn": "isValidPermissionString", "args": ["x"]}
+{"fn": "isValidPermissionString", "args": ["-"]}
+{"fn": "isValidPermissionString", "args": ["\n"]}
+{"fn": "isValidPermissionString", "args": ["x\n"]}
+{"fn": "isValidPermissionString", "args": ["xx"]}
+{"fn": "isValidPermissionString", "args": [""]}
+{"fn": "fileTypeNames", "args": [0]}
+{"fn": "fileTypeNames", "args": [1]}
+{"fn": "fileTypeNames", "args": [2]}
+{"fn": "fileTypeNames", "args": [3]}
+{"fn": "fileTypeNames", "args": [4]}
+{"fn": "fileTypeNames", "args": [5]}
+{"fn": "fileTypeNames", "args": [6]}
+{"fn": "fileTypeNames", "args": [7]}
+{"fn": "fileTypeNames", "args": [8]}
+{"fn": "fileTypeNames", "args": [9]}
+{"fn": "fileTypeNames", "args": [10]}
+{"fn": "fileTypeNames", "args": [11]}
+{"fn": "fileTypeNames", "args": [12]}
+{"fn": "fileTypeNames", "args": [13]}
+{"fn": "fileTypeNames", "args": [14]}
+{"fn": "fileTypeNames", "args": [15]}
+{"fn": "fileTypeNames", "args": [16]}
+{"fn": "fileTypeNames", "args": [17]}
+{"fn": "fileTypeNames", "args": [18]}
+{"fn": "fileTypeNames", "args": [19]}
+{"fn": "fileTypeNames", "args": [20]}
+{"fn": "fileTypeNames", "args": [21]}
+{"fn": "fileTypeNames", "args": [22]}
+{"fn": "fileTypeNames", "args": [23]}
+{"fn": "fileTypeNames", "args": [24]}
+{"fn": "fileTypeNames", "args": [25]}
+{"fn": "fileTypeNames", "args": [26]}
+{"fn": "fileTypeNames", "args": [27]}
+{"fn": "fileTypeNames", "args": [28]}
+{"fn": "fileTypeNames", "args": [29]}
+{"fn": "fileTypeNames", "args": [30]}
+{"fn": "fileTypeNames", "args": [31]}
+{"fn": "fileTypeNames", "args": [32]}
+{"fn": "fileTypeNames", "args": [33]}
+{"fn": "fileTypeNames", "args": [34]}
+{"fn": "fileTypeNames", "args": [35]}
+{"fn": "fileTypeNames", "args": [36]}
+{"fn": "fileTypeNames", "args": [37]}
+{"fn": "fileTypeNames", "args": [38]}
+{"fn": "fileTypeNames", "args": [39]}
+{"fn": "fileTypeNames", "args": [40]}
+{"fn": "fileTypeNames", "args": [41]}
+{"fn": "fileTypeNames", "args": [42]}
+{"fn": "fileTypeNames", "args": [43]}
+{"fn": "fileTypeNames", "args": [44]}
+{"fn": "fileTypeNames", "args": [45]}
+{"fn": "fileTypeNames", "args": [46]}
+{"fn": "fileTypeNames", "args": [47]}
+{"fn": "fileTypeNames", "args": [48]}
+{"fn": "fileTypeNames", "args": [49]}
+{"fn": "fileTypeNames", "args": [50]}
+{"fn": "fileTypeNames", "args": [51]}
+{"fn": "fileTypeNames", "args": [52]}
+{"fn": "fileTypeNames", "args": [53]}
+{"fn": "fileTypeNames", "args": [54]}
+{"fn": "fileTypeNames", "args": [55]}
+{"fn": "fileTypeNames", "args": [56]}
+{"fn": "fileTypeNames", "args": [57]}
+{"fn": "fileTypeNames", "args": [58]}
+{"fn": "fileTypeNames", "args": [59]}
+{"fn": "fileTypeNames", "args": [60]}
+{"fn": "fileTypeNames", "args": [61]}
+{"fn": "fileTypeNames", "args": [62]}
+{"fn": "fileTypeNames", "args": [63]}
+{"fn": "fileTypeNames", "args": [64]}
+{"fn": "fileTypeNames", "args": [65]}
+{"fn": "fileTypeNames", "args": [66]}
+{"fn": "fileTypeNames", "args": [67]}
+{"fn": "fileTypeNames", "args": [68]}
+{"fn": "fileTypeNames", "args": [69]}
+{"fn": "fileTypeNames", "args": [70]}
+{"fn": "fileTypeNames", "args": [71]}
+{"fn": "fileTypeNames", "args": [72]}
+{"fn": "fileTypeNames", "args": [73]}
+{"fn": "fileTypeNames", "args": [74]}
+{"fn": "fileTypeNames", "args": [75]}
+{"fn": "fileTypeNames", "args": [76]}
+{"fn": "fileTypeNames", "args": [77]}
+{"fn": "fileTypeNames", "args": [78]}
+{"fn": "fileTypeNames", "args": [79]}
+{"fn": "fileTypeNames", "args": [80]}
+{"fn": "fileTypeNames", "args": [81]}
+{"fn": "fileTypeNames", "args": [82]}
+{"fn": "fileTypeNames", "args": [83]}
+{"fn": "fileTypeNames", "args": [84]}
+{"fn": "fileTypeNames", "args": [85]}
+{"fn": "fileTypeNames", "args": [86]}
+{"fn": "fileTypeNames", "args": [87]}
+{"fn": "fileTypeNames", "args": [88]}
+{"fn": "fileTypeNames", "args": [89]}
+{"fn": "fileTypeNames", "args": [90]}
+{"fn": "fileTypeNames", "args": [91]}
+{"fn": "fileTypeNames", "args": [92]}
+{"fn": "fileTypeNames", "args": [93]}
+{"fn": "fileTypeNames", "args": [94]}
+{"fn": "fileTypeNames", "args": [95]}
+{"fn": "fileTypeNames", "args": [96]}
+{"fn": "fileTypeNames", "args": [97]}
+{"fn": "fileTypeNames", "args": [98]}
+{"fn": "fileTypeNames", "args": [99]}
+{"fn": "fileTypeNames", "args": [100]}
+{"fn": "fileTypeNames", "args": [101]}
+{"fn": "fileTypeNames", "args": [102]}
+{"fn": "fileTypeNames", "args": [103]}
+{"fn": "fileTypeNames", "args": [104]}
+{"fn": "fileTypeNames", "args": [105]}
+{"fn": "fileTypeNames", "args": [106]}
+{"fn": "fileTypeNames", "args": [107]}
+{"fn": "fileTypeNames", "args": [108]}
+{"fn": "fileTypeNames", "args": [109]}
+{"fn": "fileTypeNames", "args": [110]}
+{"fn": "fileTypeNames", "args": [111]}
+{"fn": "fileTypeNames", "args": [112]}
+{"fn": "fileTypeNames", "args": [113]}
+{"fn": "fileTypeNames", "args": [114]}
+{"fn": "fileTypeNames", "args": [115]}
+{"fn": "fileTypeNames", "args": [116]}
+{"fn": "fileTypeNames", "args": [117]}
+{"fn": "fileTypeNames", "args": [118]}
+{"fn": "fileTypeNames", "args": [119]}
+{"fn": "fileTypeNames", "args": [120]}
+{"fn": "fileTypeNames", "args": [121]}
+{"fn": "fileTypeNames", "args": [122]}
+{"fn": "fileTypeNames", "args": [123]}
+{"fn": "fileTypeNames", "args": [124]}
+{"fn": "fileTypeNames", "args": [125]}
+{"fn": "fileTypeNames", "args": [126]}
+{"fn": "fileTypeNames", "args": [127]}
+{"fn": "fileTypeNames", "args": [128]}
+{"fn": "fileTypeNames", "args": [129]}
+{"fn": "fileTypeNames", "args": [130]}
+{"fn": "fileTypeNames", "args": [131]}
+{"fn": "fileTypeNames", "args": [132]}
+{"fn": "fileTypeNames", "args": [133]}
+{"fn": "fileTypeNames", "args": [134]}
+{"fn": "fileTypeNames", "args": [135]}
+{"fn": "fileTypeNames", "args": [136]}
+{"fn": "fileTypeNames", "args": [137]}
+{"fn": "fileTypeNames", "args": [138]}
+{"fn": "fileTypeNames", "args": [139]}
+{"fn": "fileTypeNames", "args": [140]}
+{"fn": "fileTypeNames", "args": [141]}
+{"fn": "fileTypeNames", "args": [142]}
+{"fn": "fileTypeNames", "args": [143]}
+{"fn": "fileTypeNames", "args": [144]}
+{"fn": "fileTypeNames", "args": [145]}
+{"fn": "fileTypeNames", "args": [146]}
+{"fn": "fileTypeNames", "args": [147]}
+{"fn": "fileTypeNames", "args": [148]}
+{"fn": "fileTypeNames", "args": [149]}
+{"fn": "fileTypeNames", "args": [150]}
+{"fn": "fileTypeNames", "args": [151]}
+{"fn": "fileTypeNames", "args": [152]}
+{"fn": "fileTypeNames", "args": [153]}
+{"fn": "fileTypeNames", "args": [154]}
+{"fn": "fileTypeNames", "args": [155]}
+{"fn": "fileTypeNames", "args": [156]}
+{"fn": "fileTypeNames", "args": [157]}
+{"fn": "fileTypeNames", "args": [158]}
+{"fn": "fileTypeNames", "args": [159]}
+{"fn": "fileTypeNames", "args": [160]}
+{"fn": "fileTypeNames", "args": [161]}
+{"fn": "fileTypeNames", "args": [162]}
+{"fn": "fileTypeNames", "args": [163]}
+{"fn": "fileTypeNames", "args": [164]}
+{"fn": "fileTypeNames", "args": [165]}
+{"fn": "fileTypeNames", "args": [166]}
+{"fn": "fileTypeNames", "args": [167]}
+{"fn": "fileTypeNames", "args": [168]}
+{"fn": "fileTypeNames", "args": [169]}
+{"fn": "fileTypeNames", "args": [170]}
+{"fn": "fileTypeNames", "args": [171]}
+{"fn": "fileTypeNames", "args": [172]}
+{"fn": "fileTypeNames", "args": [173]}
+{"fn": "fileTypeNames", "args": [174]}
+{"fn": "fileTypeNames", "args": [175]}
+{"fn": "fileTypeNames", "args": [176]}
+{"fn": "fileTypeNames", "args": [177]}
+{"fn": "fileTypeNames", "args": [178]}
+{"fn": "fileTypeNames", "args": [179]}
+{"fn": "fileTypeNames", "args": [180]}
+{"fn": "fileTypeNames", "args": [181]}
+{"fn": "fileTypeNames", "args": [182]}
+{"fn": "fileTypeNames", "args": [183]}
+{"fn": "fileTypeNames", "args": [184]}
+{"fn": "fileTypeNames", "args": [185]}
+{"fn": "fileTypeNames", "args": [186]}
+{"fn": "fileTypeNames", "args": [187]}
+{"fn": "fileTypeNames", "args": [188]}
+{"fn": "fileTypeNames", "args": [189]}
+{"fn": "fileTypeNames", "args": [190]}
+{"fn": "fileTypeNames", "args": [191]}
+{"fn": "fileTypeNames", "args": [192]}
+{"fn": "fileTypeNames", "args": [193]}
+{"fn": "fileTypeNames", "args": [194]}
+{"fn": "fileTypeNames", "args": [195]}
+{"fn": "fileTypeNames", "args": [196]}
+{"fn": "fileTypeNames", "args": [197]}
+{"fn": "fileTypeNames", "args": [198]}
+{"fn": "fileTypeNames", "args": [199]}
+{"fn": "fileTypeNames", "args": [200]}
+{"fn": "fileTypeNames", "args": [201]}
+{"fn": "fileTypeNames", "args": [202]}
+{"fn": "fileTypeNames", "args": [203]}
+{"fn": "fileTypeNames", "args": [204]}
+{"fn": "fileTypeNames", "args": [205]}
+{"fn": "fileTypeNames", "args": [206]}
+{"fn": "fileTypeNames", "args": [207]}
+{"fn": "fileTypeNames", "args": [208]}
+{"fn": "fileTypeNames", "args": [209]}
+{"fn": "fileTypeNames", "args": [210]}
+{"fn": "fileTypeNames", "args": [211]}
+{"fn": "fileTypeNames", "args": [212]}
+{"fn": "fileTypeNames", "args": [213]}
+{"fn": "fileTypeNames", "args": [214]}
+{"fn": "fileTypeNames", "args": [215]}
+{"fn": "fileTypeNames", "args": [216]}
+{"fn": "fileTypeNames", "args": [217]}
+{"fn": "fileTypeNames", "args": [218]}
+{"fn": "fileTypeNames", "args": [219]}
+{"fn": "fileTypeNames", "args": [220]}
+{"fn": "fileTypeNames", "args": [221]}
+{"fn": "fileTypeNames", "args": [222]}
+{"fn": "fileTypeNames", "args": [223]}
+{"fn": "fileTypeNames", "args": [224]}
+{"fn": "fileTypeNames", "args": [225]}
+{"fn": "fileTypeNames", "args": [226]}
+{"fn": "fileTypeNames", "args": [227]}
+{"fn": "fileTypeNames", "args": [228]}
+{"fn": "fileTypeNames", "args": [229]}
+{"fn": "fileTypeNames", "args": [230]}
+{"fn": "fileTypeNames", "args": [231]}
+{"fn": "fileTypeNames", "args": [232]}
+{"fn": "fileTypeNames", "args": [233]}
+{"fn": "fileTypeNames", "args": [234]}
+{"fn": "fileTypeNames", "args": [235]}
+{"fn": "fileTypeNames", "args": [236]}
+{"fn": "fileTypeNames", "args": [237]}
+{"fn": "fileTypeNames", "args": [238]}
+{"fn": "fileTypeNames", "args": [239]}
+{"fn": "fileTypeNames", "args": [240]}
+{"fn": "fileTypeNames", "args": [241]}
+{"fn": "fileTypeNames", "args": [242]}
+{"fn": "fileTypeNames", "args": [243]}
+{"fn": "fileTypeNames", "args": [244]}
+{"fn": "fileTypeNames", "args": [245]}
+{"fn": "fileTypeNames", "args": [246]}
+{"fn": "fileTypeNames", "args": [247]}
+{"fn": "fileTypeNames", "args": [248]}
+{"fn": "fileTypeNames", "args": [249]}
+{"fn": "fileTypeNames", "args": [250]}
+{"fn": "fileTypeNames", "args": [251]}
+{"fn": "fileTypeNames", "args": [252]}
+{"fn": "fileTypeNames", "args": [253]}
+{"fn": "fileTypeNames", "args": [254]}
+{"fn": "fileTypeNames", "args": [255]}
+{"fn": "fileTypeNames", "args": [2147483647]}
+{"fn": "fileTypeNames", "args": [-1]}
+{"fn": "fileTypeNames", "args": [-2147483648]}
+{"fn": "fileTypeNames", "args": [256]}
+{"fn": "fileTypeNames", "args": [1023]}
+{"fn": "fileTypeOfMode", "args": [0]}
+{"fn": "fileTypeOfMode", "args": [65536]}
+{"fn": "fileTypeOfMode", "args": [420]}
+{"fn": "fileTypeOfMode", "args": [65956]}
+{"fn": "fileTypeOfMode", "args": [4095]}
+{"fn": "fileTypeOfMode", "args": [69631]}
+{"fn": "fileTypeOfMode", "args": [4096]}
+{"fn": "fileTypeOfMode", "args": [69632]}
+{"fn": "fileTypeOfMode", "args": [4516]}
+{"fn": "fileTypeOfMode", "args": [70052]}
+{"fn": "fileTypeOfMode", "args": [8191]}
+{"fn": "fileTypeOfMode", "args": [73727]}
+{"fn": "fileTypeOfMode", "args": [8192]}
+{"fn": "fileTypeOfMode", "args": [73728]}
+{"fn": "fileTypeOfMode", "args": [8612]}
+{"fn": "fileTypeOfMode", "args": [74148]}
+{"fn": "fileTypeOfMode", "args": [12287]}
+{"fn": "fileTypeOfMode", "args": [77823]}
+{"fn": "fileTypeOfMode", "args": [12288]}
+{"fn": "fileTypeOfMode", "args": [77824]}
+{"fn": "fileTypeOfMode", "args": [12708]}
+{"fn": "fileTypeOfMode", "args": [78244]}
+{"fn": "fileTypeOfMode", "args": [16383]}
+{"fn": "fileTypeOfMode", "args": [81919]}
+{"fn": "fileTypeOfMode", "args": [16384]}
+{"fn": "fileTypeOfMode", "args": [81920]}
+{"fn": "fileTypeOfMode", "args": [16804]}
+{"fn": "fileTypeOfMode", "args": [82340]}
+{"fn": "fileTypeOfMode", "args": [20479]}
+{"fn": "fileTypeOfMode", "args": [86015]}
+{"fn": "fileTypeOfMode", "args": [20480]}
+{"fn": "fileTypeOfMode", "args": [86016]}
+{"fn": "fileTypeOfMode", "args": [20900]}
+{"fn": "fileTypeOfMode", "args": [86436]}
+{"fn": "fileTypeOfMode", "args": [24575]}
+{"fn": "fileTypeOfMode", "args": [90111]}
+{"fn": "fileTypeOfMode", "args": [24576]}
+{"fn": "fileTypeOfMode", "args": [90112]}
+{"fn": "fileTypeOfMode", "args": [24996]}
+{"fn": "fileTypeOfMode", "args": [90532]}
+{"fn": "fileTypeOfMode", "args": [28671]}
+{"fn": "fileTypeOfMode", "args": [94207]}
+{"fn": "fileTypeOfMode", "args": [28672]}
+{"fn": "fileTypeOfMode", "args": [94208]}
+{"fn": "fileTypeOfMode", "args": [29092]}
+{"fn": "fileTypeOfMode", "args": [94628]}
+{"fn": "fileTypeOfMode", "args": [32767]}
+{"fn": "fileTypeOfMode", "args": [98303]}
+{"fn": "fileTypeOfMode", "args": [32768]}
+{"fn": "fileTypeOfMode", "args": [98304]}
+{"fn": "fileTypeOfMode", "args": [33188]}
+{"fn": "fileTypeOfMode", "args": [98724]}
+{"fn": "fileTypeOfMode", "args": [36863]}
+{"fn": "fileTypeOfMode", "args": [102399]}
+{"fn": "fileTypeOfMode", "args": [36864]}
+{"fn": "fileTypeOfMode", "args": [102400]}
+{"fn": "fileTypeOfMode", "args": [37284]}
+{"fn": "fileTypeOfMode", "args": [102820]}
+{"fn": "fileTypeOfMode", "args": [40959]}
+{"fn": "fileTypeOfMode", "args": [106495]}
+{"fn": "fileTypeOfMode", "args": [40960]}
+{"fn": "fileTypeOfMode", "args": [106496]}
+{"fn": "fileTypeOfMode", "args": [41380]}
+{"fn": "fileTypeOfMode", "args": [106916]}
+{"fn": "fileTypeOfMode", "args": [45055]}
+{"fn": "fileTypeOfMode", "args": [110591]}
+{"fn": "fileTypeOfMode", "args": [45056]}
+{"fn": "fileTypeOfMode", "args": [110592]}
+{"fn": "fileTypeOfMode", "args": [45476]}
+{"fn": "fileTypeOfMode", "args": [111012]}
+{"fn": "fileTypeOfMode", "args": [49151]}
+{"fn": "fileTypeOfMode", "args": [114687]}
+{"fn": "fileTypeOfMode", "args": [49152]}
+{"fn": "fileTypeOfMode", "args": [114688]}
+{"fn": "fileTypeOfMode", "args": [49572]}
+{"fn": "fileTypeOfMode", "args": [115108]}
+{"fn": "fileTypeOfMode", "args": [53247]}
+{"fn": "fileTypeOfMode", "args": [118783]}
+{"fn": "fileTypeOfMode", "args": [53248]}
+{"fn": "fileTypeOfMode", "args": [118784]}
+{"fn": "fileTypeOfMode", "args": [53668]}
+{"fn": "fileTypeOfMode", "args": [119204]}
+{"fn": "fileTypeOfMode", "args": [57343]}
+{"fn": "fileTypeOfMode", "args": [122879]}
+{"fn": "fileTypeOfMode", "args": [57344]}
+{"fn": "fileTypeOfMode", "args": [122880]}
+{"fn": "fileTypeOfMode", "args": [57764]}
+{"fn": "fileTypeOfMode", "args": [123300]}
+{"fn": "fileTypeOfMode", "args": [61439]}
+{"fn": "fileTypeOfMode", "args": [126975]}
+{"fn": "fileTypeOfMode", "args": [61440]}
+{"fn": "fileTypeOfMode", "args": [126976]}
+{"fn": "fileTypeOfMode", "args": [61860]}
+{"fn": "fileTypeOfMode", "args": [127396]}
+{"fn": "fileTypeOfMode", "args": [65535]}
+{"fn": "fileTypeOfMode", "args": [131071]}
