@@ -55,7 +55,7 @@ pub(crate) fn text_argument(env: &mut JNIEnv, text: &JString) -> Result<String, 
     read_java_string(env, text)
 }
 
-fn new_string(env: &mut JNIEnv, text: &str) -> Result<jstring, String> {
+pub(crate) fn new_string(env: &mut JNIEnv, text: &str) -> Result<jstring, String> {
     env.new_string(text)
         .map(JString::into_raw)
         .map_err(|error| error.to_string())

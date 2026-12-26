@@ -4,8 +4,8 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.logger.Logger;
-import com.termux.shared.data.DataUtils;
 import com.termux.shared.settings.properties.SharedProperties;
 import com.termux.shared.settings.properties.SharedPropertiesParser;
 import com.termux.shared.termux.TermuxConstants;
@@ -224,14 +224,11 @@ public abstract class TermuxSharedProperties {
         properties.remove(TermuxPropertyConstants.KEY_USE_BLACK_UI);
 
         // If KEY_NIGHT_MODE is not set
-        if (properties.getProperty(TermuxPropertyConstants.KEY_NIGHT_MODE) == null) {
-            Boolean useBlackUI = SharedProperties.getBooleanValueForStringValue(useBlackUIStringValue);
-            if (useBlackUI != null) {
-                String termuxAppTheme = useBlackUI ? TermuxPropertyConstants.IVALUE_NIGHT_MODE_TRUE :
-                    TermuxPropertyConstants.IVALUE_NIGHT_MODE_FALSE;
-                Logger.logWarn(LOG_TAG, "Replacing deprecated property " + TermuxPropertyConstants.KEY_USE_BLACK_UI + "=" + useBlackUI + " with " + TermuxPropertyConstants.KEY_NIGHT_MODE + "=" + termuxAppTheme);
-                properties.put(TermuxPropertyConstants.KEY_NIGHT_MODE, termuxAppTheme);
-            }
+        String nightMode = SettingsJni.nightModeForBlackUi(SharedProperties.toLowerCase(useBlackUIStringValue),
+            properties.getProperty(TermuxPropertyConstants.KEY_NIGHT_MODE) != null);
+        if (nightMode != null) {
+            Logger.logWarn(LOG_TAG, "Replacing deprecated property " + TermuxPropertyConstants.KEY_USE_BLACK_UI + "=" + nightMode + " with " + TermuxPropertyConstants.KEY_NIGHT_MODE + "=" + nightMode);
+            properties.put(TermuxPropertyConstants.KEY_NIGHT_MODE, nightMode);
         }
 
         return properties;
@@ -250,73 +247,26 @@ public abstract class TermuxSharedProperties {
      */
     public static Object getInternalTermuxPropertyValueFromValue(Context context, String key, String value) {
         if (key == null) return null;
-        /*
-          For keys where a MAP_* is checked by respective functions. Note that value to this function
-          would actually be the key for the MAP_*:
-          - If the value is currently null, then searching MAP_* should also return null and internal default value will be used.
-          - If the value is not null and does not exist in MAP_*, then internal default value will be used.
-          - If the value is not null and does exist in MAP_*, then internal value returned by map will be used.
-         */
-        switch (key) {
-            /* int */
-            case TermuxPropertyConstants.KEY_BELL_BEHAVIOUR:
-                return (int) getBellBehaviourInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT:
-                return (int) getDeleteTMPDIRFilesOlderThanXDaysOnExitInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_TERMINAL_CURSOR_BLINK_RATE:
-                return (int) getTerminalCursorBlinkRateInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_TERMINAL_CURSOR_STYLE:
-                return (int) getTerminalCursorStyleInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_TERMINAL_MARGIN_HORIZONTAL:
-                return (int) getTerminalMarginHorizontalInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_TERMINAL_MARGIN_VERTICAL:
-                return (int) getTerminalMarginVerticalInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_TERMINAL_TRANSCRIPT_ROWS:
-                return (int) getTerminalTranscriptRowsInternalPropertyValueFromValue(value);
 
-            /* float */
-            case TermuxPropertyConstants.KEY_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR:
-                return (float) getTerminalToolbarHeightScaleFactorInternalPropertyValueFromValue(value);
+        String[] result = SettingsJni.interpretProperty(key, value, SharedProperties.toLowerCase(value),
+            TermuxPropertyConstants.DEFAULT_IVALUE_DEFAULT_WORKING_DIRECTORY);
+        if (result.length > 2) Logger.logError(LOG_TAG, result[2]);
 
-            /* Integer (may be null) */
-            case TermuxPropertyConstants.KEY_SHORTCUT_CREATE_SESSION:
-            case TermuxPropertyConstants.KEY_SHORTCUT_NEXT_SESSION:
-            case TermuxPropertyConstants.KEY_SHORTCUT_PREVIOUS_SESSION:
-            case TermuxPropertyConstants.KEY_SHORTCUT_RENAME_SESSION:
-                return (Integer) getCodePointForSessionShortcuts(key, value);
-
-            /* String (may be null) */
-            case TermuxPropertyConstants.KEY_BACK_KEY_BEHAVIOUR:
-                return (String) getBackKeyBehaviourInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_DEFAULT_WORKING_DIRECTORY:
-                return (String) getDefaultWorkingDirectoryInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_EXTRA_KEYS:
-                return (String) getExtraKeysInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_EXTRA_KEYS_STYLE:
-                return (String) getExtraKeysStyleInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_NIGHT_MODE:
-                return (String) getNightModeInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_SOFT_KEYBOARD_TOGGLE_BEHAVIOUR:
-                return (String) getSoftKeyboardToggleBehaviourInternalPropertyValueFromValue(value);
-            case TermuxPropertyConstants.KEY_VOLUME_KEYS_BEHAVIOUR:
-                return (String) getVolumeKeysBehaviourInternalPropertyValueFromValue(value);
-
+        switch (result[0]) {
+            case "boolean":
+                return Boolean.valueOf(result[1]);
+            case "int":
+                return Integer.valueOf(result[1]);
+            case "float":
+                return Float.valueOf(result[1]);
+            case "string":
+                return result[1];
+            case "null":
+                return null;
+            case "input": // The String object as is (may be null)
+                return value;
             default:
-                // default false boolean behaviour
-                if (TermuxPropertyConstants.TERMUX_DEFAULT_FALSE_BOOLEAN_BEHAVIOUR_PROPERTIES_LIST.contains(key))
-                    return (boolean) SharedProperties.getBooleanValueForStringValue(key, value, false, true, LOG_TAG);
-                // default true boolean behaviour
-                if (TermuxPropertyConstants.TERMUX_DEFAULT_TRUE_BOOLEAN_BEHAVIOUR_PROPERTIES_LIST.contains(key))
-                    return (boolean) SharedProperties.getBooleanValueForStringValue(key, value, true, true, LOG_TAG);
-                // default inverted false boolean behaviour
-                //else if (TermuxPropertyConstants.TERMUX_DEFAULT_INVERETED_FALSE_BOOLEAN_BEHAVIOUR_PROPERTIES_LIST.contains(key))
-                //    return (boolean) SharedProperties.getInvertedBooleanValueForStringValue(key, value, false, true, LOG_TAG);
-                // default inverted true boolean behaviour
-                // else if (TermuxPropertyConstants.TERMUX_DEFAULT_INVERETED_TRUE_BOOLEAN_BEHAVIOUR_PROPERTIES_LIST.contains(key))
-                //    return (boolean) SharedProperties.getInvertedBooleanValueForStringValue(key, value, true, true, LOG_TAG);
-                // just use String object as is (may be null)
-                else
-                    return value;
+                throw new IllegalStateException("Unknown type " + result[0] + " of property " + key);
         }
     }
 
@@ -333,7 +283,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getBellBehaviourInternalPropertyValueFromValue(String value) {
-        return (int) SharedProperties.getDefaultIfNotInMap(TermuxPropertyConstants.KEY_BELL_BEHAVIOUR, TermuxPropertyConstants.MAP_BELL_BEHAVIOUR, SharedProperties.toLowerCase(value), TermuxPropertyConstants.DEFAULT_IVALUE_BELL_BEHAVIOUR, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_BELL_BEHAVIOUR, value);
     }
 
     /**
@@ -346,12 +296,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getDeleteTMPDIRFilesOlderThanXDaysOnExitInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNotInRange(TermuxPropertyConstants.KEY_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT,
-            DataUtils.getIntFromString(value, TermuxPropertyConstants.DEFAULT_IVALUE_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT),
-            TermuxPropertyConstants.DEFAULT_IVALUE_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT,
-            TermuxPropertyConstants.IVALUE_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT_MIN,
-            TermuxPropertyConstants.IVALUE_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT_MAX,
-            true, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_DELETE_TMPDIR_FILES_OLDER_THAN_X_DAYS_ON_EXIT, value);
     }
 
     /**
@@ -364,12 +309,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getTerminalCursorBlinkRateInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNotInRange(TermuxPropertyConstants.KEY_TERMINAL_CURSOR_BLINK_RATE,
-            DataUtils.getIntFromString(value, TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_CURSOR_BLINK_RATE),
-            TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_CURSOR_BLINK_RATE,
-            TermuxPropertyConstants.IVALUE_TERMINAL_CURSOR_BLINK_RATE_MIN,
-            TermuxPropertyConstants.IVALUE_TERMINAL_CURSOR_BLINK_RATE_MAX,
-            true, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_TERMINAL_CURSOR_BLINK_RATE, value);
     }
 
     /**
@@ -381,7 +321,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getTerminalCursorStyleInternalPropertyValueFromValue(String value) {
-        return (int) SharedProperties.getDefaultIfNotInMap(TermuxPropertyConstants.KEY_TERMINAL_CURSOR_STYLE, TermuxPropertyConstants.MAP_TERMINAL_CURSOR_STYLE, SharedProperties.toLowerCase(value), TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_CURSOR_STYLE, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_TERMINAL_CURSOR_STYLE, value);
     }
 
     /**
@@ -394,12 +334,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getTerminalMarginHorizontalInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNotInRange(TermuxPropertyConstants.KEY_TERMINAL_MARGIN_HORIZONTAL,
-            DataUtils.getIntFromString(value, TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_MARGIN_HORIZONTAL),
-            TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_MARGIN_HORIZONTAL,
-            TermuxPropertyConstants.IVALUE_TERMINAL_MARGIN_HORIZONTAL_MIN,
-            TermuxPropertyConstants.IVALUE_TERMINAL_MARGIN_HORIZONTAL_MAX,
-            true, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_TERMINAL_MARGIN_HORIZONTAL, value);
     }
 
     /**
@@ -412,12 +347,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getTerminalMarginVerticalInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNotInRange(TermuxPropertyConstants.KEY_TERMINAL_MARGIN_VERTICAL,
-            DataUtils.getIntFromString(value, TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_MARGIN_VERTICAL),
-            TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_MARGIN_VERTICAL,
-            TermuxPropertyConstants.IVALUE_TERMINAL_MARGIN_VERTICAL_MIN,
-            TermuxPropertyConstants.IVALUE_TERMINAL_MARGIN_VERTICAL_MAX,
-            true, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_TERMINAL_MARGIN_VERTICAL, value);
     }
 
     /**
@@ -430,12 +360,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static int getTerminalTranscriptRowsInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNotInRange(TermuxPropertyConstants.KEY_TERMINAL_TRANSCRIPT_ROWS,
-            DataUtils.getIntFromString(value, TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_TRANSCRIPT_ROWS),
-            TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_TRANSCRIPT_ROWS,
-            TermuxPropertyConstants.IVALUE_TERMINAL_TRANSCRIPT_ROWS_MIN,
-            TermuxPropertyConstants.IVALUE_TERMINAL_TRANSCRIPT_ROWS_MAX,
-            true, true, LOG_TAG);
+        return (int) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_TERMINAL_TRANSCRIPT_ROWS, value);
     }
 
     /**
@@ -448,12 +373,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static float getTerminalToolbarHeightScaleFactorInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNotInRange(TermuxPropertyConstants.KEY_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR,
-            DataUtils.getFloatFromString(value, TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR),
-            TermuxPropertyConstants.DEFAULT_IVALUE_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR,
-            TermuxPropertyConstants.IVALUE_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR_MIN,
-            TermuxPropertyConstants.IVALUE_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR_MAX,
-            true, true, LOG_TAG);
+        return (float) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_TERMINAL_TOOLBAR_HEIGHT_SCALE_FACTOR, value);
     }
 
     /**
@@ -467,25 +387,13 @@ public abstract class TermuxSharedProperties {
     public static Integer getCodePointForSessionShortcuts(String key, String value) {
         if (key == null) return null;
         if (value == null) return null;
-        String[] parts = value.toLowerCase().trim().split("\\+");
-        String input = parts.length == 2 ? parts[1].trim() : null;
-        if (!(parts.length == 2 && parts[0].trim().equals("ctrl")) || input.isEmpty() || input.length() > 2) {
-            Logger.logError(LOG_TAG, "Keyboard shortcut '" + key + "' is not Ctrl+<something>");
-            return null;
-        }
 
-        char c = input.charAt(0);
-        int codePoint = c;
-        if (Character.isLowSurrogate(c)) {
-            if (input.length() != 2 || Character.isHighSurrogate(input.charAt(1))) {
-                Logger.logError(LOG_TAG, "Keyboard shortcut '" + key + "' is not Ctrl+<something>");
-                return null;
-            } else {
-                codePoint = Character.toCodePoint(input.charAt(1), c);
-            }
-        }
-
-        return codePoint;
+        // All shortcuts are read the same way, but the caller can use a key of its own.
+        String[] result = SettingsJni.interpretProperty(TermuxPropertyConstants.KEY_SHORTCUT_CREATE_SESSION, value,
+            SharedProperties.toLowerCase(value), TermuxPropertyConstants.DEFAULT_IVALUE_DEFAULT_WORKING_DIRECTORY);
+        if (result[0].equals("int")) return Integer.valueOf(result[1]);
+        Logger.logError(LOG_TAG, "Keyboard shortcut '" + key + "' is not Ctrl+<something>");
+        return null;
     }
 
     /**
@@ -495,7 +403,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getBackKeyBehaviourInternalPropertyValueFromValue(String value) {
-        return (String) SharedProperties.getDefaultIfNotInMap(TermuxPropertyConstants.KEY_BACK_KEY_BEHAVIOUR, TermuxPropertyConstants.MAP_BACK_KEY_BEHAVIOUR, SharedProperties.toLowerCase(value), TermuxPropertyConstants.DEFAULT_IVALUE_BACK_KEY_BEHAVIOUR, true, LOG_TAG);
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_BACK_KEY_BEHAVIOUR, value);
     }
 
     /**
@@ -506,16 +414,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getDefaultWorkingDirectoryInternalPropertyValueFromValue(String path) {
-        if (path == null || path.isEmpty()) return TermuxPropertyConstants.DEFAULT_IVALUE_DEFAULT_WORKING_DIRECTORY;
-        File workDir = new File(path);
-        if (!workDir.exists() || !workDir.isDirectory() || !workDir.canRead()) {
-            // Fallback to default directory if user configured working directory does not exist,
-            // is not a directory or is not readable.
-            Logger.logError(LOG_TAG, "The path \"" + path + "\" for the key \"" + TermuxPropertyConstants.KEY_DEFAULT_WORKING_DIRECTORY + "\" does not exist, is not a directory or is not readable. Using default value \"" + TermuxPropertyConstants.DEFAULT_IVALUE_DEFAULT_WORKING_DIRECTORY + "\" instead.");
-            return TermuxPropertyConstants.DEFAULT_IVALUE_DEFAULT_WORKING_DIRECTORY;
-        } else {
-            return path;
-        }
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_DEFAULT_WORKING_DIRECTORY, path);
     }
 
     /**
@@ -525,7 +424,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getExtraKeysInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNullOrEmpty(value, TermuxPropertyConstants.DEFAULT_IVALUE_EXTRA_KEYS);
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_EXTRA_KEYS, value);
     }
 
     /**
@@ -535,7 +434,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getExtraKeysStyleInternalPropertyValueFromValue(String value) {
-        return SharedProperties.getDefaultIfNullOrEmpty(value, TermuxPropertyConstants.DEFAULT_IVALUE_EXTRA_KEYS_STYLE);
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_EXTRA_KEYS_STYLE, value);
     }
 
     /**
@@ -545,9 +444,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getNightModeInternalPropertyValueFromValue(String value) {
-        return (String) SharedProperties.getDefaultIfNotInMap(TermuxPropertyConstants.KEY_NIGHT_MODE,
-            TermuxPropertyConstants.MAP_NIGHT_MODE, SharedProperties.toLowerCase(value),
-            TermuxPropertyConstants.DEFAULT_IVALUE_NIGHT_MODE, true, LOG_TAG);
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_NIGHT_MODE, value);
     }
 
     /**
@@ -557,7 +454,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getSoftKeyboardToggleBehaviourInternalPropertyValueFromValue(String value) {
-        return (String) SharedProperties.getDefaultIfNotInMap(TermuxPropertyConstants.KEY_SOFT_KEYBOARD_TOGGLE_BEHAVIOUR, TermuxPropertyConstants.MAP_SOFT_KEYBOARD_TOGGLE_BEHAVIOUR, SharedProperties.toLowerCase(value), TermuxPropertyConstants.DEFAULT_IVALUE_SOFT_KEYBOARD_TOGGLE_BEHAVIOUR, true, LOG_TAG);
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_SOFT_KEYBOARD_TOGGLE_BEHAVIOUR, value);
     }
 
     /**
@@ -567,7 +464,7 @@ public abstract class TermuxSharedProperties {
      * @return Returns the internal value for value.
      */
     public static String getVolumeKeysBehaviourInternalPropertyValueFromValue(String value) {
-        return (String) SharedProperties.getDefaultIfNotInMap(TermuxPropertyConstants.KEY_VOLUME_KEYS_BEHAVIOUR, TermuxPropertyConstants.MAP_VOLUME_KEYS_BEHAVIOUR, SharedProperties.toLowerCase(value), TermuxPropertyConstants.DEFAULT_IVALUE_VOLUME_KEYS_BEHAVIOUR, true, LOG_TAG);
+        return (String) getInternalTermuxPropertyValueFromValue(null, TermuxPropertyConstants.KEY_VOLUME_KEYS_BEHAVIOUR, value);
     }
 
 

@@ -50,3 +50,18 @@ Status: accepted (2026-12-26)
   than the cost of a JNI call.
 - Methods that take a `Bundle`, a `URL`, a generic type or the logger.
 - `WcWidth`: called for every character, so a JNI call costs more than its work.
+
+## ADR-008: Settings are interpreted in Rust, stored by Android
+Status: accepted (2026-12-26)
+Context: `termux.properties` has its own format, defaults and error messages.
+`SharedPreferences` belongs to Android and is shared with the plugin apps.
+Decision: Rust reads the properties and decides on values and messages. Java
+passes in the text and logs. `SharedPreferences` stays in Java.
+- Letter case depends on the locale of the user (Turkish `I`), so Java passes
+  the lower case text along.
+- The format follows Android 16, whose `Properties` treats all of
+  `Character.isWhitespace()` as blank, unlike a desktop JVM. Older versions of
+  Android may differ in malformed or unusual files.
+- Defaults and ranges exist in Rust and as public Java constants.
+  `TermuxPropertiesTest` fails if they drift apart.
+- Unit tests on a computer load a `libtermux` that Gradle builds for it.

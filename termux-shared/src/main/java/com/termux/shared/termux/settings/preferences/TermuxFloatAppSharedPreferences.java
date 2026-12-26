@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.termux.shared.data.DataUtils;
+import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.android.PackageUtils;
 import com.termux.shared.settings.preferences.AppSharedPreferences;
@@ -125,12 +126,7 @@ public class TermuxFloatAppSharedPreferences extends AppSharedPreferences {
     }
 
     public void changeFontSize(boolean increase) {
-        int fontSize = getFontSize();
-
-        fontSize += (increase ? 1 : -1) * 2;
-        fontSize = Math.max(MIN_FONTSIZE, Math.min(fontSize, MAX_FONTSIZE));
-
-        setFontSize(fontSize);
+        setFontSize(SettingsJni.changedFontSize(getFontSize(), increase, MIN_FONTSIZE, MAX_FONTSIZE));
     }
 
 

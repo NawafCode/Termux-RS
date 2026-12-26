@@ -11,7 +11,9 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.file.filesystem.FilePermission;
 import com.termux.shared.file.filesystem.FilePermissions;
+import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.net.url.UrlUtils;
+import com.termux.shared.settings.properties.SharedProperties;
 import com.termux.shared.shell.ArgumentTokenizer;
 import com.termux.terminal.KeyHandler;
 
@@ -21,12 +23,17 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Properties;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Replays what the replaced Java code answered on Android, as recorded by
@@ -35,6 +42,9 @@ import java.util.Set;
  */
 @RunWith(AndroidJUnit4.class)
 public class RustPortCasesTest {
+
+    /** Returned for a recorded call that the public classes cannot be asked to make. */
+    private static final Object SKIPPED = new Object();
 
     private interface Call {
         Object run(String function, JSONArray arguments) throws Exception;
@@ -54,7 +64,9 @@ public class RustPortCasesTest {
                     : String.valueOf(recorded.get("ok"));
                 String actual;
                 try {
-                    actual = String.valueOf(call.run(recorded.getString("fn"), recorded.getJSONArray("args")));
+                    Object result = call.run(recorded.getString("fn"), recorded.getJSONArray("args"));
+                    if (result == SKIPPED) continue;
+                    actual = String.valueOf(result);
                 } catch (RuntimeException e) {
                     actual = e.getClass().getSimpleName() + ": " + e.getMessage();
                 }
@@ -140,6 +152,69 @@ public class RustPortCasesTest {
         assertEquals(3, DataUtils.getIntFromString(null, 3));
         assertEquals(1.5f, DataUtils.getFloatFromString(null, 1.5f), 0);
         assertThrows(NullPointerException.class, () -> DataUtils.bytesToHex(null));
+    }
+
+    @Test
+    public void properties() throws Exception {
+        File file = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(), "cases.properties");
+        int[] interpreted = {0};
+        replay("properties-rs", (function, arguments) -> {
+            switch (function) {
+                case "parseProperties":
+                    writeText(file, arguments.getString(0));
+                    Properties properties = SharedProperties.getPropertiesFromFile(null, file, null);
+                    // The class logs the error and returns null.
+                    if (properties == null) throw new IllegalArgumentException("Malformed \\uxxxx encoding.");
+                    JSONArray entries = new JSONArray();
+                    for (String key : new TreeSet<>(properties.stringPropertyNames()))
+                        entries.put(key).put(properties.getProperty(key));
+                    return entries;
+                case "nightModeForBlackUi":
+                    String mode = SettingsJni.nightModeForBlackUi(arguments.getString(0), arguments.getBoolean(1));
+                    return mode == null ? JSONObject.NULL : mode;
+                case "interpretProperty":
+                    String key = arguments.getString(0);
+                    String value = arguments.isNull(1) ? null : arguments.getString(1);
+                    String lowerCase = arguments.isNull(2) ? null : arguments.getString(2);
+                    if (!isConsistent(arguments, value)) return SKIPPED;
+                    interpreted[0]++;
+                    return new JSONArray(SettingsJni.interpretProperty(key, value, lowerCase, arguments.getString(5)));
+                default:
+                    throw new AssertionError(function);
+            }
+        });
+        assertTrue(file.delete());
+        assertTrue("Only " + interpreted[0] + " values compared", interpreted[0] > 450);
+    }
+
+    private static void writeText(File file, String text) throws IOException {
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    /**
+     * Whether the recorded numbers and directory are what the library finds out from the value.
+     * rust-anything also generates arguments that do not belong together.
+     */
+    private static boolean isConsistent(JSONArray arguments, String value) throws Exception {
+        boolean directory = arguments.getString(0).equals("default-working-directory")
+            && value != null && new File(value).isDirectory() && new File(value).canRead();
+        if (arguments.getBoolean(6) != directory && arguments.getString(0).equals("default-working-directory")) return false;
+
+        int first = DataUtils.getIntFromString(value, 1), second = DataUtils.getIntFromString(value, 2);
+        if (arguments.isNull(3) ? first == second : first != second || first != arguments.getInt(3)) return false;
+        float firstFloat = DataUtils.getFloatFromString(value, 1), secondFloat = DataUtils.getFloatFromString(value, 2);
+        boolean isFloat = Float.compare(firstFloat, secondFloat) == 0;
+        if (arguments.isNull(4)) return !isFloat;
+        return isFloat && Float.compare(firstFloat, floatArgument(arguments.get(4))) == 0;
+    }
+
+    @Test
+    public void preferences() throws Exception {
+        replay("preferences-rs", (function, arguments) -> function.equals("changedFontSize")
+            ? SettingsJni.changedFontSize(arguments.getInt(0), arguments.getBoolean(1), arguments.getInt(2), arguments.getInt(3))
+            : new JSONArray(SettingsJni.defaultFontSizes(floatArgument(arguments.get(0)))));
     }
 
     /** NaN, the infinities and negative zero are recorded as {@code {"$num": "NaN"}}. */

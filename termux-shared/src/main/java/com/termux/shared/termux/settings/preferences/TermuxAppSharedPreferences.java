@@ -10,6 +10,7 @@ import com.termux.shared.android.PackageUtils;
 import com.termux.shared.settings.preferences.AppSharedPreferences;
 import com.termux.shared.settings.preferences.SharedPreferenceUtils;
 import com.termux.shared.termux.TermuxConstants;
+import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.termux.TermuxUtils;
@@ -124,23 +125,7 @@ public class TermuxAppSharedPreferences extends AppSharedPreferences {
 
     public static int[] getDefaultFontSizes(Context context) {
         float dipInPixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, context.getResources().getDisplayMetrics());
-
-        int[] sizes = new int[3];
-
-        // This is a bit arbitrary and sub-optimal. We want to give a sensible default for minimum font size
-        // to prevent invisible text due to zoom be mistake:
-        sizes[1] = (int) (4f * dipInPixels); // min
-
-        // http://www.google.com/design/spec/style/typography.html#typography-line-height
-        int defaultFontSize = Math.round(12 * dipInPixels);
-        // Make it divisible by 2 since that is the minimal adjustment step:
-        if (defaultFontSize % 2 == 1) defaultFontSize--;
-
-        sizes[0] = defaultFontSize; // default
-
-        sizes[2] = 256; // max
-
-        return sizes;
+        return SettingsJni.defaultFontSizes(dipInPixels);
     }
 
     public void setFontVariables(Context context) {
@@ -161,12 +146,7 @@ public class TermuxAppSharedPreferences extends AppSharedPreferences {
     }
 
     public void changeFontSize(boolean increase) {
-        int fontSize = getFontSize();
-
-        fontSize += (increase ? 1 : -1) * 2;
-        fontSize = Math.max(MIN_FONTSIZE, Math.min(fontSize, MAX_FONTSIZE));
-
-        setFontSize(fontSize);
+        setFontSize(SettingsJni.changedFontSize(getFontSize(), increase, MIN_FONTSIZE, MAX_FONTSIZE));
     }
 
 

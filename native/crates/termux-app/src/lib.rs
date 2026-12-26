@@ -1,0 +1,16 @@
+//! App logic of Termux.
+//!
+//! Like `termux-core`, this crate does not depend on Android. What the app
+//! needs from the system is passed in by `termux-jni`.
+
+pub mod files;
+pub mod settings;
+
+// Ported from Java and verified with rust-anything, see `rust/MAP.md`.
+
+/// Calculations on preferences. Android keeps the preferences themselves.
+#[path = "../../../../rust/preferences-rs/src/port.rs"]
+pub mod preferences;
+/// The format of `termux.properties` and the meaning of its keys.
+#[path = "../../../../rust/properties-rs/src/port.rs"]
+pub mod properties;

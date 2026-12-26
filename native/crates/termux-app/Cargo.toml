@@ -1,0 +1,11 @@
+[package]
+name = "termux-app"
+description = "App logic of Termux: settings, without any Android dependency"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc = "0.2"
+termux-core = { path = "../termux-core" }

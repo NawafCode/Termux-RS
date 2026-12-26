@@ -15,7 +15,7 @@ pub fn get_float_from_string(value: String, def: f64) -> Result<f64, String> {
 
 /// `Float.parseFloat`, which differs from Rust in spaces, suffixes, the names
 /// of the special values and hexadecimal numbers.
-fn parse_float(text: &str) -> Option<f32> {
+pub fn parse_float(text: &str) -> Option<f32> {
     let (negative, number) = split_sign(text.trim_matches(|c| c <= ' '));
     let digits = number.strip_suffix(['f', 'F', 'd', 'D']).unwrap_or(number);
     let magnitude = if number == "NaN" {
@@ -78,7 +78,7 @@ pub fn get_int_from_string(value: String, def: i64) -> Result<i64, String> {
 }
 
 /// `Integer.parseInt`, which takes the decimal digits of every script.
-fn parse_int(text: &str) -> Option<i32> {
+pub fn parse_int(text: &str) -> Option<i32> {
     let (negative, digits) = split_sign(text);
     if digits.is_empty() {
         return None;

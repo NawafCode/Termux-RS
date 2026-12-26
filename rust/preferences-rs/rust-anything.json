@@ -1,0 +1,77 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/PreferencesReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "preferences-rs",
+  "exports": [
+    {
+      "name": "defaultFontSizes",
+      "file": "src/main/java/reference/PreferencesReference.java",
+      "line": 11,
+      "params": [
+        {
+          "name": "dipInPixels",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int[]",
+      "prototype": "reference.PreferencesReference.defaultFontSizes(float dipInPixels)"
+    },
+    {
+      "name": "changedFontSize",
+      "file": "src/main/java/reference/PreferencesReference.java",
+      "line": 31,
+      "params": [
+        {
+          "name": "fontSize",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "increase",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "min",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "max",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.PreferencesReference.changedFontSize(int fontSize, boolean increase, int min, int max)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

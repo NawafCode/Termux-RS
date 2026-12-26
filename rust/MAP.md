@@ -10,7 +10,7 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 | 0 | Baseline and contracts | done 2026-12-26 |
 | 1 | Local sockets and bootstrap: no C or C++ left | done 2026-12-26 |
 | 2 | Pure logic with rust-anything | done 2026-12-26, see [Phase 2](#phase-2) |
-| 3 | App logic and services (`termux-app` crate) | open |
+| 3 | App logic and services (`termux-app` crate) | in progress, see [Phase 3](#phase-3) |
 | 4 | UI prototype with Slint, then a go/no-go decision | open |
 | 5 | UI port behind a switch | open |
 | 6 | Cut-over and removal of unused Java | open |
@@ -31,6 +31,26 @@ The Java classes keep their API and call the port through JNI
 
 Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 `UrlUtils.getUrl`, `getUrlPart` and `joinUrl`, and `WcWidth`.
+
+## Phase 3
+
+| Step | Content | State |
+|---|---|---|
+| 1a | `termux.properties` and preferences | done 2026-12-26 |
+| 1b | Errors and log | open |
+| 2 | `FileUtils` and `file/filesystem` | open |
+| 3 | Shell environment, `ExecutionCommand`, `AppShell`, `ResultSender` | open |
+| 4 | `am` sockets, `TermuxInstaller` | open |
+| 5 | Services, receivers, `TermuxDocumentsProvider` | open |
+
+| Java | Crate | Module in `termux_app` |
+|---|---|---|
+| `SharedProperties.getPropertiesFromFile` (format), `TermuxSharedProperties` (values, defaults, error messages) | `properties-rs` | `properties`, `settings` |
+| `getDefaultFontSizes`, `changeFontSize` | `preferences-rs` | `preferences` |
+
+Android keeps the preferences: the Java classes read and write
+`SharedPreferences` directly. The generic `BiMap` helpers of `SharedProperties`
+also stay, for apps that use the library.
 
 ## Contracts that must not change
 

@@ -19,6 +19,7 @@ mod emulator;
 mod local_socket;
 mod renderer;
 mod session;
+mod settings;
 mod text_utils;
 mod urls;
 
