@@ -1,0 +1,74 @@
+{"fn": "tokenizeArguments", "args": ["start -n com.example/.Main --es key \"a value\"", false]}
+{"fn": "tokenizeArguments", "args": ["start -n com.example/.Main --es key \"a value\"", true]}
+{"fn": "tokenizeArguments", "args": ["broadcast -a com.example.ACTION --es msg 'it is'\\''s'", false]}
+{"fn": "tokenizeArguments", "args": ["broadcast -a com.example.ACTION --es msg 'it is'\\''s'", true]}
+{"fn": "tokenizeArguments", "args": ["a b", false]}
+{"fn": "tokenizeArguments", "args": ["a b", true]}
+{"fn": "tokenizeArguments", "args": ["  a  b  ", false]}
+{"fn": "tokenizeArguments", "args": ["  a  b  ", true]}
+{"fn": "tokenizeArguments", "args": ["", false]}
+{"fn": "tokenizeArguments", "args": ["", true]}
+{"fn": "tokenizeArguments", "args": ["\"\"", false]}
+{"fn": "tokenizeArguments", "args": ["\"\"", true]}
+{"fn": "tokenizeArguments", "args": ["''", false]}
+{"fn": "tokenizeArguments", "args": ["''", true]}
+{"fn": "tokenizeArguments", "args": ["\"a\"\"b\"", false]}
+{"fn": "tokenizeArguments", "args": ["\"a\"\"b\"", true]}
+{"fn": "tokenizeArguments", "args": ["a\\ b", false]}
+{"fn": "tokenizeArguments", "args": ["a\\ b", true]}
+{"fn": "tokenizeArguments", "args": ["a\\", false]}
+{"fn": "tokenizeArguments", "args": ["a\\", true]}
+{"fn": "tokenizeArguments", "args": ["\\", false]}
+{"fn": "tokenizeArguments", "args": ["\\", true]}
+{"fn": "tokenizeArguments", "args": ["\"a\\\"b\"", false]}
+{"fn": "tokenizeArguments", "args": ["\"a\\\"b\"", true]}
+{"fn": "tokenizeArguments", "args": ["\"a\\nb\"", false]}
+{"fn": "tokenizeArguments", "args": ["\"a\\nb\"", true]}
+{"fn": "tokenizeArguments", "args": ["\"a\\\\\"", false]}
+{"fn": "tokenizeArguments", "args": ["\"a\\\\\"", true]}
+{"fn": "tokenizeArguments", "args": ["\"a\\", false]}
+{"fn": "tokenizeArguments", "args": ["\"a\\", true]}
+{"fn": "tokenizeArguments", "args": ["\"\\", false]}
+{"fn": "tokenizeArguments", "args": ["\"\\", true]}
+{"fn": "tokenizeArguments", "args": ["\"😀\\", false]}
+{"fn": "tokenizeArguments", "args": ["\"😀\\", true]}
+{"fn": "tokenizeArguments", "args": ["\"unclosed", false]}
+{"fn": "tokenizeArguments", "args": ["\"unclosed", true]}
+{"fn": "tokenizeArguments", "args": ["'unclosed \\", false]}
+{"fn": "tokenizeArguments", "args": ["'unclosed \\", true]}
+{"fn": "tokenizeArguments", "args": ["a'b c'd", false]}
+{"fn": "tokenizeArguments", "args": ["a'b c'd", true]}
+{"fn": "tokenizeArguments", "args": ["a\tb\nc", false]}
+{"fn": "tokenizeArguments", "args": ["a\tb\nc", true]}
+{"fn": "tokenizeArguments", "args": ["a b", false]}
+{"fn": "tokenizeArguments", "args": ["a b", true]}
+{"fn": "tokenizeArguments", "args": ["a᠎b", false]}
+{"fn": "tokenizeArguments", "args": ["a᠎b", true]}
+{"fn": "tokenizeArguments", "args": ["a b c", false]}
+{"fn": "tokenizeArguments", "args": ["a b c", true]}
+{"fn": "tokenizeArguments", "args": ["ab", false]}
+{"fn": "tokenizeArguments", "args": ["ab", true]}
+{"fn": "tokenizeArguments", "args": ["a\u001cb", false]}
+{"fn": "tokenizeArguments", "args": ["a\u001cb", true]}
+{"fn": "tokenizeArguments", "args": ["a　b", false]}
+{"fn": "tokenizeArguments", "args": ["a　b", true]}
+{"fn": "tokenizeArguments", "args": ["مرحبا \"بالعالم العربي\"", false]}
+{"fn": "tokenizeArguments", "args": ["مرحبا \"بالعالم العربي\"", true]}
+{"fn": "tokenizeArguments", "args": ["😀 \\😀 \"\\😀\"", false]}
+{"fn": "tokenizeArguments", "args": ["😀 \\😀 \"\\😀\"", true]}
+{"fn": "tokenizeArguments", "args": ["a​b", false]}
+{"fn": "tokenizeArguments", "args": ["a​b", true]}
+{"fn": "tokenizeArguments", "args": ["﻿a", false]}
+{"fn": "tokenizeArguments", "args": ["﻿a", true]}
+{"fn": "tokenizeArguments", "args": ["\"\\'\" '\"'", false]}
+{"fn": "tokenizeArguments", "args": ["\"\\'\" '\"'", true]}
+{"fn": "tokenizeArguments", "args": ["a\"b'c\"d", false]}
+{"fn": "tokenizeArguments", "args": ["a\"b'c\"d", true]}
+{"fn": "tokenizeArguments", "args": ["\b\f\r\n", false]}
+{"fn": "tokenizeArguments", "args": ["\b\f\r\n", true]}
+{"fn": "tokenizeArguments", "args": ["x \\\\ y", false]}
+{"fn": "tokenizeArguments", "args": ["x \\\\ y", true]}
+{"fn": "tokenizeArguments", "args": ["\\\"a\\\"", false]}
+{"fn": "tokenizeArguments", "args": ["\\\"a\\\"", true]}
+{"fn": "tokenizeArguments", "args": ["--es k \"a\\\\\\\"b\" -n 'x\ty'", false]}
+{"fn": "tokenizeArguments", "args": ["--es k \"a\\\\\\\"b\" -n 'x\ty'", true]}

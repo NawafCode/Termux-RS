@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/java/reference/KeyHandlerReference.java",
+  "files": 1,
+  "fingerprint": "cf7799fdc3e83d58",
+  "file_sha256": {
+    "src/main/java/reference/KeyHandlerReference.java": "67f87859341a954d99a7c4992b0ddbcb803f959132e983b8b6374600a9576c9c"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": null,
+  "locale": null,
+  "cases": 3656,
+  "cases_hash": "ed948df98119f079",
+  "sources": true,
+  "generated": 3699,
+  "dropped": 0,
+  "inapplicable": 43,
+  "invocation": {
+    "args": [
+      "record",
+      "rust/key-handler-rs",
+      "--profile",
+      "android",
+      "--device",
+      "emulator-5580",
+      "--inputs",
+      "rust/key-handler-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

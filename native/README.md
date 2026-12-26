@@ -32,8 +32,10 @@ thin layer over the Rust core.
 Generated files (`wcwidth` tables, color schemes) are produced by the scripts
 in [`tools/`](tools/) from the Java sources; do not edit them by hand.
 
-* **URL search** (`urls`): compiled from `rust/find-urls-rs/src/port.rs`, which
-  rust-anything verifies against the Java original. See [`rust/MAP.md`](../rust/MAP.md).
+* **Ports checked by rust-anything** (`urls`, `key_codes`, `arguments`,
+  `file_permissions`, `url_text`, `conversions`): compiled from
+  `rust/<unit>/src/port.rs`, which is verified against the Java original. See
+  [`rust/MAP.md`](../rust/MAP.md).
 
 ## Requirements
 

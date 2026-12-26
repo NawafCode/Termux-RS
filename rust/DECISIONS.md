@@ -28,3 +28,25 @@ Context: rust-anything records on a desktop JVM, whose regex engine treats
 `\s`, `\d` and letter case as ASCII. Android's engine follows Unicode.
 Decision: the recorded original spells out Android's rules, and a device test
 compares the port with Android's engine.
+
+## ADR-006: Replaced Java is kept as a reference, not shipped
+Status: accepted (2026-12-26)
+Context: rust-anything needs the original to record from, and the public
+classes now call Rust.
+Decision: the replaced methods live in `rust/reference/`, outside of all Gradle
+modules, and are recorded on Android. They only differ from the shipped
+versions where a type cannot cross the bridge: `Optional` for null, and mode
+bits for a set of permissions. There is no Java fallback, so these methods need
+`libtermux.so`.
+
+## ADR-007: What stays in Java after phase 2
+Status: accepted (2026-12-26)
+- `getSpaceIndentedString()` and `getTabIndentedString()`: with a huge count the
+  original throws an `OutOfMemoryError` that quotes the free memory, which a port
+  cannot reproduce. Accepting that difference is up to the owner.
+- `getTruncatedCommandOutput()` and `replaceSubStringsInStringArrayItems()`: they
+  can split a surrogate pair, which a Rust string cannot hold.
+- `clamp()`, `rangedOrDefault()` and the null checks: one comparison each, less
+  than the cost of a JNI call.
+- Methods that take a `Bundle`, a `URL`, a generic type or the logger.
+- `WcWidth`: called for every character, so a JNI call costs more than its work.

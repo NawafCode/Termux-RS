@@ -3,6 +3,7 @@ package com.termux.shared.net.url;
 import androidx.annotation.Nullable;
 
 import com.termux.shared.data.DataUtils;
+import com.termux.shared.jni.TextUtilsJni;
 import com.termux.shared.logger.Logger;
 
 import java.net.MalformedURLException;
@@ -101,13 +102,13 @@ public class UrlUtils {
     /** Remove "https://www.", "https://", "www.", etc */
     public static String removeProtocol(String urlString) {
         if (urlString == null) return null;
-        return urlString.replaceFirst("^(http[s]?://www\\.|http[s]?://|www\\.)","");
+        return TextUtilsJni.removeProtocol(urlString);
     }
 
     public static boolean areUrlsEqual(String url1, String url2) {
         if (url1 == null && url2 == null) return true;
         if (url1 == null || url2 == null) return false;
-        return UrlUtils.removeProtocol(url1).replaceAll("/+$", "").equals(UrlUtils.removeProtocol(url2).replaceAll("/+$", ""));
+        return TextUtilsJni.areUrlsEqual(url1, url2);
     }
 
 }

@@ -1,0 +1,1264 @@
+{"fn":"formatMode","args":[7],"ok":"------rwx","post":true}
+{"fn":"formatMode","args":[2147483647],"ok":"rwxrwxrwx","post":true}
+{"fn":"formatMode","args":[1],"ok":"--------x","post":true}
+{"fn":"formatMode","args":[2],"ok":"-------w-","post":true}
+{"fn":"formatMode","args":[-100],"ok":"rw--wxr--","post":true}
+{"fn":"formatMode","args":[0],"ok":"---------","post":true}
+{"fn":"formatMode","args":[-2147483648],"ok":"---------","post":true}
+{"fn":"formatMode","args":[-1],"ok":"rwxrwxrwx","post":true}
+{"fn":"formatMode","args":[42],"ok":"---r-x-w-","post":true}
+{"fn":"formatMode","args":[255],"ok":"-wxrwxrwx","post":true}
+{"fn":"formatMode","args":[100],"ok":"--xr--r--","post":true}
+{"fn":"formatMode","args":[-7],"ok":"rwxrwx--x","post":true}
+{"fn":"parseMode","args":["line1\nline2"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worldstraße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  a..b"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["é"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ésrc/a/b.ts"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["éns:key.path"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[":"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLO"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["trailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a:b:c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[".leading"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..b\ud83d\ude00"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ns:key.path"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ab"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.c  padded  "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00cabc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ünïcödé./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..bİstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["src/a/b.ts"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["key_name-1"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..b"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["{name} has {count} items"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ΣΊΣΥΦΟΣ"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.cab"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[":é"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["trailing.{name} has {count} items"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[".leadinga\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[""],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["﻿bomns:key.path"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a:b:cemoji \ud83d\udc4d\ud83c\udffd mix"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..ba.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparatedkey_name-1"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["﻿bom﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["{name} has {count} items﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["trailing.tab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  hello"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a:b:ctrailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["helloline1\nline2"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßesrc/a/b.ts"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ns:key.pathtab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abckey_name-1"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..babc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00c.leading"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00a:b:c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..bkey_name-1"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[":ünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello world﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLOns:key.path"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["line1\nline2ab"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["日本語のテキストtab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abtab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ns:key.path./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ΣΊΣΥΦΟΣhello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["é./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worldtrailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello\ud83d\ude00"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00  padded  "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abc{name} has {count} items"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello worldHELLO"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a:b:c\ud83d\ude00"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[".leadinghello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.c﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßea:b:c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["atab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["key_name-1{name} has {count} items"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[".leadingΣΊΣΥΦΟΣ"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["é:"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["﻿bom:"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["{name} has {count} itemsabc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßea\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00Hello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["line1\nline2.leading"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello world:"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ahello"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worldabc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["日本語のテキストünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["line1\nline2HELLO"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLOtrailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["{name} has {count} itemsHello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßehello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["日本語のテキストa"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00cünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbulhello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["key_name-1tab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..bé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["./x/**/*.jsonİstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  a"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a:b:ca:b:c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.cHello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbulabc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  emoji \ud83d\udc4d\ud83c\udffd mix"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbulns:key.path"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparateda\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["./x/**/*.json:"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["src/a/b.tsa.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00.leading"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ünïcödéa.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.cünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mixstraße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00c./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["line1\nline2\ud83d\ude00"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mixHello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abcé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worlda"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["éa:b:c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßeemoji \ud83d\udc4d\ud83c\udffd mix"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello World﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLO  padded  "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbulkey_name-1"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["src/a/b.ts﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["key_name-1:"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00ca.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLOİstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a{name} has {count} items"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mixünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["{name} has {count} itemsa\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["src/a/b.ts日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["aHELLO"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ns:key.patha"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["src/a/b.tsHello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worlda..b"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..bünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00trailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worldhello"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["./x/**/*.json﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparated﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbultrailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  line1\nline2"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded    padded  "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello worldtab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLO日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..bab"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["src/a/b.tsé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  tab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ünïcödé{name} has {count} items"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ünïcödéΣΊΣΥΦΟΣ"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßeünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["Hello Worldemoji \ud83d\udc4d\ud83c\udffd mix"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["hello worldünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["straßeİstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mixkey_name-1"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["﻿bomline1\nline2"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["astraße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparateda"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLOa..b"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[":İstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLOstraße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["﻿bomünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ab日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["trailing.İstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["./x/**/*.jsonhello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ΣΊΣΥΦΟΣ./x/**/*.json"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abhello world"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00日本語のテキスト"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a.b.cns:key.path"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["line1\nline2line1\nline2"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b\ud83d\ude00cstraße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["İstanbulünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["key_name-1straße"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abcünïcödé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["  padded  trailing."],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["line1\nline2:"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["éa"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLO﻿bom"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["trailing.  padded  "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["aba.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\ude00tab\tseparated"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparatedHello World"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":[".leadingline1\nline2"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abcabc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["HELLOa\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparatedab"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a..bhello"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ΣΊΣΥΦΟΣa\ud83d\ude00b\ud83d\ude00c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["emoji \ud83d\udc4d\ud83c\udffd mixa.b.c"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["éé"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["abİstanbul"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["tab\tseparatedhello"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["héllo wörld"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["日本語"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["ılık ırmak"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a b"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud83d\ude00b"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a²b x½ y①"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["aⅠb Ⅻ"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["a\ud801\udc00b \ud835\udc00bc"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"parseMode","args":["कि ٣٤"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true}
+{"fn":"formatMode","args":[0],"ok":"---------","post":true,"from":{"source":"inputs","line":1,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[1],"ok":"--------x","post":true,"from":{"source":"inputs","line":2,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[2],"ok":"-------w-","post":true,"from":{"source":"inputs","line":3,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[3],"ok":"-------wx","post":true,"from":{"source":"inputs","line":4,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[4],"ok":"------r--","post":true,"from":{"source":"inputs","line":5,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[5],"ok":"------r-x","post":true,"from":{"source":"inputs","line":6,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[6],"ok":"------rw-","post":true,"from":{"source":"inputs","line":7,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[7],"ok":"------rwx","post":true,"from":{"source":"inputs","line":8,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[8],"ok":"-----x---","post":true,"from":{"source":"inputs","line":9,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[9],"ok":"-----x--x","post":true,"from":{"source":"inputs","line":10,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[10],"ok":"-----x-w-","post":true,"from":{"source":"inputs","line":11,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[11],"ok":"-----x-wx","post":true,"from":{"source":"inputs","line":12,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[12],"ok":"-----xr--","post":true,"from":{"source":"inputs","line":13,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[13],"ok":"-----xr-x","post":true,"from":{"source":"inputs","line":14,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[14],"ok":"-----xrw-","post":true,"from":{"source":"inputs","line":15,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[15],"ok":"-----xrwx","post":true,"from":{"source":"inputs","line":16,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[16],"ok":"----w----","post":true,"from":{"source":"inputs","line":17,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[17],"ok":"----w---x","post":true,"from":{"source":"inputs","line":18,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[18],"ok":"----w--w-","post":true,"from":{"source":"inputs","line":19,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[19],"ok":"----w--wx","post":true,"from":{"source":"inputs","line":20,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[20],"ok":"----w-r--","post":true,"from":{"source":"inputs","line":21,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[21],"ok":"----w-r-x","post":true,"from":{"source":"inputs","line":22,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[22],"ok":"----w-rw-","post":true,"from":{"source":"inputs","line":23,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[23],"ok":"----w-rwx","post":true,"from":{"source":"inputs","line":24,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[24],"ok":"----wx---","post":true,"from":{"source":"inputs","line":25,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[25],"ok":"----wx--x","post":true,"from":{"source":"inputs","line":26,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[26],"ok":"----wx-w-","post":true,"from":{"source":"inputs","line":27,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[27],"ok":"----wx-wx","post":true,"from":{"source":"inputs","line":28,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[28],"ok":"----wxr--","post":true,"from":{"source":"inputs","line":29,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[29],"ok":"----wxr-x","post":true,"from":{"source":"inputs","line":30,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[30],"ok":"----wxrw-","post":true,"from":{"source":"inputs","line":31,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[31],"ok":"----wxrwx","post":true,"from":{"source":"inputs","line":32,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[32],"ok":"---r-----","post":true,"from":{"source":"inputs","line":33,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[33],"ok":"---r----x","post":true,"from":{"source":"inputs","line":34,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[34],"ok":"---r---w-","post":true,"from":{"source":"inputs","line":35,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[35],"ok":"---r---wx","post":true,"from":{"source":"inputs","line":36,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[36],"ok":"---r--r--","post":true,"from":{"source":"inputs","line":37,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[37],"ok":"---r--r-x","post":true,"from":{"source":"inputs","line":38,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[38],"ok":"---r--rw-","post":true,"from":{"source":"inputs","line":39,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[39],"ok":"---r--rwx","post":true,"from":{"source":"inputs","line":40,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[40],"ok":"---r-x---","post":true,"from":{"source":"inputs","line":41,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[41],"ok":"---r-x--x","post":true,"from":{"source":"inputs","line":42,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[42],"ok":"---r-x-w-","post":true,"from":{"source":"inputs","line":43,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[43],"ok":"---r-x-wx","post":true,"from":{"source":"inputs","line":44,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[44],"ok":"---r-xr--","post":true,"from":{"source":"inputs","line":45,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[45],"ok":"---r-xr-x","post":true,"from":{"source":"inputs","line":46,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[46],"ok":"---r-xrw-","post":true,"from":{"source":"inputs","line":47,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[47],"ok":"---r-xrwx","post":true,"from":{"source":"inputs","line":48,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[48],"ok":"---rw----","post":true,"from":{"source":"inputs","line":49,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[49],"ok":"---rw---x","post":true,"from":{"source":"inputs","line":50,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[50],"ok":"---rw--w-","post":true,"from":{"source":"inputs","line":51,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[51],"ok":"---rw--wx","post":true,"from":{"source":"inputs","line":52,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[52],"ok":"---rw-r--","post":true,"from":{"source":"inputs","line":53,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[53],"ok":"---rw-r-x","post":true,"from":{"source":"inputs","line":54,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[54],"ok":"---rw-rw-","post":true,"from":{"source":"inputs","line":55,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[55],"ok":"---rw-rwx","post":true,"from":{"source":"inputs","line":56,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[56],"ok":"---rwx---","post":true,"from":{"source":"inputs","line":57,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[57],"ok":"---rwx--x","post":true,"from":{"source":"inputs","line":58,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[58],"ok":"---rwx-w-","post":true,"from":{"source":"inputs","line":59,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[59],"ok":"---rwx-wx","post":true,"from":{"source":"inputs","line":60,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[60],"ok":"---rwxr--","post":true,"from":{"source":"inputs","line":61,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[61],"ok":"---rwxr-x","post":true,"from":{"source":"inputs","line":62,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[62],"ok":"---rwxrw-","post":true,"from":{"source":"inputs","line":63,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[63],"ok":"---rwxrwx","post":true,"from":{"source":"inputs","line":64,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[64],"ok":"--x------","post":true,"from":{"source":"inputs","line":65,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[65],"ok":"--x-----x","post":true,"from":{"source":"inputs","line":66,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[66],"ok":"--x----w-","post":true,"from":{"source":"inputs","line":67,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[67],"ok":"--x----wx","post":true,"from":{"source":"inputs","line":68,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[68],"ok":"--x---r--","post":true,"from":{"source":"inputs","line":69,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[69],"ok":"--x---r-x","post":true,"from":{"source":"inputs","line":70,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[70],"ok":"--x---rw-","post":true,"from":{"source":"inputs","line":71,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[71],"ok":"--x---rwx","post":true,"from":{"source":"inputs","line":72,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[72],"ok":"--x--x---","post":true,"from":{"source":"inputs","line":73,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[73],"ok":"--x--x--x","post":true,"from":{"source":"inputs","line":74,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[74],"ok":"--x--x-w-","post":true,"from":{"source":"inputs","line":75,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[75],"ok":"--x--x-wx","post":true,"from":{"source":"inputs","line":76,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[76],"ok":"--x--xr--","post":true,"from":{"source":"inputs","line":77,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[77],"ok":"--x--xr-x","post":true,"from":{"source":"inputs","line":78,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[78],"ok":"--x--xrw-","post":true,"from":{"source":"inputs","line":79,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[79],"ok":"--x--xrwx","post":true,"from":{"source":"inputs","line":80,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[80],"ok":"--x-w----","post":true,"from":{"source":"inputs","line":81,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[81],"ok":"--x-w---x","post":true,"from":{"source":"inputs","line":82,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[82],"ok":"--x-w--w-","post":true,"from":{"source":"inputs","line":83,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[83],"ok":"--x-w--wx","post":true,"from":{"source":"inputs","line":84,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[84],"ok":"--x-w-r--","post":true,"from":{"source":"inputs","line":85,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[85],"ok":"--x-w-r-x","post":true,"from":{"source":"inputs","line":86,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[86],"ok":"--x-w-rw-","post":true,"from":{"source":"inputs","line":87,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[87],"ok":"--x-w-rwx","post":true,"from":{"source":"inputs","line":88,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[88],"ok":"--x-wx---","post":true,"from":{"source":"inputs","line":89,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[89],"ok":"--x-wx--x","post":true,"from":{"source":"inputs","line":90,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[90],"ok":"--x-wx-w-","post":true,"from":{"source":"inputs","line":91,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[91],"ok":"--x-wx-wx","post":true,"from":{"source":"inputs","line":92,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[92],"ok":"--x-wxr--","post":true,"from":{"source":"inputs","line":93,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[93],"ok":"--x-wxr-x","post":true,"from":{"source":"inputs","line":94,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[94],"ok":"--x-wxrw-","post":true,"from":{"source":"inputs","line":95,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[95],"ok":"--x-wxrwx","post":true,"from":{"source":"inputs","line":96,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[96],"ok":"--xr-----","post":true,"from":{"source":"inputs","line":97,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[97],"ok":"--xr----x","post":true,"from":{"source":"inputs","line":98,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[98],"ok":"--xr---w-","post":true,"from":{"source":"inputs","line":99,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[99],"ok":"--xr---wx","post":true,"from":{"source":"inputs","line":100,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[100],"ok":"--xr--r--","post":true,"from":{"source":"inputs","line":101,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[101],"ok":"--xr--r-x","post":true,"from":{"source":"inputs","line":102,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[102],"ok":"--xr--rw-","post":true,"from":{"source":"inputs","line":103,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[103],"ok":"--xr--rwx","post":true,"from":{"source":"inputs","line":104,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[104],"ok":"--xr-x---","post":true,"from":{"source":"inputs","line":105,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[105],"ok":"--xr-x--x","post":true,"from":{"source":"inputs","line":106,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[106],"ok":"--xr-x-w-","post":true,"from":{"source":"inputs","line":107,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[107],"ok":"--xr-x-wx","post":true,"from":{"source":"inputs","line":108,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[108],"ok":"--xr-xr--","post":true,"from":{"source":"inputs","line":109,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[109],"ok":"--xr-xr-x","post":true,"from":{"source":"inputs","line":110,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[110],"ok":"--xr-xrw-","post":true,"from":{"source":"inputs","line":111,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[111],"ok":"--xr-xrwx","post":true,"from":{"source":"inputs","line":112,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[112],"ok":"--xrw----","post":true,"from":{"source":"inputs","line":113,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[113],"ok":"--xrw---x","post":true,"from":{"source":"inputs","line":114,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[114],"ok":"--xrw--w-","post":true,"from":{"source":"inputs","line":115,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[115],"ok":"--xrw--wx","post":true,"from":{"source":"inputs","line":116,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[116],"ok":"--xrw-r--","post":true,"from":{"source":"inputs","line":117,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[117],"ok":"--xrw-r-x","post":true,"from":{"source":"inputs","line":118,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[118],"ok":"--xrw-rw-","post":true,"from":{"source":"inputs","line":119,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[119],"ok":"--xrw-rwx","post":true,"from":{"source":"inputs","line":120,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[120],"ok":"--xrwx---","post":true,"from":{"source":"inputs","line":121,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[121],"ok":"--xrwx--x","post":true,"from":{"source":"inputs","line":122,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[122],"ok":"--xrwx-w-","post":true,"from":{"source":"inputs","line":123,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[123],"ok":"--xrwx-wx","post":true,"from":{"source":"inputs","line":124,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[124],"ok":"--xrwxr--","post":true,"from":{"source":"inputs","line":125,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[125],"ok":"--xrwxr-x","post":true,"from":{"source":"inputs","line":126,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[126],"ok":"--xrwxrw-","post":true,"from":{"source":"inputs","line":127,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[127],"ok":"--xrwxrwx","post":true,"from":{"source":"inputs","line":128,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[128],"ok":"-w-------","post":true,"from":{"source":"inputs","line":129,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[129],"ok":"-w------x","post":true,"from":{"source":"inputs","line":130,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[130],"ok":"-w-----w-","post":true,"from":{"source":"inputs","line":131,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[131],"ok":"-w-----wx","post":true,"from":{"source":"inputs","line":132,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[132],"ok":"-w----r--","post":true,"from":{"source":"inputs","line":133,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[133],"ok":"-w----r-x","post":true,"from":{"source":"inputs","line":134,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[134],"ok":"-w----rw-","post":true,"from":{"source":"inputs","line":135,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[135],"ok":"-w----rwx","post":true,"from":{"source":"inputs","line":136,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[136],"ok":"-w---x---","post":true,"from":{"source":"inputs","line":137,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[137],"ok":"-w---x--x","post":true,"from":{"source":"inputs","line":138,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[138],"ok":"-w---x-w-","post":true,"from":{"source":"inputs","line":139,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[139],"ok":"-w---x-wx","post":true,"from":{"source":"inputs","line":140,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[140],"ok":"-w---xr--","post":true,"from":{"source":"inputs","line":141,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[141],"ok":"-w---xr-x","post":true,"from":{"source":"inputs","line":142,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[142],"ok":"-w---xrw-","post":true,"from":{"source":"inputs","line":143,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[143],"ok":"-w---xrwx","post":true,"from":{"source":"inputs","line":144,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[144],"ok":"-w--w----","post":true,"from":{"source":"inputs","line":145,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[145],"ok":"-w--w---x","post":true,"from":{"source":"inputs","line":146,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[146],"ok":"-w--w--w-","post":true,"from":{"source":"inputs","line":147,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[147],"ok":"-w--w--wx","post":true,"from":{"source":"inputs","line":148,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[148],"ok":"-w--w-r--","post":true,"from":{"source":"inputs","line":149,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[149],"ok":"-w--w-r-x","post":true,"from":{"source":"inputs","line":150,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[150],"ok":"-w--w-rw-","post":true,"from":{"source":"inputs","line":151,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[151],"ok":"-w--w-rwx","post":true,"from":{"source":"inputs","line":152,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[152],"ok":"-w--wx---","post":true,"from":{"source":"inputs","line":153,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[153],"ok":"-w--wx--x","post":true,"from":{"source":"inputs","line":154,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[154],"ok":"-w--wx-w-","post":true,"from":{"source":"inputs","line":155,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[155],"ok":"-w--wx-wx","post":true,"from":{"source":"inputs","line":156,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[156],"ok":"-w--wxr--","post":true,"from":{"source":"inputs","line":157,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[157],"ok":"-w--wxr-x","post":true,"from":{"source":"inputs","line":158,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[158],"ok":"-w--wxrw-","post":true,"from":{"source":"inputs","line":159,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[159],"ok":"-w--wxrwx","post":true,"from":{"source":"inputs","line":160,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[160],"ok":"-w-r-----","post":true,"from":{"source":"inputs","line":161,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[161],"ok":"-w-r----x","post":true,"from":{"source":"inputs","line":162,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[162],"ok":"-w-r---w-","post":true,"from":{"source":"inputs","line":163,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[163],"ok":"-w-r---wx","post":true,"from":{"source":"inputs","line":164,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[164],"ok":"-w-r--r--","post":true,"from":{"source":"inputs","line":165,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[165],"ok":"-w-r--r-x","post":true,"from":{"source":"inputs","line":166,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[166],"ok":"-w-r--rw-","post":true,"from":{"source":"inputs","line":167,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[167],"ok":"-w-r--rwx","post":true,"from":{"source":"inputs","line":168,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[168],"ok":"-w-r-x---","post":true,"from":{"source":"inputs","line":169,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[169],"ok":"-w-r-x--x","post":true,"from":{"source":"inputs","line":170,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[170],"ok":"-w-r-x-w-","post":true,"from":{"source":"inputs","line":171,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[171],"ok":"-w-r-x-wx","post":true,"from":{"source":"inputs","line":172,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[172],"ok":"-w-r-xr--","post":true,"from":{"source":"inputs","line":173,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[173],"ok":"-w-r-xr-x","post":true,"from":{"source":"inputs","line":174,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[174],"ok":"-w-r-xrw-","post":true,"from":{"source":"inputs","line":175,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[175],"ok":"-w-r-xrwx","post":true,"from":{"source":"inputs","line":176,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[176],"ok":"-w-rw----","post":true,"from":{"source":"inputs","line":177,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[177],"ok":"-w-rw---x","post":true,"from":{"source":"inputs","line":178,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[178],"ok":"-w-rw--w-","post":true,"from":{"source":"inputs","line":179,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[179],"ok":"-w-rw--wx","post":true,"from":{"source":"inputs","line":180,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[180],"ok":"-w-rw-r--","post":true,"from":{"source":"inputs","line":181,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[181],"ok":"-w-rw-r-x","post":true,"from":{"source":"inputs","line":182,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[182],"ok":"-w-rw-rw-","post":true,"from":{"source":"inputs","line":183,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[183],"ok":"-w-rw-rwx","post":true,"from":{"source":"inputs","line":184,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[184],"ok":"-w-rwx---","post":true,"from":{"source":"inputs","line":185,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[185],"ok":"-w-rwx--x","post":true,"from":{"source":"inputs","line":186,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[186],"ok":"-w-rwx-w-","post":true,"from":{"source":"inputs","line":187,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[187],"ok":"-w-rwx-wx","post":true,"from":{"source":"inputs","line":188,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[188],"ok":"-w-rwxr--","post":true,"from":{"source":"inputs","line":189,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[189],"ok":"-w-rwxr-x","post":true,"from":{"source":"inputs","line":190,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[190],"ok":"-w-rwxrw-","post":true,"from":{"source":"inputs","line":191,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[191],"ok":"-w-rwxrwx","post":true,"from":{"source":"inputs","line":192,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[192],"ok":"-wx------","post":true,"from":{"source":"inputs","line":193,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[193],"ok":"-wx-----x","post":true,"from":{"source":"inputs","line":194,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[194],"ok":"-wx----w-","post":true,"from":{"source":"inputs","line":195,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[195],"ok":"-wx----wx","post":true,"from":{"source":"inputs","line":196,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[196],"ok":"-wx---r--","post":true,"from":{"source":"inputs","line":197,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[197],"ok":"-wx---r-x","post":true,"from":{"source":"inputs","line":198,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[198],"ok":"-wx---rw-","post":true,"from":{"source":"inputs","line":199,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[199],"ok":"-wx---rwx","post":true,"from":{"source":"inputs","line":200,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[200],"ok":"-wx--x---","post":true,"from":{"source":"inputs","line":201,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[201],"ok":"-wx--x--x","post":true,"from":{"source":"inputs","line":202,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[202],"ok":"-wx--x-w-","post":true,"from":{"source":"inputs","line":203,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[203],"ok":"-wx--x-wx","post":true,"from":{"source":"inputs","line":204,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[204],"ok":"-wx--xr--","post":true,"from":{"source":"inputs","line":205,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[205],"ok":"-wx--xr-x","post":true,"from":{"source":"inputs","line":206,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[206],"ok":"-wx--xrw-","post":true,"from":{"source":"inputs","line":207,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[207],"ok":"-wx--xrwx","post":true,"from":{"source":"inputs","line":208,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[208],"ok":"-wx-w----","post":true,"from":{"source":"inputs","line":209,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[209],"ok":"-wx-w---x","post":true,"from":{"source":"inputs","line":210,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[210],"ok":"-wx-w--w-","post":true,"from":{"source":"inputs","line":211,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[211],"ok":"-wx-w--wx","post":true,"from":{"source":"inputs","line":212,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[212],"ok":"-wx-w-r--","post":true,"from":{"source":"inputs","line":213,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[213],"ok":"-wx-w-r-x","post":true,"from":{"source":"inputs","line":214,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[214],"ok":"-wx-w-rw-","post":true,"from":{"source":"inputs","line":215,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[215],"ok":"-wx-w-rwx","post":true,"from":{"source":"inputs","line":216,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[216],"ok":"-wx-wx---","post":true,"from":{"source":"inputs","line":217,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[217],"ok":"-wx-wx--x","post":true,"from":{"source":"inputs","line":218,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[218],"ok":"-wx-wx-w-","post":true,"from":{"source":"inputs","line":219,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[219],"ok":"-wx-wx-wx","post":true,"from":{"source":"inputs","line":220,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[220],"ok":"-wx-wxr--","post":true,"from":{"source":"inputs","line":221,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[221],"ok":"-wx-wxr-x","post":true,"from":{"source":"inputs","line":222,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[222],"ok":"-wx-wxrw-","post":true,"from":{"source":"inputs","line":223,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[223],"ok":"-wx-wxrwx","post":true,"from":{"source":"inputs","line":224,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[224],"ok":"-wxr-----","post":true,"from":{"source":"inputs","line":225,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[225],"ok":"-wxr----x","post":true,"from":{"source":"inputs","line":226,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[226],"ok":"-wxr---w-","post":true,"from":{"source":"inputs","line":227,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[227],"ok":"-wxr---wx","post":true,"from":{"source":"inputs","line":228,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[228],"ok":"-wxr--r--","post":true,"from":{"source":"inputs","line":229,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[229],"ok":"-wxr--r-x","post":true,"from":{"source":"inputs","line":230,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[230],"ok":"-wxr--rw-","post":true,"from":{"source":"inputs","line":231,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[231],"ok":"-wxr--rwx","post":true,"from":{"source":"inputs","line":232,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[232],"ok":"-wxr-x---","post":true,"from":{"source":"inputs","line":233,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[233],"ok":"-wxr-x--x","post":true,"from":{"source":"inputs","line":234,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[234],"ok":"-wxr-x-w-","post":true,"from":{"source":"inputs","line":235,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[235],"ok":"-wxr-x-wx","post":true,"from":{"source":"inputs","line":236,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[236],"ok":"-wxr-xr--","post":true,"from":{"source":"inputs","line":237,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[237],"ok":"-wxr-xr-x","post":true,"from":{"source":"inputs","line":238,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[238],"ok":"-wxr-xrw-","post":true,"from":{"source":"inputs","line":239,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[239],"ok":"-wxr-xrwx","post":true,"from":{"source":"inputs","line":240,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[240],"ok":"-wxrw----","post":true,"from":{"source":"inputs","line":241,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[241],"ok":"-wxrw---x","post":true,"from":{"source":"inputs","line":242,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[242],"ok":"-wxrw--w-","post":true,"from":{"source":"inputs","line":243,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[243],"ok":"-wxrw--wx","post":true,"from":{"source":"inputs","line":244,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[244],"ok":"-wxrw-r--","post":true,"from":{"source":"inputs","line":245,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[245],"ok":"-wxrw-r-x","post":true,"from":{"source":"inputs","line":246,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[246],"ok":"-wxrw-rw-","post":true,"from":{"source":"inputs","line":247,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[247],"ok":"-wxrw-rwx","post":true,"from":{"source":"inputs","line":248,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[248],"ok":"-wxrwx---","post":true,"from":{"source":"inputs","line":249,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[249],"ok":"-wxrwx--x","post":true,"from":{"source":"inputs","line":250,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[250],"ok":"-wxrwx-w-","post":true,"from":{"source":"inputs","line":251,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[251],"ok":"-wxrwx-wx","post":true,"from":{"source":"inputs","line":252,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[252],"ok":"-wxrwxr--","post":true,"from":{"source":"inputs","line":253,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[253],"ok":"-wxrwxr-x","post":true,"from":{"source":"inputs","line":254,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[254],"ok":"-wxrwxrw-","post":true,"from":{"source":"inputs","line":255,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[255],"ok":"-wxrwxrwx","post":true,"from":{"source":"inputs","line":256,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[256],"ok":"r--------","post":true,"from":{"source":"inputs","line":257,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[257],"ok":"r-------x","post":true,"from":{"source":"inputs","line":258,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[258],"ok":"r------w-","post":true,"from":{"source":"inputs","line":259,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[259],"ok":"r------wx","post":true,"from":{"source":"inputs","line":260,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[260],"ok":"r-----r--","post":true,"from":{"source":"inputs","line":261,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[261],"ok":"r-----r-x","post":true,"from":{"source":"inputs","line":262,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[262],"ok":"r-----rw-","post":true,"from":{"source":"inputs","line":263,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[263],"ok":"r-----rwx","post":true,"from":{"source":"inputs","line":264,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[264],"ok":"r----x---","post":true,"from":{"source":"inputs","line":265,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[265],"ok":"r----x--x","post":true,"from":{"source":"inputs","line":266,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[266],"ok":"r----x-w-","post":true,"from":{"source":"inputs","line":267,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[267],"ok":"r----x-wx","post":true,"from":{"source":"inputs","line":268,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[268],"ok":"r----xr--","post":true,"from":{"source":"inputs","line":269,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[269],"ok":"r----xr-x","post":true,"from":{"source":"inputs","line":270,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[270],"ok":"r----xrw-","post":true,"from":{"source":"inputs","line":271,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[271],"ok":"r----xrwx","post":true,"from":{"source":"inputs","line":272,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[272],"ok":"r---w----","post":true,"from":{"source":"inputs","line":273,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[273],"ok":"r---w---x","post":true,"from":{"source":"inputs","line":274,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[274],"ok":"r---w--w-","post":true,"from":{"source":"inputs","line":275,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[275],"ok":"r---w--wx","post":true,"from":{"source":"inputs","line":276,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[276],"ok":"r---w-r--","post":true,"from":{"source":"inputs","line":277,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[277],"ok":"r---w-r-x","post":true,"from":{"source":"inputs","line":278,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[278],"ok":"r---w-rw-","post":true,"from":{"source":"inputs","line":279,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[279],"ok":"r---w-rwx","post":true,"from":{"source":"inputs","line":280,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[280],"ok":"r---wx---","post":true,"from":{"source":"inputs","line":281,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[281],"ok":"r---wx--x","post":true,"from":{"source":"inputs","line":282,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[282],"ok":"r---wx-w-","post":true,"from":{"source":"inputs","line":283,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[283],"ok":"r---wx-wx","post":true,"from":{"source":"inputs","line":284,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[284],"ok":"r---wxr--","post":true,"from":{"source":"inputs","line":285,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[285],"ok":"r---wxr-x","post":true,"from":{"source":"inputs","line":286,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[286],"ok":"r---wxrw-","post":true,"from":{"source":"inputs","line":287,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[287],"ok":"r---wxrwx","post":true,"from":{"source":"inputs","line":288,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[288],"ok":"r--r-----","post":true,"from":{"source":"inputs","line":289,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[289],"ok":"r--r----x","post":true,"from":{"source":"inputs","line":290,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[290],"ok":"r--r---w-","post":true,"from":{"source":"inputs","line":291,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[291],"ok":"r--r---wx","post":true,"from":{"source":"inputs","line":292,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[292],"ok":"r--r--r--","post":true,"from":{"source":"inputs","line":293,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[293],"ok":"r--r--r-x","post":true,"from":{"source":"inputs","line":294,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[294],"ok":"r--r--rw-","post":true,"from":{"source":"inputs","line":295,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[295],"ok":"r--r--rwx","post":true,"from":{"source":"inputs","line":296,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[296],"ok":"r--r-x---","post":true,"from":{"source":"inputs","line":297,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[297],"ok":"r--r-x--x","post":true,"from":{"source":"inputs","line":298,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[298],"ok":"r--r-x-w-","post":true,"from":{"source":"inputs","line":299,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[299],"ok":"r--r-x-wx","post":true,"from":{"source":"inputs","line":300,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[300],"ok":"r--r-xr--","post":true,"from":{"source":"inputs","line":301,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[301],"ok":"r--r-xr-x","post":true,"from":{"source":"inputs","line":302,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[302],"ok":"r--r-xrw-","post":true,"from":{"source":"inputs","line":303,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[303],"ok":"r--r-xrwx","post":true,"from":{"source":"inputs","line":304,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[304],"ok":"r--rw----","post":true,"from":{"source":"inputs","line":305,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[305],"ok":"r--rw---x","post":true,"from":{"source":"inputs","line":306,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[306],"ok":"r--rw--w-","post":true,"from":{"source":"inputs","line":307,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[307],"ok":"r--rw--wx","post":true,"from":{"source":"inputs","line":308,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[308],"ok":"r--rw-r--","post":true,"from":{"source":"inputs","line":309,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[309],"ok":"r--rw-r-x","post":true,"from":{"source":"inputs","line":310,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[310],"ok":"r--rw-rw-","post":true,"from":{"source":"inputs","line":311,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[311],"ok":"r--rw-rwx","post":true,"from":{"source":"inputs","line":312,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[312],"ok":"r--rwx---","post":true,"from":{"source":"inputs","line":313,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[313],"ok":"r--rwx--x","post":true,"from":{"source":"inputs","line":314,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[314],"ok":"r--rwx-w-","post":true,"from":{"source":"inputs","line":315,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[315],"ok":"r--rwx-wx","post":true,"from":{"source":"inputs","line":316,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[316],"ok":"r--rwxr--","post":true,"from":{"source":"inputs","line":317,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[317],"ok":"r--rwxr-x","post":true,"from":{"source":"inputs","line":318,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[318],"ok":"r--rwxrw-","post":true,"from":{"source":"inputs","line":319,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[319],"ok":"r--rwxrwx","post":true,"from":{"source":"inputs","line":320,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[320],"ok":"r-x------","post":true,"from":{"source":"inputs","line":321,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[321],"ok":"r-x-----x","post":true,"from":{"source":"inputs","line":322,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[322],"ok":"r-x----w-","post":true,"from":{"source":"inputs","line":323,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[323],"ok":"r-x----wx","post":true,"from":{"source":"inputs","line":324,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[324],"ok":"r-x---r--","post":true,"from":{"source":"inputs","line":325,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[325],"ok":"r-x---r-x","post":true,"from":{"source":"inputs","line":326,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[326],"ok":"r-x---rw-","post":true,"from":{"source":"inputs","line":327,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[327],"ok":"r-x---rwx","post":true,"from":{"source":"inputs","line":328,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[328],"ok":"r-x--x---","post":true,"from":{"source":"inputs","line":329,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[329],"ok":"r-x--x--x","post":true,"from":{"source":"inputs","line":330,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[330],"ok":"r-x--x-w-","post":true,"from":{"source":"inputs","line":331,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[331],"ok":"r-x--x-wx","post":true,"from":{"source":"inputs","line":332,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[332],"ok":"r-x--xr--","post":true,"from":{"source":"inputs","line":333,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[333],"ok":"r-x--xr-x","post":true,"from":{"source":"inputs","line":334,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[334],"ok":"r-x--xrw-","post":true,"from":{"source":"inputs","line":335,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[335],"ok":"r-x--xrwx","post":true,"from":{"source":"inputs","line":336,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[336],"ok":"r-x-w----","post":true,"from":{"source":"inputs","line":337,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[337],"ok":"r-x-w---x","post":true,"from":{"source":"inputs","line":338,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[338],"ok":"r-x-w--w-","post":true,"from":{"source":"inputs","line":339,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[339],"ok":"r-x-w--wx","post":true,"from":{"source":"inputs","line":340,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[340],"ok":"r-x-w-r--","post":true,"from":{"source":"inputs","line":341,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[341],"ok":"r-x-w-r-x","post":true,"from":{"source":"inputs","line":342,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[342],"ok":"r-x-w-rw-","post":true,"from":{"source":"inputs","line":343,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[343],"ok":"r-x-w-rwx","post":true,"from":{"source":"inputs","line":344,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[344],"ok":"r-x-wx---","post":true,"from":{"source":"inputs","line":345,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[345],"ok":"r-x-wx--x","post":true,"from":{"source":"inputs","line":346,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[346],"ok":"r-x-wx-w-","post":true,"from":{"source":"inputs","line":347,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[347],"ok":"r-x-wx-wx","post":true,"from":{"source":"inputs","line":348,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[348],"ok":"r-x-wxr--","post":true,"from":{"source":"inputs","line":349,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[349],"ok":"r-x-wxr-x","post":true,"from":{"source":"inputs","line":350,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[350],"ok":"r-x-wxrw-","post":true,"from":{"source":"inputs","line":351,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[351],"ok":"r-x-wxrwx","post":true,"from":{"source":"inputs","line":352,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[352],"ok":"r-xr-----","post":true,"from":{"source":"inputs","line":353,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[353],"ok":"r-xr----x","post":true,"from":{"source":"inputs","line":354,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[354],"ok":"r-xr---w-","post":true,"from":{"source":"inputs","line":355,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[355],"ok":"r-xr---wx","post":true,"from":{"source":"inputs","line":356,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[356],"ok":"r-xr--r--","post":true,"from":{"source":"inputs","line":357,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[357],"ok":"r-xr--r-x","post":true,"from":{"source":"inputs","line":358,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[358],"ok":"r-xr--rw-","post":true,"from":{"source":"inputs","line":359,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[359],"ok":"r-xr--rwx","post":true,"from":{"source":"inputs","line":360,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[360],"ok":"r-xr-x---","post":true,"from":{"source":"inputs","line":361,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[361],"ok":"r-xr-x--x","post":true,"from":{"source":"inputs","line":362,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[362],"ok":"r-xr-x-w-","post":true,"from":{"source":"inputs","line":363,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[363],"ok":"r-xr-x-wx","post":true,"from":{"source":"inputs","line":364,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[364],"ok":"r-xr-xr--","post":true,"from":{"source":"inputs","line":365,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[365],"ok":"r-xr-xr-x","post":true,"from":{"source":"inputs","line":366,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[366],"ok":"r-xr-xrw-","post":true,"from":{"source":"inputs","line":367,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[367],"ok":"r-xr-xrwx","post":true,"from":{"source":"inputs","line":368,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[368],"ok":"r-xrw----","post":true,"from":{"source":"inputs","line":369,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[369],"ok":"r-xrw---x","post":true,"from":{"source":"inputs","line":370,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[370],"ok":"r-xrw--w-","post":true,"from":{"source":"inputs","line":371,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[371],"ok":"r-xrw--wx","post":true,"from":{"source":"inputs","line":372,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[372],"ok":"r-xrw-r--","post":true,"from":{"source":"inputs","line":373,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[373],"ok":"r-xrw-r-x","post":true,"from":{"source":"inputs","line":374,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[374],"ok":"r-xrw-rw-","post":true,"from":{"source":"inputs","line":375,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[375],"ok":"r-xrw-rwx","post":true,"from":{"source":"inputs","line":376,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[376],"ok":"r-xrwx---","post":true,"from":{"source":"inputs","line":377,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[377],"ok":"r-xrwx--x","post":true,"from":{"source":"inputs","line":378,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[378],"ok":"r-xrwx-w-","post":true,"from":{"source":"inputs","line":379,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[379],"ok":"r-xrwx-wx","post":true,"from":{"source":"inputs","line":380,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[380],"ok":"r-xrwxr--","post":true,"from":{"source":"inputs","line":381,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[381],"ok":"r-xrwxr-x","post":true,"from":{"source":"inputs","line":382,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[382],"ok":"r-xrwxrw-","post":true,"from":{"source":"inputs","line":383,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[383],"ok":"r-xrwxrwx","post":true,"from":{"source":"inputs","line":384,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[384],"ok":"rw-------","post":true,"from":{"source":"inputs","line":385,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[385],"ok":"rw------x","post":true,"from":{"source":"inputs","line":386,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[386],"ok":"rw-----w-","post":true,"from":{"source":"inputs","line":387,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[387],"ok":"rw-----wx","post":true,"from":{"source":"inputs","line":388,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[388],"ok":"rw----r--","post":true,"from":{"source":"inputs","line":389,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[389],"ok":"rw----r-x","post":true,"from":{"source":"inputs","line":390,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[390],"ok":"rw----rw-","post":true,"from":{"source":"inputs","line":391,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[391],"ok":"rw----rwx","post":true,"from":{"source":"inputs","line":392,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[392],"ok":"rw---x---","post":true,"from":{"source":"inputs","line":393,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[393],"ok":"rw---x--x","post":true,"from":{"source":"inputs","line":394,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[394],"ok":"rw---x-w-","post":true,"from":{"source":"inputs","line":395,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[395],"ok":"rw---x-wx","post":true,"from":{"source":"inputs","line":396,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[396],"ok":"rw---xr--","post":true,"from":{"source":"inputs","line":397,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[397],"ok":"rw---xr-x","post":true,"from":{"source":"inputs","line":398,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[398],"ok":"rw---xrw-","post":true,"from":{"source":"inputs","line":399,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[399],"ok":"rw---xrwx","post":true,"from":{"source":"inputs","line":400,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[400],"ok":"rw--w----","post":true,"from":{"source":"inputs","line":401,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[401],"ok":"rw--w---x","post":true,"from":{"source":"inputs","line":402,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[402],"ok":"rw--w--w-","post":true,"from":{"source":"inputs","line":403,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[403],"ok":"rw--w--wx","post":true,"from":{"source":"inputs","line":404,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[404],"ok":"rw--w-r--","post":true,"from":{"source":"inputs","line":405,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[405],"ok":"rw--w-r-x","post":true,"from":{"source":"inputs","line":406,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[406],"ok":"rw--w-rw-","post":true,"from":{"source":"inputs","line":407,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[407],"ok":"rw--w-rwx","post":true,"from":{"source":"inputs","line":408,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[408],"ok":"rw--wx---","post":true,"from":{"source":"inputs","line":409,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[409],"ok":"rw--wx--x","post":true,"from":{"source":"inputs","line":410,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[410],"ok":"rw--wx-w-","post":true,"from":{"source":"inputs","line":411,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[411],"ok":"rw--wx-wx","post":true,"from":{"source":"inputs","line":412,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[412],"ok":"rw--wxr--","post":true,"from":{"source":"inputs","line":413,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[413],"ok":"rw--wxr-x","post":true,"from":{"source":"inputs","line":414,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[414],"ok":"rw--wxrw-","post":true,"from":{"source":"inputs","line":415,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[415],"ok":"rw--wxrwx","post":true,"from":{"source":"inputs","line":416,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[416],"ok":"rw-r-----","post":true,"from":{"source":"inputs","line":417,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[417],"ok":"rw-r----x","post":true,"from":{"source":"inputs","line":418,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[418],"ok":"rw-r---w-","post":true,"from":{"source":"inputs","line":419,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[419],"ok":"rw-r---wx","post":true,"from":{"source":"inputs","line":420,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[420],"ok":"rw-r--r--","post":true,"from":{"source":"inputs","line":421,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[421],"ok":"rw-r--r-x","post":true,"from":{"source":"inputs","line":422,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[422],"ok":"rw-r--rw-","post":true,"from":{"source":"inputs","line":423,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[423],"ok":"rw-r--rwx","post":true,"from":{"source":"inputs","line":424,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[424],"ok":"rw-r-x---","post":true,"from":{"source":"inputs","line":425,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[425],"ok":"rw-r-x--x","post":true,"from":{"source":"inputs","line":426,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[426],"ok":"rw-r-x-w-","post":true,"from":{"source":"inputs","line":427,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[427],"ok":"rw-r-x-wx","post":true,"from":{"source":"inputs","line":428,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[428],"ok":"rw-r-xr--","post":true,"from":{"source":"inputs","line":429,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[429],"ok":"rw-r-xr-x","post":true,"from":{"source":"inputs","line":430,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[430],"ok":"rw-r-xrw-","post":true,"from":{"source":"inputs","line":431,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[431],"ok":"rw-r-xrwx","post":true,"from":{"source":"inputs","line":432,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[432],"ok":"rw-rw----","post":true,"from":{"source":"inputs","line":433,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[433],"ok":"rw-rw---x","post":true,"from":{"source":"inputs","line":434,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[434],"ok":"rw-rw--w-","post":true,"from":{"source":"inputs","line":435,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[435],"ok":"rw-rw--wx","post":true,"from":{"source":"inputs","line":436,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[436],"ok":"rw-rw-r--","post":true,"from":{"source":"inputs","line":437,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[437],"ok":"rw-rw-r-x","post":true,"from":{"source":"inputs","line":438,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[438],"ok":"rw-rw-rw-","post":true,"from":{"source":"inputs","line":439,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[439],"ok":"rw-rw-rwx","post":true,"from":{"source":"inputs","line":440,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[440],"ok":"rw-rwx---","post":true,"from":{"source":"inputs","line":441,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[441],"ok":"rw-rwx--x","post":true,"from":{"source":"inputs","line":442,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[442],"ok":"rw-rwx-w-","post":true,"from":{"source":"inputs","line":443,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[443],"ok":"rw-rwx-wx","post":true,"from":{"source":"inputs","line":444,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[444],"ok":"rw-rwxr--","post":true,"from":{"source":"inputs","line":445,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[445],"ok":"rw-rwxr-x","post":true,"from":{"source":"inputs","line":446,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[446],"ok":"rw-rwxrw-","post":true,"from":{"source":"inputs","line":447,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[447],"ok":"rw-rwxrwx","post":true,"from":{"source":"inputs","line":448,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[448],"ok":"rwx------","post":true,"from":{"source":"inputs","line":449,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[449],"ok":"rwx-----x","post":true,"from":{"source":"inputs","line":450,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[450],"ok":"rwx----w-","post":true,"from":{"source":"inputs","line":451,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[451],"ok":"rwx----wx","post":true,"from":{"source":"inputs","line":452,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[452],"ok":"rwx---r--","post":true,"from":{"source":"inputs","line":453,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[453],"ok":"rwx---r-x","post":true,"from":{"source":"inputs","line":454,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[454],"ok":"rwx---rw-","post":true,"from":{"source":"inputs","line":455,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[455],"ok":"rwx---rwx","post":true,"from":{"source":"inputs","line":456,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[456],"ok":"rwx--x---","post":true,"from":{"source":"inputs","line":457,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[457],"ok":"rwx--x--x","post":true,"from":{"source":"inputs","line":458,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[458],"ok":"rwx--x-w-","post":true,"from":{"source":"inputs","line":459,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[459],"ok":"rwx--x-wx","post":true,"from":{"source":"inputs","line":460,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[460],"ok":"rwx--xr--","post":true,"from":{"source":"inputs","line":461,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[461],"ok":"rwx--xr-x","post":true,"from":{"source":"inputs","line":462,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[462],"ok":"rwx--xrw-","post":true,"from":{"source":"inputs","line":463,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[463],"ok":"rwx--xrwx","post":true,"from":{"source":"inputs","line":464,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[464],"ok":"rwx-w----","post":true,"from":{"source":"inputs","line":465,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[465],"ok":"rwx-w---x","post":true,"from":{"source":"inputs","line":466,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[466],"ok":"rwx-w--w-","post":true,"from":{"source":"inputs","line":467,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[467],"ok":"rwx-w--wx","post":true,"from":{"source":"inputs","line":468,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[468],"ok":"rwx-w-r--","post":true,"from":{"source":"inputs","line":469,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[469],"ok":"rwx-w-r-x","post":true,"from":{"source":"inputs","line":470,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[470],"ok":"rwx-w-rw-","post":true,"from":{"source":"inputs","line":471,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[471],"ok":"rwx-w-rwx","post":true,"from":{"source":"inputs","line":472,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[472],"ok":"rwx-wx---","post":true,"from":{"source":"inputs","line":473,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[473],"ok":"rwx-wx--x","post":true,"from":{"source":"inputs","line":474,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[474],"ok":"rwx-wx-w-","post":true,"from":{"source":"inputs","line":475,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[475],"ok":"rwx-wx-wx","post":true,"from":{"source":"inputs","line":476,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[476],"ok":"rwx-wxr--","post":true,"from":{"source":"inputs","line":477,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[477],"ok":"rwx-wxr-x","post":true,"from":{"source":"inputs","line":478,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[478],"ok":"rwx-wxrw-","post":true,"from":{"source":"inputs","line":479,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[479],"ok":"rwx-wxrwx","post":true,"from":{"source":"inputs","line":480,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[480],"ok":"rwxr-----","post":true,"from":{"source":"inputs","line":481,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[481],"ok":"rwxr----x","post":true,"from":{"source":"inputs","line":482,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[482],"ok":"rwxr---w-","post":true,"from":{"source":"inputs","line":483,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[483],"ok":"rwxr---wx","post":true,"from":{"source":"inputs","line":484,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[484],"ok":"rwxr--r--","post":true,"from":{"source":"inputs","line":485,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[485],"ok":"rwxr--r-x","post":true,"from":{"source":"inputs","line":486,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[486],"ok":"rwxr--rw-","post":true,"from":{"source":"inputs","line":487,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[487],"ok":"rwxr--rwx","post":true,"from":{"source":"inputs","line":488,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[488],"ok":"rwxr-x---","post":true,"from":{"source":"inputs","line":489,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[489],"ok":"rwxr-x--x","post":true,"from":{"source":"inputs","line":490,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[490],"ok":"rwxr-x-w-","post":true,"from":{"source":"inputs","line":491,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[491],"ok":"rwxr-x-wx","post":true,"from":{"source":"inputs","line":492,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[492],"ok":"rwxr-xr--","post":true,"from":{"source":"inputs","line":493,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[493],"ok":"rwxr-xr-x","post":true,"from":{"source":"inputs","line":494,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[494],"ok":"rwxr-xrw-","post":true,"from":{"source":"inputs","line":495,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[495],"ok":"rwxr-xrwx","post":true,"from":{"source":"inputs","line":496,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[496],"ok":"rwxrw----","post":true,"from":{"source":"inputs","line":497,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[497],"ok":"rwxrw---x","post":true,"from":{"source":"inputs","line":498,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[498],"ok":"rwxrw--w-","post":true,"from":{"source":"inputs","line":499,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[499],"ok":"rwxrw--wx","post":true,"from":{"source":"inputs","line":500,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[500],"ok":"rwxrw-r--","post":true,"from":{"source":"inputs","line":501,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[501],"ok":"rwxrw-r-x","post":true,"from":{"source":"inputs","line":502,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[502],"ok":"rwxrw-rw-","post":true,"from":{"source":"inputs","line":503,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[503],"ok":"rwxrw-rwx","post":true,"from":{"source":"inputs","line":504,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[504],"ok":"rwxrwx---","post":true,"from":{"source":"inputs","line":505,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[505],"ok":"rwxrwx--x","post":true,"from":{"source":"inputs","line":506,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[506],"ok":"rwxrwx-w-","post":true,"from":{"source":"inputs","line":507,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[507],"ok":"rwxrwx-wx","post":true,"from":{"source":"inputs","line":508,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[508],"ok":"rwxrwxr--","post":true,"from":{"source":"inputs","line":509,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[509],"ok":"rwxrwxr-x","post":true,"from":{"source":"inputs","line":510,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[510],"ok":"rwxrwxrw-","post":true,"from":{"source":"inputs","line":511,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[511],"ok":"rwxrwxrwx","post":true,"from":{"source":"inputs","line":512,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[33188],"ok":"rw-r--r--","post":true,"from":{"source":"inputs","line":513,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[16877],"ok":"rwxr-xr-x","post":true,"from":{"source":"inputs","line":514,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[2541],"ok":"rwxr-xr-x","post":true,"from":{"source":"inputs","line":515,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"formatMode","args":[-1],"ok":"rwxrwxrwx","post":true,"from":{"source":"inputs","line":516,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---------"],"ok":0,"post":true,"from":{"source":"inputs","line":517,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--------x"],"ok":1,"post":true,"from":{"source":"inputs","line":518,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-------w-"],"ok":2,"post":true,"from":{"source":"inputs","line":519,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-------wx"],"ok":3,"post":true,"from":{"source":"inputs","line":520,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["------r--"],"ok":4,"post":true,"from":{"source":"inputs","line":521,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["------r-x"],"ok":5,"post":true,"from":{"source":"inputs","line":522,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["------rw-"],"ok":6,"post":true,"from":{"source":"inputs","line":523,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["------rwx"],"ok":7,"post":true,"from":{"source":"inputs","line":524,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----x---"],"ok":8,"post":true,"from":{"source":"inputs","line":525,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----x--x"],"ok":9,"post":true,"from":{"source":"inputs","line":526,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----x-w-"],"ok":10,"post":true,"from":{"source":"inputs","line":527,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----x-wx"],"ok":11,"post":true,"from":{"source":"inputs","line":528,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----xr--"],"ok":12,"post":true,"from":{"source":"inputs","line":529,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----xr-x"],"ok":13,"post":true,"from":{"source":"inputs","line":530,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----xrw-"],"ok":14,"post":true,"from":{"source":"inputs","line":531,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-----xrwx"],"ok":15,"post":true,"from":{"source":"inputs","line":532,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w----"],"ok":16,"post":true,"from":{"source":"inputs","line":533,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w---x"],"ok":17,"post":true,"from":{"source":"inputs","line":534,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w--w-"],"ok":18,"post":true,"from":{"source":"inputs","line":535,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w--wx"],"ok":19,"post":true,"from":{"source":"inputs","line":536,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w-r--"],"ok":20,"post":true,"from":{"source":"inputs","line":537,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w-r-x"],"ok":21,"post":true,"from":{"source":"inputs","line":538,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w-rw-"],"ok":22,"post":true,"from":{"source":"inputs","line":539,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----w-rwx"],"ok":23,"post":true,"from":{"source":"inputs","line":540,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wx---"],"ok":24,"post":true,"from":{"source":"inputs","line":541,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wx--x"],"ok":25,"post":true,"from":{"source":"inputs","line":542,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wx-w-"],"ok":26,"post":true,"from":{"source":"inputs","line":543,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wx-wx"],"ok":27,"post":true,"from":{"source":"inputs","line":544,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wxr--"],"ok":28,"post":true,"from":{"source":"inputs","line":545,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wxr-x"],"ok":29,"post":true,"from":{"source":"inputs","line":546,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wxrw-"],"ok":30,"post":true,"from":{"source":"inputs","line":547,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["----wxrwx"],"ok":31,"post":true,"from":{"source":"inputs","line":548,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-----"],"ok":32,"post":true,"from":{"source":"inputs","line":549,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r----x"],"ok":33,"post":true,"from":{"source":"inputs","line":550,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r---w-"],"ok":34,"post":true,"from":{"source":"inputs","line":551,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r---wx"],"ok":35,"post":true,"from":{"source":"inputs","line":552,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r--r--"],"ok":36,"post":true,"from":{"source":"inputs","line":553,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r--r-x"],"ok":37,"post":true,"from":{"source":"inputs","line":554,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r--rw-"],"ok":38,"post":true,"from":{"source":"inputs","line":555,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r--rwx"],"ok":39,"post":true,"from":{"source":"inputs","line":556,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-x---"],"ok":40,"post":true,"from":{"source":"inputs","line":557,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-x--x"],"ok":41,"post":true,"from":{"source":"inputs","line":558,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-x-w-"],"ok":42,"post":true,"from":{"source":"inputs","line":559,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-x-wx"],"ok":43,"post":true,"from":{"source":"inputs","line":560,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-xr--"],"ok":44,"post":true,"from":{"source":"inputs","line":561,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-xr-x"],"ok":45,"post":true,"from":{"source":"inputs","line":562,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-xrw-"],"ok":46,"post":true,"from":{"source":"inputs","line":563,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---r-xrwx"],"ok":47,"post":true,"from":{"source":"inputs","line":564,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw----"],"ok":48,"post":true,"from":{"source":"inputs","line":565,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw---x"],"ok":49,"post":true,"from":{"source":"inputs","line":566,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw--w-"],"ok":50,"post":true,"from":{"source":"inputs","line":567,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw--wx"],"ok":51,"post":true,"from":{"source":"inputs","line":568,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw-r--"],"ok":52,"post":true,"from":{"source":"inputs","line":569,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw-r-x"],"ok":53,"post":true,"from":{"source":"inputs","line":570,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw-rw-"],"ok":54,"post":true,"from":{"source":"inputs","line":571,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rw-rwx"],"ok":55,"post":true,"from":{"source":"inputs","line":572,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwx---"],"ok":56,"post":true,"from":{"source":"inputs","line":573,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwx--x"],"ok":57,"post":true,"from":{"source":"inputs","line":574,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwx-w-"],"ok":58,"post":true,"from":{"source":"inputs","line":575,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwx-wx"],"ok":59,"post":true,"from":{"source":"inputs","line":576,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwxr--"],"ok":60,"post":true,"from":{"source":"inputs","line":577,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwxr-x"],"ok":61,"post":true,"from":{"source":"inputs","line":578,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwxrw-"],"ok":62,"post":true,"from":{"source":"inputs","line":579,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["---rwxrwx"],"ok":63,"post":true,"from":{"source":"inputs","line":580,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x------"],"ok":64,"post":true,"from":{"source":"inputs","line":581,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-----x"],"ok":65,"post":true,"from":{"source":"inputs","line":582,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x----w-"],"ok":66,"post":true,"from":{"source":"inputs","line":583,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x----wx"],"ok":67,"post":true,"from":{"source":"inputs","line":584,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x---r--"],"ok":68,"post":true,"from":{"source":"inputs","line":585,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x---r-x"],"ok":69,"post":true,"from":{"source":"inputs","line":586,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x---rw-"],"ok":70,"post":true,"from":{"source":"inputs","line":587,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x---rwx"],"ok":71,"post":true,"from":{"source":"inputs","line":588,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--x---"],"ok":72,"post":true,"from":{"source":"inputs","line":589,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--x--x"],"ok":73,"post":true,"from":{"source":"inputs","line":590,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--x-w-"],"ok":74,"post":true,"from":{"source":"inputs","line":591,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--x-wx"],"ok":75,"post":true,"from":{"source":"inputs","line":592,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--xr--"],"ok":76,"post":true,"from":{"source":"inputs","line":593,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--xr-x"],"ok":77,"post":true,"from":{"source":"inputs","line":594,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--xrw-"],"ok":78,"post":true,"from":{"source":"inputs","line":595,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x--xrwx"],"ok":79,"post":true,"from":{"source":"inputs","line":596,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w----"],"ok":80,"post":true,"from":{"source":"inputs","line":597,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w---x"],"ok":81,"post":true,"from":{"source":"inputs","line":598,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w--w-"],"ok":82,"post":true,"from":{"source":"inputs","line":599,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w--wx"],"ok":83,"post":true,"from":{"source":"inputs","line":600,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w-r--"],"ok":84,"post":true,"from":{"source":"inputs","line":601,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w-r-x"],"ok":85,"post":true,"from":{"source":"inputs","line":602,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w-rw-"],"ok":86,"post":true,"from":{"source":"inputs","line":603,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-w-rwx"],"ok":87,"post":true,"from":{"source":"inputs","line":604,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wx---"],"ok":88,"post":true,"from":{"source":"inputs","line":605,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wx--x"],"ok":89,"post":true,"from":{"source":"inputs","line":606,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wx-w-"],"ok":90,"post":true,"from":{"source":"inputs","line":607,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wx-wx"],"ok":91,"post":true,"from":{"source":"inputs","line":608,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wxr--"],"ok":92,"post":true,"from":{"source":"inputs","line":609,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wxr-x"],"ok":93,"post":true,"from":{"source":"inputs","line":610,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wxrw-"],"ok":94,"post":true,"from":{"source":"inputs","line":611,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--x-wxrwx"],"ok":95,"post":true,"from":{"source":"inputs","line":612,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-----"],"ok":96,"post":true,"from":{"source":"inputs","line":613,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr----x"],"ok":97,"post":true,"from":{"source":"inputs","line":614,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr---w-"],"ok":98,"post":true,"from":{"source":"inputs","line":615,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr---wx"],"ok":99,"post":true,"from":{"source":"inputs","line":616,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr--r--"],"ok":100,"post":true,"from":{"source":"inputs","line":617,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr--r-x"],"ok":101,"post":true,"from":{"source":"inputs","line":618,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr--rw-"],"ok":102,"post":true,"from":{"source":"inputs","line":619,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr--rwx"],"ok":103,"post":true,"from":{"source":"inputs","line":620,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-x---"],"ok":104,"post":true,"from":{"source":"inputs","line":621,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-x--x"],"ok":105,"post":true,"from":{"source":"inputs","line":622,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-x-w-"],"ok":106,"post":true,"from":{"source":"inputs","line":623,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-x-wx"],"ok":107,"post":true,"from":{"source":"inputs","line":624,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-xr--"],"ok":108,"post":true,"from":{"source":"inputs","line":625,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-xr-x"],"ok":109,"post":true,"from":{"source":"inputs","line":626,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-xrw-"],"ok":110,"post":true,"from":{"source":"inputs","line":627,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xr-xrwx"],"ok":111,"post":true,"from":{"source":"inputs","line":628,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw----"],"ok":112,"post":true,"from":{"source":"inputs","line":629,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw---x"],"ok":113,"post":true,"from":{"source":"inputs","line":630,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw--w-"],"ok":114,"post":true,"from":{"source":"inputs","line":631,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw--wx"],"ok":115,"post":true,"from":{"source":"inputs","line":632,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw-r--"],"ok":116,"post":true,"from":{"source":"inputs","line":633,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw-r-x"],"ok":117,"post":true,"from":{"source":"inputs","line":634,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw-rw-"],"ok":118,"post":true,"from":{"source":"inputs","line":635,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrw-rwx"],"ok":119,"post":true,"from":{"source":"inputs","line":636,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwx---"],"ok":120,"post":true,"from":{"source":"inputs","line":637,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwx--x"],"ok":121,"post":true,"from":{"source":"inputs","line":638,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwx-w-"],"ok":122,"post":true,"from":{"source":"inputs","line":639,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwx-wx"],"ok":123,"post":true,"from":{"source":"inputs","line":640,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwxr--"],"ok":124,"post":true,"from":{"source":"inputs","line":641,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwxr-x"],"ok":125,"post":true,"from":{"source":"inputs","line":642,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwxrw-"],"ok":126,"post":true,"from":{"source":"inputs","line":643,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["--xrwxrwx"],"ok":127,"post":true,"from":{"source":"inputs","line":644,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-------"],"ok":128,"post":true,"from":{"source":"inputs","line":645,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w------x"],"ok":129,"post":true,"from":{"source":"inputs","line":646,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-----w-"],"ok":130,"post":true,"from":{"source":"inputs","line":647,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-----wx"],"ok":131,"post":true,"from":{"source":"inputs","line":648,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w----r--"],"ok":132,"post":true,"from":{"source":"inputs","line":649,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w----r-x"],"ok":133,"post":true,"from":{"source":"inputs","line":650,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w----rw-"],"ok":134,"post":true,"from":{"source":"inputs","line":651,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w----rwx"],"ok":135,"post":true,"from":{"source":"inputs","line":652,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---x---"],"ok":136,"post":true,"from":{"source":"inputs","line":653,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---x--x"],"ok":137,"post":true,"from":{"source":"inputs","line":654,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---x-w-"],"ok":138,"post":true,"from":{"source":"inputs","line":655,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---x-wx"],"ok":139,"post":true,"from":{"source":"inputs","line":656,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---xr--"],"ok":140,"post":true,"from":{"source":"inputs","line":657,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---xr-x"],"ok":141,"post":true,"from":{"source":"inputs","line":658,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---xrw-"],"ok":142,"post":true,"from":{"source":"inputs","line":659,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w---xrwx"],"ok":143,"post":true,"from":{"source":"inputs","line":660,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w----"],"ok":144,"post":true,"from":{"source":"inputs","line":661,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w---x"],"ok":145,"post":true,"from":{"source":"inputs","line":662,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w--w-"],"ok":146,"post":true,"from":{"source":"inputs","line":663,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w--wx"],"ok":147,"post":true,"from":{"source":"inputs","line":664,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w-r--"],"ok":148,"post":true,"from":{"source":"inputs","line":665,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w-r-x"],"ok":149,"post":true,"from":{"source":"inputs","line":666,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w-rw-"],"ok":150,"post":true,"from":{"source":"inputs","line":667,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--w-rwx"],"ok":151,"post":true,"from":{"source":"inputs","line":668,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wx---"],"ok":152,"post":true,"from":{"source":"inputs","line":669,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wx--x"],"ok":153,"post":true,"from":{"source":"inputs","line":670,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wx-w-"],"ok":154,"post":true,"from":{"source":"inputs","line":671,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wx-wx"],"ok":155,"post":true,"from":{"source":"inputs","line":672,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wxr--"],"ok":156,"post":true,"from":{"source":"inputs","line":673,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wxr-x"],"ok":157,"post":true,"from":{"source":"inputs","line":674,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wxrw-"],"ok":158,"post":true,"from":{"source":"inputs","line":675,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w--wxrwx"],"ok":159,"post":true,"from":{"source":"inputs","line":676,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-----"],"ok":160,"post":true,"from":{"source":"inputs","line":677,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r----x"],"ok":161,"post":true,"from":{"source":"inputs","line":678,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r---w-"],"ok":162,"post":true,"from":{"source":"inputs","line":679,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r---wx"],"ok":163,"post":true,"from":{"source":"inputs","line":680,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r--r--"],"ok":164,"post":true,"from":{"source":"inputs","line":681,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r--r-x"],"ok":165,"post":true,"from":{"source":"inputs","line":682,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r--rw-"],"ok":166,"post":true,"from":{"source":"inputs","line":683,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r--rwx"],"ok":167,"post":true,"from":{"source":"inputs","line":684,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-x---"],"ok":168,"post":true,"from":{"source":"inputs","line":685,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-x--x"],"ok":169,"post":true,"from":{"source":"inputs","line":686,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-x-w-"],"ok":170,"post":true,"from":{"source":"inputs","line":687,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-x-wx"],"ok":171,"post":true,"from":{"source":"inputs","line":688,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-xr--"],"ok":172,"post":true,"from":{"source":"inputs","line":689,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-xr-x"],"ok":173,"post":true,"from":{"source":"inputs","line":690,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-xrw-"],"ok":174,"post":true,"from":{"source":"inputs","line":691,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-r-xrwx"],"ok":175,"post":true,"from":{"source":"inputs","line":692,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw----"],"ok":176,"post":true,"from":{"source":"inputs","line":693,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw---x"],"ok":177,"post":true,"from":{"source":"inputs","line":694,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw--w-"],"ok":178,"post":true,"from":{"source":"inputs","line":695,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw--wx"],"ok":179,"post":true,"from":{"source":"inputs","line":696,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw-r--"],"ok":180,"post":true,"from":{"source":"inputs","line":697,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw-r-x"],"ok":181,"post":true,"from":{"source":"inputs","line":698,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw-rw-"],"ok":182,"post":true,"from":{"source":"inputs","line":699,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rw-rwx"],"ok":183,"post":true,"from":{"source":"inputs","line":700,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwx---"],"ok":184,"post":true,"from":{"source":"inputs","line":701,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwx--x"],"ok":185,"post":true,"from":{"source":"inputs","line":702,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwx-w-"],"ok":186,"post":true,"from":{"source":"inputs","line":703,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwx-wx"],"ok":187,"post":true,"from":{"source":"inputs","line":704,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwxr--"],"ok":188,"post":true,"from":{"source":"inputs","line":705,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwxr-x"],"ok":189,"post":true,"from":{"source":"inputs","line":706,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwxrw-"],"ok":190,"post":true,"from":{"source":"inputs","line":707,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-w-rwxrwx"],"ok":191,"post":true,"from":{"source":"inputs","line":708,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx------"],"ok":192,"post":true,"from":{"source":"inputs","line":709,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-----x"],"ok":193,"post":true,"from":{"source":"inputs","line":710,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx----w-"],"ok":194,"post":true,"from":{"source":"inputs","line":711,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx----wx"],"ok":195,"post":true,"from":{"source":"inputs","line":712,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx---r--"],"ok":196,"post":true,"from":{"source":"inputs","line":713,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx---r-x"],"ok":197,"post":true,"from":{"source":"inputs","line":714,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx---rw-"],"ok":198,"post":true,"from":{"source":"inputs","line":715,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx---rwx"],"ok":199,"post":true,"from":{"source":"inputs","line":716,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--x---"],"ok":200,"post":true,"from":{"source":"inputs","line":717,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--x--x"],"ok":201,"post":true,"from":{"source":"inputs","line":718,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--x-w-"],"ok":202,"post":true,"from":{"source":"inputs","line":719,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--x-wx"],"ok":203,"post":true,"from":{"source":"inputs","line":720,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--xr--"],"ok":204,"post":true,"from":{"source":"inputs","line":721,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--xr-x"],"ok":205,"post":true,"from":{"source":"inputs","line":722,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--xrw-"],"ok":206,"post":true,"from":{"source":"inputs","line":723,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx--xrwx"],"ok":207,"post":true,"from":{"source":"inputs","line":724,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w----"],"ok":208,"post":true,"from":{"source":"inputs","line":725,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w---x"],"ok":209,"post":true,"from":{"source":"inputs","line":726,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w--w-"],"ok":210,"post":true,"from":{"source":"inputs","line":727,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w--wx"],"ok":211,"post":true,"from":{"source":"inputs","line":728,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w-r--"],"ok":212,"post":true,"from":{"source":"inputs","line":729,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w-r-x"],"ok":213,"post":true,"from":{"source":"inputs","line":730,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w-rw-"],"ok":214,"post":true,"from":{"source":"inputs","line":731,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-w-rwx"],"ok":215,"post":true,"from":{"source":"inputs","line":732,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wx---"],"ok":216,"post":true,"from":{"source":"inputs","line":733,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wx--x"],"ok":217,"post":true,"from":{"source":"inputs","line":734,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wx-w-"],"ok":218,"post":true,"from":{"source":"inputs","line":735,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wx-wx"],"ok":219,"post":true,"from":{"source":"inputs","line":736,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wxr--"],"ok":220,"post":true,"from":{"source":"inputs","line":737,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wxr-x"],"ok":221,"post":true,"from":{"source":"inputs","line":738,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wxrw-"],"ok":222,"post":true,"from":{"source":"inputs","line":739,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wx-wxrwx"],"ok":223,"post":true,"from":{"source":"inputs","line":740,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-----"],"ok":224,"post":true,"from":{"source":"inputs","line":741,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr----x"],"ok":225,"post":true,"from":{"source":"inputs","line":742,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr---w-"],"ok":226,"post":true,"from":{"source":"inputs","line":743,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr---wx"],"ok":227,"post":true,"from":{"source":"inputs","line":744,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr--r--"],"ok":228,"post":true,"from":{"source":"inputs","line":745,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr--r-x"],"ok":229,"post":true,"from":{"source":"inputs","line":746,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr--rw-"],"ok":230,"post":true,"from":{"source":"inputs","line":747,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr--rwx"],"ok":231,"post":true,"from":{"source":"inputs","line":748,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-x---"],"ok":232,"post":true,"from":{"source":"inputs","line":749,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-x--x"],"ok":233,"post":true,"from":{"source":"inputs","line":750,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-x-w-"],"ok":234,"post":true,"from":{"source":"inputs","line":751,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-x-wx"],"ok":235,"post":true,"from":{"source":"inputs","line":752,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-xr--"],"ok":236,"post":true,"from":{"source":"inputs","line":753,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-xr-x"],"ok":237,"post":true,"from":{"source":"inputs","line":754,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-xrw-"],"ok":238,"post":true,"from":{"source":"inputs","line":755,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxr-xrwx"],"ok":239,"post":true,"from":{"source":"inputs","line":756,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw----"],"ok":240,"post":true,"from":{"source":"inputs","line":757,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw---x"],"ok":241,"post":true,"from":{"source":"inputs","line":758,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw--w-"],"ok":242,"post":true,"from":{"source":"inputs","line":759,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw--wx"],"ok":243,"post":true,"from":{"source":"inputs","line":760,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw-r--"],"ok":244,"post":true,"from":{"source":"inputs","line":761,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw-r-x"],"ok":245,"post":true,"from":{"source":"inputs","line":762,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw-rw-"],"ok":246,"post":true,"from":{"source":"inputs","line":763,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrw-rwx"],"ok":247,"post":true,"from":{"source":"inputs","line":764,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwx---"],"ok":248,"post":true,"from":{"source":"inputs","line":765,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwx--x"],"ok":249,"post":true,"from":{"source":"inputs","line":766,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwx-w-"],"ok":250,"post":true,"from":{"source":"inputs","line":767,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwx-wx"],"ok":251,"post":true,"from":{"source":"inputs","line":768,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwxr--"],"ok":252,"post":true,"from":{"source":"inputs","line":769,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwxr-x"],"ok":253,"post":true,"from":{"source":"inputs","line":770,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwxrw-"],"ok":254,"post":true,"from":{"source":"inputs","line":771,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["-wxrwxrwx"],"ok":255,"post":true,"from":{"source":"inputs","line":772,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--------"],"ok":256,"post":true,"from":{"source":"inputs","line":773,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-------x"],"ok":257,"post":true,"from":{"source":"inputs","line":774,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r------w-"],"ok":258,"post":true,"from":{"source":"inputs","line":775,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r------wx"],"ok":259,"post":true,"from":{"source":"inputs","line":776,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-----r--"],"ok":260,"post":true,"from":{"source":"inputs","line":777,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-----r-x"],"ok":261,"post":true,"from":{"source":"inputs","line":778,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-----rw-"],"ok":262,"post":true,"from":{"source":"inputs","line":779,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-----rwx"],"ok":263,"post":true,"from":{"source":"inputs","line":780,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----x---"],"ok":264,"post":true,"from":{"source":"inputs","line":781,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----x--x"],"ok":265,"post":true,"from":{"source":"inputs","line":782,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----x-w-"],"ok":266,"post":true,"from":{"source":"inputs","line":783,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----x-wx"],"ok":267,"post":true,"from":{"source":"inputs","line":784,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----xr--"],"ok":268,"post":true,"from":{"source":"inputs","line":785,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----xr-x"],"ok":269,"post":true,"from":{"source":"inputs","line":786,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----xrw-"],"ok":270,"post":true,"from":{"source":"inputs","line":787,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r----xrwx"],"ok":271,"post":true,"from":{"source":"inputs","line":788,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w----"],"ok":272,"post":true,"from":{"source":"inputs","line":789,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w---x"],"ok":273,"post":true,"from":{"source":"inputs","line":790,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w--w-"],"ok":274,"post":true,"from":{"source":"inputs","line":791,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w--wx"],"ok":275,"post":true,"from":{"source":"inputs","line":792,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w-r--"],"ok":276,"post":true,"from":{"source":"inputs","line":793,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w-r-x"],"ok":277,"post":true,"from":{"source":"inputs","line":794,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w-rw-"],"ok":278,"post":true,"from":{"source":"inputs","line":795,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---w-rwx"],"ok":279,"post":true,"from":{"source":"inputs","line":796,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wx---"],"ok":280,"post":true,"from":{"source":"inputs","line":797,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wx--x"],"ok":281,"post":true,"from":{"source":"inputs","line":798,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wx-w-"],"ok":282,"post":true,"from":{"source":"inputs","line":799,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wx-wx"],"ok":283,"post":true,"from":{"source":"inputs","line":800,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wxr--"],"ok":284,"post":true,"from":{"source":"inputs","line":801,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wxr-x"],"ok":285,"post":true,"from":{"source":"inputs","line":802,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wxrw-"],"ok":286,"post":true,"from":{"source":"inputs","line":803,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r---wxrwx"],"ok":287,"post":true,"from":{"source":"inputs","line":804,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-----"],"ok":288,"post":true,"from":{"source":"inputs","line":805,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r----x"],"ok":289,"post":true,"from":{"source":"inputs","line":806,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r---w-"],"ok":290,"post":true,"from":{"source":"inputs","line":807,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r---wx"],"ok":291,"post":true,"from":{"source":"inputs","line":808,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r--r--"],"ok":292,"post":true,"from":{"source":"inputs","line":809,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r--r-x"],"ok":293,"post":true,"from":{"source":"inputs","line":810,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r--rw-"],"ok":294,"post":true,"from":{"source":"inputs","line":811,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r--rwx"],"ok":295,"post":true,"from":{"source":"inputs","line":812,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-x---"],"ok":296,"post":true,"from":{"source":"inputs","line":813,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-x--x"],"ok":297,"post":true,"from":{"source":"inputs","line":814,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-x-w-"],"ok":298,"post":true,"from":{"source":"inputs","line":815,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-x-wx"],"ok":299,"post":true,"from":{"source":"inputs","line":816,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-xr--"],"ok":300,"post":true,"from":{"source":"inputs","line":817,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-xr-x"],"ok":301,"post":true,"from":{"source":"inputs","line":818,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-xrw-"],"ok":302,"post":true,"from":{"source":"inputs","line":819,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--r-xrwx"],"ok":303,"post":true,"from":{"source":"inputs","line":820,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw----"],"ok":304,"post":true,"from":{"source":"inputs","line":821,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw---x"],"ok":305,"post":true,"from":{"source":"inputs","line":822,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw--w-"],"ok":306,"post":true,"from":{"source":"inputs","line":823,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw--wx"],"ok":307,"post":true,"from":{"source":"inputs","line":824,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw-r--"],"ok":308,"post":true,"from":{"source":"inputs","line":825,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw-r-x"],"ok":309,"post":true,"from":{"source":"inputs","line":826,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw-rw-"],"ok":310,"post":true,"from":{"source":"inputs","line":827,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rw-rwx"],"ok":311,"post":true,"from":{"source":"inputs","line":828,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwx---"],"ok":312,"post":true,"from":{"source":"inputs","line":829,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwx--x"],"ok":313,"post":true,"from":{"source":"inputs","line":830,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwx-w-"],"ok":314,"post":true,"from":{"source":"inputs","line":831,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwx-wx"],"ok":315,"post":true,"from":{"source":"inputs","line":832,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwxr--"],"ok":316,"post":true,"from":{"source":"inputs","line":833,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwxr-x"],"ok":317,"post":true,"from":{"source":"inputs","line":834,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwxrw-"],"ok":318,"post":true,"from":{"source":"inputs","line":835,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r--rwxrwx"],"ok":319,"post":true,"from":{"source":"inputs","line":836,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x------"],"ok":320,"post":true,"from":{"source":"inputs","line":837,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-----x"],"ok":321,"post":true,"from":{"source":"inputs","line":838,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x----w-"],"ok":322,"post":true,"from":{"source":"inputs","line":839,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x----wx"],"ok":323,"post":true,"from":{"source":"inputs","line":840,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x---r--"],"ok":324,"post":true,"from":{"source":"inputs","line":841,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x---r-x"],"ok":325,"post":true,"from":{"source":"inputs","line":842,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x---rw-"],"ok":326,"post":true,"from":{"source":"inputs","line":843,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x---rwx"],"ok":327,"post":true,"from":{"source":"inputs","line":844,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--x---"],"ok":328,"post":true,"from":{"source":"inputs","line":845,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--x--x"],"ok":329,"post":true,"from":{"source":"inputs","line":846,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--x-w-"],"ok":330,"post":true,"from":{"source":"inputs","line":847,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--x-wx"],"ok":331,"post":true,"from":{"source":"inputs","line":848,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--xr--"],"ok":332,"post":true,"from":{"source":"inputs","line":849,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--xr-x"],"ok":333,"post":true,"from":{"source":"inputs","line":850,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--xrw-"],"ok":334,"post":true,"from":{"source":"inputs","line":851,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x--xrwx"],"ok":335,"post":true,"from":{"source":"inputs","line":852,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w----"],"ok":336,"post":true,"from":{"source":"inputs","line":853,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w---x"],"ok":337,"post":true,"from":{"source":"inputs","line":854,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w--w-"],"ok":338,"post":true,"from":{"source":"inputs","line":855,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w--wx"],"ok":339,"post":true,"from":{"source":"inputs","line":856,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w-r--"],"ok":340,"post":true,"from":{"source":"inputs","line":857,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w-r-x"],"ok":341,"post":true,"from":{"source":"inputs","line":858,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w-rw-"],"ok":342,"post":true,"from":{"source":"inputs","line":859,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-w-rwx"],"ok":343,"post":true,"from":{"source":"inputs","line":860,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wx---"],"ok":344,"post":true,"from":{"source":"inputs","line":861,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wx--x"],"ok":345,"post":true,"from":{"source":"inputs","line":862,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wx-w-"],"ok":346,"post":true,"from":{"source":"inputs","line":863,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wx-wx"],"ok":347,"post":true,"from":{"source":"inputs","line":864,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wxr--"],"ok":348,"post":true,"from":{"source":"inputs","line":865,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wxr-x"],"ok":349,"post":true,"from":{"source":"inputs","line":866,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wxrw-"],"ok":350,"post":true,"from":{"source":"inputs","line":867,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-x-wxrwx"],"ok":351,"post":true,"from":{"source":"inputs","line":868,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-----"],"ok":352,"post":true,"from":{"source":"inputs","line":869,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr----x"],"ok":353,"post":true,"from":{"source":"inputs","line":870,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr---w-"],"ok":354,"post":true,"from":{"source":"inputs","line":871,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr---wx"],"ok":355,"post":true,"from":{"source":"inputs","line":872,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr--r--"],"ok":356,"post":true,"from":{"source":"inputs","line":873,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr--r-x"],"ok":357,"post":true,"from":{"source":"inputs","line":874,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr--rw-"],"ok":358,"post":true,"from":{"source":"inputs","line":875,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr--rwx"],"ok":359,"post":true,"from":{"source":"inputs","line":876,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-x---"],"ok":360,"post":true,"from":{"source":"inputs","line":877,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-x--x"],"ok":361,"post":true,"from":{"source":"inputs","line":878,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-x-w-"],"ok":362,"post":true,"from":{"source":"inputs","line":879,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-x-wx"],"ok":363,"post":true,"from":{"source":"inputs","line":880,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-xr--"],"ok":364,"post":true,"from":{"source":"inputs","line":881,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-xr-x"],"ok":365,"post":true,"from":{"source":"inputs","line":882,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-xrw-"],"ok":366,"post":true,"from":{"source":"inputs","line":883,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xr-xrwx"],"ok":367,"post":true,"from":{"source":"inputs","line":884,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw----"],"ok":368,"post":true,"from":{"source":"inputs","line":885,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw---x"],"ok":369,"post":true,"from":{"source":"inputs","line":886,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw--w-"],"ok":370,"post":true,"from":{"source":"inputs","line":887,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw--wx"],"ok":371,"post":true,"from":{"source":"inputs","line":888,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw-r--"],"ok":372,"post":true,"from":{"source":"inputs","line":889,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw-r-x"],"ok":373,"post":true,"from":{"source":"inputs","line":890,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw-rw-"],"ok":374,"post":true,"from":{"source":"inputs","line":891,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrw-rwx"],"ok":375,"post":true,"from":{"source":"inputs","line":892,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwx---"],"ok":376,"post":true,"from":{"source":"inputs","line":893,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwx--x"],"ok":377,"post":true,"from":{"source":"inputs","line":894,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwx-w-"],"ok":378,"post":true,"from":{"source":"inputs","line":895,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwx-wx"],"ok":379,"post":true,"from":{"source":"inputs","line":896,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwxr--"],"ok":380,"post":true,"from":{"source":"inputs","line":897,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwxr-x"],"ok":381,"post":true,"from":{"source":"inputs","line":898,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwxrw-"],"ok":382,"post":true,"from":{"source":"inputs","line":899,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["r-xrwxrwx"],"ok":383,"post":true,"from":{"source":"inputs","line":900,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-------"],"ok":384,"post":true,"from":{"source":"inputs","line":901,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw------x"],"ok":385,"post":true,"from":{"source":"inputs","line":902,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-----w-"],"ok":386,"post":true,"from":{"source":"inputs","line":903,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-----wx"],"ok":387,"post":true,"from":{"source":"inputs","line":904,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw----r--"],"ok":388,"post":true,"from":{"source":"inputs","line":905,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw----r-x"],"ok":389,"post":true,"from":{"source":"inputs","line":906,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw----rw-"],"ok":390,"post":true,"from":{"source":"inputs","line":907,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw----rwx"],"ok":391,"post":true,"from":{"source":"inputs","line":908,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---x---"],"ok":392,"post":true,"from":{"source":"inputs","line":909,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---x--x"],"ok":393,"post":true,"from":{"source":"inputs","line":910,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---x-w-"],"ok":394,"post":true,"from":{"source":"inputs","line":911,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---x-wx"],"ok":395,"post":true,"from":{"source":"inputs","line":912,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---xr--"],"ok":396,"post":true,"from":{"source":"inputs","line":913,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---xr-x"],"ok":397,"post":true,"from":{"source":"inputs","line":914,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---xrw-"],"ok":398,"post":true,"from":{"source":"inputs","line":915,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw---xrwx"],"ok":399,"post":true,"from":{"source":"inputs","line":916,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w----"],"ok":400,"post":true,"from":{"source":"inputs","line":917,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w---x"],"ok":401,"post":true,"from":{"source":"inputs","line":918,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w--w-"],"ok":402,"post":true,"from":{"source":"inputs","line":919,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w--wx"],"ok":403,"post":true,"from":{"source":"inputs","line":920,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w-r--"],"ok":404,"post":true,"from":{"source":"inputs","line":921,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w-r-x"],"ok":405,"post":true,"from":{"source":"inputs","line":922,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w-rw-"],"ok":406,"post":true,"from":{"source":"inputs","line":923,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--w-rwx"],"ok":407,"post":true,"from":{"source":"inputs","line":924,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wx---"],"ok":408,"post":true,"from":{"source":"inputs","line":925,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wx--x"],"ok":409,"post":true,"from":{"source":"inputs","line":926,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wx-w-"],"ok":410,"post":true,"from":{"source":"inputs","line":927,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wx-wx"],"ok":411,"post":true,"from":{"source":"inputs","line":928,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wxr--"],"ok":412,"post":true,"from":{"source":"inputs","line":929,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wxr-x"],"ok":413,"post":true,"from":{"source":"inputs","line":930,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wxrw-"],"ok":414,"post":true,"from":{"source":"inputs","line":931,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw--wxrwx"],"ok":415,"post":true,"from":{"source":"inputs","line":932,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-----"],"ok":416,"post":true,"from":{"source":"inputs","line":933,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r----x"],"ok":417,"post":true,"from":{"source":"inputs","line":934,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r---w-"],"ok":418,"post":true,"from":{"source":"inputs","line":935,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r---wx"],"ok":419,"post":true,"from":{"source":"inputs","line":936,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r--r--"],"ok":420,"post":true,"from":{"source":"inputs","line":937,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r--r-x"],"ok":421,"post":true,"from":{"source":"inputs","line":938,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r--rw-"],"ok":422,"post":true,"from":{"source":"inputs","line":939,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r--rwx"],"ok":423,"post":true,"from":{"source":"inputs","line":940,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-x---"],"ok":424,"post":true,"from":{"source":"inputs","line":941,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-x--x"],"ok":425,"post":true,"from":{"source":"inputs","line":942,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-x-w-"],"ok":426,"post":true,"from":{"source":"inputs","line":943,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-x-wx"],"ok":427,"post":true,"from":{"source":"inputs","line":944,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-xr--"],"ok":428,"post":true,"from":{"source":"inputs","line":945,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-xr-x"],"ok":429,"post":true,"from":{"source":"inputs","line":946,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-xrw-"],"ok":430,"post":true,"from":{"source":"inputs","line":947,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-r-xrwx"],"ok":431,"post":true,"from":{"source":"inputs","line":948,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw----"],"ok":432,"post":true,"from":{"source":"inputs","line":949,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw---x"],"ok":433,"post":true,"from":{"source":"inputs","line":950,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw--w-"],"ok":434,"post":true,"from":{"source":"inputs","line":951,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw--wx"],"ok":435,"post":true,"from":{"source":"inputs","line":952,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw-r--"],"ok":436,"post":true,"from":{"source":"inputs","line":953,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw-r-x"],"ok":437,"post":true,"from":{"source":"inputs","line":954,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw-rw-"],"ok":438,"post":true,"from":{"source":"inputs","line":955,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rw-rwx"],"ok":439,"post":true,"from":{"source":"inputs","line":956,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwx---"],"ok":440,"post":true,"from":{"source":"inputs","line":957,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwx--x"],"ok":441,"post":true,"from":{"source":"inputs","line":958,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwx-w-"],"ok":442,"post":true,"from":{"source":"inputs","line":959,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwx-wx"],"ok":443,"post":true,"from":{"source":"inputs","line":960,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwxr--"],"ok":444,"post":true,"from":{"source":"inputs","line":961,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwxr-x"],"ok":445,"post":true,"from":{"source":"inputs","line":962,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwxrw-"],"ok":446,"post":true,"from":{"source":"inputs","line":963,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rw-rwxrwx"],"ok":447,"post":true,"from":{"source":"inputs","line":964,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx------"],"ok":448,"post":true,"from":{"source":"inputs","line":965,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-----x"],"ok":449,"post":true,"from":{"source":"inputs","line":966,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx----w-"],"ok":450,"post":true,"from":{"source":"inputs","line":967,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx----wx"],"ok":451,"post":true,"from":{"source":"inputs","line":968,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx---r--"],"ok":452,"post":true,"from":{"source":"inputs","line":969,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx---r-x"],"ok":453,"post":true,"from":{"source":"inputs","line":970,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx---rw-"],"ok":454,"post":true,"from":{"source":"inputs","line":971,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx---rwx"],"ok":455,"post":true,"from":{"source":"inputs","line":972,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--x---"],"ok":456,"post":true,"from":{"source":"inputs","line":973,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--x--x"],"ok":457,"post":true,"from":{"source":"inputs","line":974,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--x-w-"],"ok":458,"post":true,"from":{"source":"inputs","line":975,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--x-wx"],"ok":459,"post":true,"from":{"source":"inputs","line":976,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--xr--"],"ok":460,"post":true,"from":{"source":"inputs","line":977,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--xr-x"],"ok":461,"post":true,"from":{"source":"inputs","line":978,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--xrw-"],"ok":462,"post":true,"from":{"source":"inputs","line":979,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx--xrwx"],"ok":463,"post":true,"from":{"source":"inputs","line":980,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w----"],"ok":464,"post":true,"from":{"source":"inputs","line":981,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w---x"],"ok":465,"post":true,"from":{"source":"inputs","line":982,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w--w-"],"ok":466,"post":true,"from":{"source":"inputs","line":983,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w--wx"],"ok":467,"post":true,"from":{"source":"inputs","line":984,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w-r--"],"ok":468,"post":true,"from":{"source":"inputs","line":985,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w-r-x"],"ok":469,"post":true,"from":{"source":"inputs","line":986,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w-rw-"],"ok":470,"post":true,"from":{"source":"inputs","line":987,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-w-rwx"],"ok":471,"post":true,"from":{"source":"inputs","line":988,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wx---"],"ok":472,"post":true,"from":{"source":"inputs","line":989,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wx--x"],"ok":473,"post":true,"from":{"source":"inputs","line":990,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wx-w-"],"ok":474,"post":true,"from":{"source":"inputs","line":991,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wx-wx"],"ok":475,"post":true,"from":{"source":"inputs","line":992,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wxr--"],"ok":476,"post":true,"from":{"source":"inputs","line":993,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wxr-x"],"ok":477,"post":true,"from":{"source":"inputs","line":994,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wxrw-"],"ok":478,"post":true,"from":{"source":"inputs","line":995,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx-wxrwx"],"ok":479,"post":true,"from":{"source":"inputs","line":996,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-----"],"ok":480,"post":true,"from":{"source":"inputs","line":997,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr----x"],"ok":481,"post":true,"from":{"source":"inputs","line":998,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr---w-"],"ok":482,"post":true,"from":{"source":"inputs","line":999,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr---wx"],"ok":483,"post":true,"from":{"source":"inputs","line":1000,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr--r--"],"ok":484,"post":true,"from":{"source":"inputs","line":1001,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr--r-x"],"ok":485,"post":true,"from":{"source":"inputs","line":1002,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr--rw-"],"ok":486,"post":true,"from":{"source":"inputs","line":1003,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr--rwx"],"ok":487,"post":true,"from":{"source":"inputs","line":1004,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-x---"],"ok":488,"post":true,"from":{"source":"inputs","line":1005,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-x--x"],"ok":489,"post":true,"from":{"source":"inputs","line":1006,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-x-w-"],"ok":490,"post":true,"from":{"source":"inputs","line":1007,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-x-wx"],"ok":491,"post":true,"from":{"source":"inputs","line":1008,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-xr--"],"ok":492,"post":true,"from":{"source":"inputs","line":1009,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-xr-x"],"ok":493,"post":true,"from":{"source":"inputs","line":1010,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-xrw-"],"ok":494,"post":true,"from":{"source":"inputs","line":1011,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-xrwx"],"ok":495,"post":true,"from":{"source":"inputs","line":1012,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw----"],"ok":496,"post":true,"from":{"source":"inputs","line":1013,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw---x"],"ok":497,"post":true,"from":{"source":"inputs","line":1014,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw--w-"],"ok":498,"post":true,"from":{"source":"inputs","line":1015,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw--wx"],"ok":499,"post":true,"from":{"source":"inputs","line":1016,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw-r--"],"ok":500,"post":true,"from":{"source":"inputs","line":1017,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw-r-x"],"ok":501,"post":true,"from":{"source":"inputs","line":1018,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw-rw-"],"ok":502,"post":true,"from":{"source":"inputs","line":1019,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrw-rwx"],"ok":503,"post":true,"from":{"source":"inputs","line":1020,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwx---"],"ok":504,"post":true,"from":{"source":"inputs","line":1021,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwx--x"],"ok":505,"post":true,"from":{"source":"inputs","line":1022,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwx-w-"],"ok":506,"post":true,"from":{"source":"inputs","line":1023,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwx-wx"],"ok":507,"post":true,"from":{"source":"inputs","line":1024,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxr--"],"ok":508,"post":true,"from":{"source":"inputs","line":1025,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxr-x"],"ok":509,"post":true,"from":{"source":"inputs","line":1026,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxrw-"],"ok":510,"post":true,"from":{"source":"inputs","line":1027,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxrwx"],"ok":511,"post":true,"from":{"source":"inputs","line":1028,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":[""],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1029,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwx"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1030,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxrw"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1031,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxrwx-"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1032,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["wrxrwxrwx"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1033,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["RWXRWXRWX"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1034,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwsr-xr-x"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1035,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxrwxrw?"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1036,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["?wxrwxrwx"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1037,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["\ud83d\ude00xrwxrwx"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1038,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["\ud83d\ude00wxrwxrwx"],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1039,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["         "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1040,"file":"rust/file-permissions-rs/inputs.jsonl"}}
+{"fn":"parseMode","args":["rwxr-xr-x "],"error":"Invalid mode","error_type":"IllegalArgumentException","post":true,"from":{"source":"inputs","line":1041,"file":"rust/file-permissions-rs/inputs.jsonl"}}

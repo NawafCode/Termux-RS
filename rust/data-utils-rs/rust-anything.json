@@ -1,0 +1,91 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/DataUtilsReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "data-utils-rs",
+  "exports": [
+    {
+      "name": "getFloatFromString",
+      "file": "src/main/java/reference/DataUtilsReference.java",
+      "line": 8,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "def",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "float",
+      "prototype": "reference.DataUtilsReference.getFloatFromString(String value, float def)"
+    },
+    {
+      "name": "getIntFromString",
+      "file": "src/main/java/reference/DataUtilsReference.java",
+      "line": 19,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "def",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.DataUtilsReference.getIntFromString(String value, int def)"
+    },
+    {
+      "name": "bytesToHex",
+      "file": "src/main/java/reference/DataUtilsReference.java",
+      "line": 30,
+      "params": [
+        {
+          "name": "bytes",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "byte[]"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.DataUtilsReference.bytesToHex(byte[] bytes)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/java/reference/ArgumentTokenizerReference.java",
+  "files": 1,
+  "fingerprint": "2461432e3efaa983",
+  "file_sha256": {
+    "src/main/java/reference/ArgumentTokenizerReference.java": "2ad376ea5b17529eb39cab2af89927cf1eee60e376c627823d16adde2b111738"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": null,
+  "locale": null,
+  "cases": 285,
+  "cases_hash": "16a35b94fbeff140",
+  "sources": true,
+  "generated": 285,
+  "dropped": 0,
+  "inapplicable": 0,
+  "invocation": {
+    "args": [
+      "record",
+      "rust/argument-tokenizer-rs",
+      "--profile",
+      "android",
+      "--device",
+      "emulator-5580",
+      "--inputs",
+      "rust/argument-tokenizer-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

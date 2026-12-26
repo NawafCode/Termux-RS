@@ -9,15 +9,28 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 |---|---|---|
 | 0 | Baseline and contracts | done 2026-12-26 |
 | 1 | Local sockets and bootstrap: no C or C++ left | done 2026-12-26 |
-| 2 | Pure logic with rust-anything | `findUrls` done; open: `KeyHandler`, `ArgumentTokenizer`, `DataUtils`, `FilePermissions`, `net/url` |
+| 2 | Pure logic with rust-anything | done 2026-12-26, see [Phase 2](#phase-2) |
 | 3 | App logic and services (`termux-app` crate) | open |
 | 4 | UI prototype with Slint, then a go/no-go decision | open |
 | 5 | UI port behind a switch | open |
 | 6 | Cut-over and removal of unused Java | open |
 
-`KeyHandler` trap: `termux-core/src/emulator/key_handler.rs` numbers the keys
-1 to 50 internally. They are not `KeyEvent` codes and must be corrected before
-Java calls it.
+## Phase 2
+
+The Java classes keep their API and call the port through JNI
+(`termux-jni/src/text_utils.rs` and `urls.rs`).
+
+| Java | Crate | Module in `termux_core` |
+|---|---|---|
+| `TermuxUrlUtils.extractUrls` | `find-urls-rs` | `urls` |
+| `KeyHandler.getCode` | `key-handler-rs` | `key_codes` |
+| `ArgumentTokenizer.tokenize` | `argument-tokenizer-rs` | `arguments` |
+| `FilePermissions` | `file-permissions-rs` | `file_permissions` |
+| `UrlUtils.removeProtocol`, `areUrlsEqual` | `url-utils-rs` | `url_text` |
+| `DataUtils.getIntFromString`, `getFloatFromString`, `bytesToHex` | `data-utils-rs` | `conversions` |
+
+Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
+`UrlUtils.getUrl`, `getUrlPart` and `joinUrl`, and `WcWidth`.
 
 ## Contracts that must not change
 
@@ -41,6 +54,9 @@ rust-anything diff rust/find-urls-rs
 rust-anything gate rust/find-urls-rs
 ```
 
-The recording runs on a desktop JVM. `UrlUtilsNativeTest` repeats the comparison
-with Android's own regex engine. `workload/UrlWorkload.java` is the workload
+`find-urls-rs` is recorded on a desktop JVM, and `UrlUtilsNativeTest` repeats the
+comparison with Android's own regex engine. The other units are recorded on
+Android from the Java code kept in `reference/`: add `--profile android --device
+<serial>` to `record`. `RustPortCasesTest` replays those recordings on a device
+through the public Java classes. `workload/UrlWorkload.java` is the workload
 used with `rust-anything go`.

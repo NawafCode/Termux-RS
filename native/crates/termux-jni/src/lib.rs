@@ -19,6 +19,7 @@ mod emulator;
 mod local_socket;
 mod renderer;
 mod session;
+mod text_utils;
 mod urls;
 
 use std::ffi::c_void;
