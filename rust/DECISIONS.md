@@ -114,5 +114,6 @@ its output with a single loop. `NativeProcess` gives it to Java as a `Process`.
 - Interrupting a thread that runs a command does not end the wait. Before, the
   command went on without anyone waiting for it.
 - `StreamGobbler` stays for apps that use the library.
-- `killIfExecuting()` does not stop the command, neither here nor before: it
-  marks the command as failed first and then only kills one that is executing.
+- `killIfExecuting()` was ported as it was: it marked the command as failed first,
+  so it never found one to kill. Fixed afterwards in its own commit. Like
+  `kill()`, it ends the command itself and not the programs that it started.
