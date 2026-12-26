@@ -4,6 +4,7 @@
 //! Java class keeps its API and what works on Java objects: character sets,
 //! serialization and the registry of errors.
 
+mod delete;
 mod error;
 mod operations;
 pub mod paths;

@@ -98,6 +98,10 @@ compared on real files.
 - Android 5 to 7: regular files are copied as before (with the time, without the
   mode). The text of an error while deleting is the one of Android 8 and later.
   Neither was tested on such a version.
+- Deleting works relative to open directories and never follows a link, like
+  Guava's `SecureDirectoryStream`. The first port used full paths, so a directory
+  that another program replaced with a link meanwhile could lead it outside. Every
+  level of directories needs a file descriptor, as before.
 
 ## ADR-011: Rust runs commands, Java keeps their description
 Status: accepted (2026-12-26)

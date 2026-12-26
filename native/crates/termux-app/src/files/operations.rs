@@ -10,7 +10,7 @@ use super::paths::{
     absolute, can_execute, can_read, can_write, canonical, create_directories, entries, exists,
     file_path, is_directory, is_path_in_directories, parent,
 };
-use super::{file_type, replace, transfer, Host, Log};
+use super::{delete, file_type, replace, transfer, Host, Log};
 use crate::file_names::{
     file_type_names, is_permission_text, type_name, DIRECTORY, NO_EXIST, REGULAR, SYMLINK,
 };
@@ -614,7 +614,7 @@ impl<'a> Files<'a> {
             });
         if result.is_err() {
             // A part of a copy must not stay behind.
-            let _ = transfer::delete(&temporary);
+            let _ = delete::delete(&temporary);
             return result;
         }
         self.finish_copy(label, source, mode, options.move_file)
@@ -694,7 +694,7 @@ impl<'a> Files<'a> {
         }
 
         self.verbose(format!("Deleting {label}file at path \"{path}\""));
-        transfer::delete(&file_path(path)).map_err(|exception| {
+        delete::delete(&file_path(path)).map_err(|exception| {
             error::DELETING_FAILED.caused_by(&[&format!("{label}file"), path], exception)
         })?;
         if self.type_of(path) != NO_EXIST {
@@ -710,7 +710,7 @@ impl<'a> Files<'a> {
         self.verbose(format!("Clearing {label}directory at path \"{path}\""));
         let directory_label = format!("{label}directory");
         match self.type_of(path) {
-            DIRECTORY => transfer::delete_contents(&file_path(path)).map_err(|exception| {
+            DIRECTORY => delete::delete_contents(&file_path(path)).map_err(|exception| {
                 error::CLEARING_FAILED.caused_by(&[&directory_label, path], exception)
             }),
             NO_EXIST => self.create_directory(Some(&label), Some(path), Default::default()),
