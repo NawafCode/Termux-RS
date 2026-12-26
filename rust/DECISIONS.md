@@ -213,3 +213,19 @@ Decision: port only the reader of `getprop`, whose output reports use.
 - `FileReceiverActivity` suggests only the last part of a name that another app
   gives, and does not save under a name with `/`. The original saved such a file
   outside of `~/downloads`.
+
+## ADR-018: Rust decides on the space for the keyboard, themes stay in resources
+Status: accepted (2026-12-26)
+Context: translations and night themes are resources of Android, which picks them
+by itself. DeX only needs settings in the manifest.
+Decision: port the decisions of `TermuxActivityRootView` (margin above the
+keyboard) and `FullScreenWorkAround` (height in full screen) as `layout_logic`.
+- Java keeps the views, the times and the last margin. Verbose logs of the root
+  view show the numbers of a decision instead of a sentence for each step.
+- Reading the night mode stays in Java: it is one comparison, and `NightMode` is a
+  public class with constants of `AppCompatDelegate`.
+- Messages that were written in the code are now in `strings.xml`, with Arabic
+  translations. Log messages and the text of reports stay in English.
+- `MessageDialogUtils` still uses a light theme at night, as in the original.
+- With `use-fullscreen-workaround` on Android 16 the room for the keyboard is still
+  reserved twice, as in the original.

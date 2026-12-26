@@ -1,0 +1,126 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/nawaf/Projects/Termux-RS/rust/reference",
+  "unit": "src/main/java/reference/LayoutLogicReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "layout-logic-rs",
+  "exports": [
+    {
+      "name": "bottomMargin",
+      "file": "src/main/java/reference/LayoutLogicReference.java",
+      "line": 17,
+      "params": [
+        {
+          "name": "windowLeft",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "windowTop",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "windowRight",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "windowBottom",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "viewLeft",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "viewBottom",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "bottomMargin",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "sinceReset",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "sinceExtraReset",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int[]",
+      "prototype": "reference.LayoutLogicReference.bottomMargin(int windowLeft, int windowTop, int windowRight, int windowBottom, int viewLeft, int viewBottom, int bottomMargin, long sinceReset, long sinceExtraReset)"
+    },
+    {
+      "name": "fullScreenHeight",
+      "file": "src/main/java/reference/LayoutLogicReference.java",
+      "line": 74,
+      "params": [
+        {
+          "name": "usableHeightSansKeyboard",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "usableHeightNow",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "navBarHeight",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.LayoutLogicReference.fullScreenHeight(int usableHeightSansKeyboard, int usableHeightNow, int navBarHeight)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

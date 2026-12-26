@@ -3,10 +3,10 @@
 use std::ptr;
 
 use jni::objects::{JClass, JString};
-use jni::sys::{jboolean, jfloat, jint, jobjectArray, jstring};
+use jni::sys::{jboolean, jfloat, jint, jintArray, jlong, jobjectArray, jsize, jstring};
 use jni::JNIEnv;
 
-use termux_app::interface_logic;
+use termux_app::{interface_logic, layout_logic};
 
 use crate::text_utils::{guarded, new_string, new_string_array, text_argument};
 
@@ -310,6 +310,61 @@ pub extern "system" fn Java_com_termux_shared_jni_InterfaceJni_softKeyboardToggl
             is_disabled != 0,
             is_enabled_in_settings != 0,
             show_with_delay != 0,
+        )? as jint)
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_InterfaceJni_bottomMargin<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    window_left: jint,
+    window_top: jint,
+    window_right: jint,
+    window_bottom: jint,
+    view_left: jint,
+    view_bottom: jint,
+    bottom_margin: jint,
+    since_reset: jlong,
+    since_extra_reset: jlong,
+) -> jintArray {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let changes: Vec<jint> = layout_logic::bottom_margin(
+            window_left.into(),
+            window_top.into(),
+            window_right.into(),
+            window_bottom.into(),
+            view_left.into(),
+            view_bottom.into(),
+            bottom_margin.into(),
+            since_reset,
+            since_extra_reset,
+        )?
+        .into_iter()
+        .map(|value| value as jint)
+        .collect();
+        let array = env
+            .new_int_array(changes.len() as jsize)
+            .map_err(|error| error.to_string())?;
+        env.set_int_array_region(&array, 0, &changes)
+            .map_err(|error| error.to_string())?;
+        Ok(array.into_raw())
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_InterfaceJni_fullScreenHeight<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    full_height: jint,
+    usable_height: jint,
+    nav_bar_height: jint,
+) -> jint {
+    guarded(&mut env, full_height, |_| {
+        Ok(layout_logic::full_screen_height(
+            full_height.into(),
+            usable_height.into(),
+            nav_bar_height.into(),
         )? as jint)
     })
 }

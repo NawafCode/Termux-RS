@@ -141,4 +141,28 @@ public final class InterfaceJni {
     /** Get what the key that toggles the soft keyboard does. */
     public static native int softKeyboardToggle(boolean toggleDisables, boolean isDisabled, boolean isEnabledInSettings, boolean showWithDelay);
 
+    /** What {@link #bottomMargin} changes. The values are added up. */
+    public static final int MARGIN_SET_NOW = 1;
+    public static final int MARGIN_RESET_IN_NEXT_MEASURE = 2;
+    public static final int MARGIN_RESTORE_IN_NEXT_MEASURE = 4;
+    public static final int MARGIN_STORE_RESET_TIME = 8;
+    public static final int MARGIN_STORE_EXTRA_RESET_TIME = 16;
+    public static final int MARGIN_FORGET = 32;
+    public static final int MARGIN_STORE = 64;
+
+    /**
+     * Decide on the margin that keeps the bottom of the app above the soft keyboard.
+     *
+     * @param sinceReset The milliseconds since {@link #MARGIN_STORE_RESET_TIME}.
+     * @param sinceExtraReset The milliseconds since {@link #MARGIN_STORE_EXTRA_RESET_TIME}.
+     * @return Returns the changes and the margin they use.
+     */
+    @NonNull
+    public static native int[] bottomMargin(int windowLeft, int windowTop, int windowRight, int windowBottom,
+                                            int viewLeft, int viewBottom, int bottomMargin,
+                                            long sinceReset, long sinceExtraReset);
+
+    /** Get the height of the app in full screen, where Android does not make room for the keyboard. */
+    public static native int fullScreenHeight(int fullHeight, int usableHeight, int navBarHeight);
+
 }

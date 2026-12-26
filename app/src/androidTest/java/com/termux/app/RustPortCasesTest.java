@@ -392,6 +392,17 @@ public class RustPortCasesTest {
     }
 
     @Test
+    public void layoutLogic() throws Exception {
+        replay("layout-logic-rs", (function, arguments) -> {
+            if (function.equals("fullScreenHeight"))
+                return InterfaceJni.fullScreenHeight(arguments.getInt(0), arguments.getInt(1), arguments.getInt(2));
+            return new JSONArray(InterfaceJni.bottomMargin(arguments.getInt(0), arguments.getInt(1), arguments.getInt(2),
+                arguments.getInt(3), arguments.getInt(4), arguments.getInt(5), arguments.getInt(6),
+                Long.parseLong(arguments.getString(7)), Long.parseLong(arguments.getString(8))));
+        });
+    }
+
+    @Test
     public void systemProperties() throws Exception {
         replay("system-properties-rs", (function, arguments) ->
             new JSONArray(AppJni.systemProperties(arguments.getString(0))));

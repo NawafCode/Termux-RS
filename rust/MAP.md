@@ -69,7 +69,7 @@ also stay, for apps that use the library.
 | 1 | `TerminalView`: input, scrolling, selection | done 2026-12-26 |
 | 2 | `ExtraKeysView`, session drawer, menus | done 2026-12-26 |
 | 3 | Settings, help, reports, receiving files | done 2026-12-26, see ADR-017 |
-| 4 | Arabic translation, night themes, full screen, DeX | open |
+| 4 | Arabic translation, night themes, full screen, DeX | done 2026-12-26, see ADR-018 |
 
 | Java | Crate | Module |
 |---|---|---|
@@ -77,6 +77,7 @@ also stay, for apps that use the library.
 | `TerminalView`, `TextSelectionCursorController` (touches, selection) | none, see ADR-015 | `selection` in `termux_render` |
 | `ExtraKeysView`, `TerminalExtraKeys`, `TermuxTerminalViewClient`, `TermuxTerminalSessionActivityClient`, `TermuxSessionsListViewController` (decisions) | `interface-logic-rs` | `interface_logic` in `termux_app` |
 | `AndroidUtils.getSystemProperties` (device info in reports) | `system-properties-rs` | `system_properties` in `termux_app` |
+| `TermuxActivityRootView`, `FullScreenWorkAround` (margin and height for the keyboard) | `layout-logic-rs` | `layout_logic` in `termux_app` |
 
 ## Contracts that must not change
 
