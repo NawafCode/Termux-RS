@@ -133,3 +133,23 @@ the whole text, `sendDataToOutputStream()` sends it with one call.
   clients (callbacks of the public API) and the `am` command, a Java library.
 - A failed `am` command got a second result with the exit code 0 after the first
   one. Fixed afterwards in its own commit.
+
+## ADR-013: Services and receivers keep their calls to Android
+Status: accepted (2026-12-26)
+Context: the services mostly copy the extras of intents, hold wake locks and
+sessions that are Java objects, and start other components.
+Decision: Rust takes the decisions with several outcomes (`service_logic`) and
+the work on files of the documents provider (`documents`). What stays in Java:
+- `RunCommandService`: reads extras and passes them on. Its checks of paths
+  already run in Rust.
+- `TermuxService`: the lists of sessions and tasks, wake locks and results.
+- `TermuxOpenReceiver`, `SystemEventReceiver`: intents, types from
+  `MimeTypeMap`, and conditions of one line that cost less than a native call.
+Notes on `documents`:
+- `/` has no parent directory. It gets a row, where Java threw a
+  `NullPointerException`.
+- Java lowers the case of names that are not ASCII, and of all names in Turkish,
+  Azerbaijani and Lithuanian, which have rules of their own.
+- Ported as it is: a query with capital letters finds nothing, because only the
+  names are converted, and a directory that cannot be read ends the search with
+  an exception.

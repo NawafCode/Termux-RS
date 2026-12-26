@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/java/reference/ServiceLogicReference.java",
+  "files": 1,
+  "fingerprint": "dacc95078b51943f",
+  "file_sha256": {
+    "src/main/java/reference/ServiceLogicReference.java": "f2ba539d958c30a11ba0b8481fdd47d09d898e8823a7507ddd93c4e5ed9f1c26"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": null,
+  "locale": null,
+  "cases": 684,
+  "cases_hash": "de7ac076f190d2c7",
+  "sources": true,
+  "generated": 756,
+  "dropped": 0,
+  "inapplicable": 72,
+  "invocation": {
+    "args": [
+      "record",
+      "rust/service-logic-rs",
+      "--profile",
+      "android",
+      "--device",
+      "emulator-5580",
+      "--inputs",
+      "rust/service-logic-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

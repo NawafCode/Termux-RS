@@ -15,6 +15,7 @@
 //! `Java_com_termux_terminal_JNI_createEmulator`).
 
 mod android_log;
+mod app;
 mod emulator;
 mod files;
 mod local_socket;

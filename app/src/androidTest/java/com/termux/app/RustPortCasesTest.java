@@ -14,6 +14,7 @@ import com.termux.shared.file.filesystem.FilePermission;
 import com.termux.shared.file.filesystem.FilePermissions;
 import com.termux.shared.file.filesystem.FileTypes;
 import com.termux.shared.jni.MessagesJni;
+import com.termux.shared.jni.AppJni;
 import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.jni.ShellJni;
 import com.termux.shared.logger.Logger;
@@ -140,6 +141,22 @@ public class RustPortCasesTest {
                 default:
                     // Only part of a larger native function
                     return SKIPPED;
+            }
+        });
+    }
+
+    @Test
+    public void serviceLogic() throws Exception {
+        replay("service-logic-rs", (function, arguments) -> {
+            switch (function) {
+                case "notificationText":
+                    return AppJni.notificationText(arguments.getInt(0), arguments.getInt(1), arguments.getBoolean(2));
+                case "sessionAction":
+                    return AppJni.sessionAction(arguments.getInt(0), arguments.getInt(1));
+                case "shellCreateMode":
+                    return AppJni.shellCreateMode(arguments.getString(0), arguments.getString(1));
+                default:
+                    throw new IllegalArgumentException(function);
             }
         });
     }
