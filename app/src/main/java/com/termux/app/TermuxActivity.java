@@ -320,7 +320,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         // notification with the crash details if it did
         TermuxCrashUtils.notifyAppCrashFromCrashLogFile(this, LOG_TAG);
 
-        requestNotificationPermissionIfNeeded();
+        // The permission dialog pauses the activity, so a request on every resume would repeat
+        // itself without end while the permission is denied
+        if (mIsOnResumeAfterOnCreate && !mIsActivityRecreated)
+            requestNotificationPermissionIfNeeded();
 
         mIsOnResumeAfterOnCreate = false;
     }
