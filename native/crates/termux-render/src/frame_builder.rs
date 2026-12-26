@@ -17,10 +17,10 @@ use termux_core::wcwidth;
 use crate::atlas::GlyphAtlas;
 use crate::bidi::BidiLayout;
 use crate::fonts::{wants_bold, wants_italic, FontCatalog};
-use crate::shaper::RowShaper;
+use crate::shaper::{RowShaper, ShapedRun};
 use crate::sixel_tex::{SixelDraw, SixelImageData, SixelTextureCache};
 use crate::types::{
-    AtlasKind, FontMetrics, GlyphInstance, QuadInstance, ViewState, FONT_STYLE_BOLD,
+    AtlasKind, BidiRun, FontMetrics, GlyphInstance, QuadInstance, ViewState, FONT_STYLE_BOLD,
     FONT_STYLE_ITALIC, GLYPH_FLAG_COLOR_EMOJI, GLYPH_FLAG_FAKE_BOLD, GLYPH_FLAG_FAKE_ITALIC,
 };
 
@@ -614,8 +614,6 @@ impl FrameBuilder {
             let is_rtl = run.is_rtl();
             if is_rtl {
                 // 1. Emit per-cell backgrounds, cursor, selection, and rules at each cell's visual column.
-                let mut min_visual_col = usize::MAX;
-                let mut total_run_cols = 0usize;
                 let mut cell_colors = Vec::with_capacity(run.cells.len());
 
                 for cell in &run.cells {
@@ -641,9 +639,6 @@ impl FrameBuilder {
                         cell_colors.push(resolve_cell_colors(style, palette, reverse_video));
                         continue;
                     }
-
-                    min_visual_col = min_visual_col.min(cell.visual_column);
-                    total_run_cols += cell.width;
 
                     let col_i32 = cell.column as i32;
                     let w_i32 = cell.width as i32;
@@ -688,10 +683,6 @@ impl FrameBuilder {
                     cell_colors.push(resolved);
                 }
 
-                if total_run_cols == 0 || min_visual_col == usize::MAX {
-                    continue;
-                }
-
                 // 2. Shape the entire RTL run via HarfBuzz (`rustybuzz`) so Arabic
                 //    contextual joining and ligatures remain intact across style spans.
                 let run_style_bits = cell_colors.iter().fold(0u8, |acc, c| acc | c.style_bits);
@@ -705,51 +696,14 @@ impl FrameBuilder {
                     run_style_bits,
                 );
 
-                let run_left = min_visual_col as f32 * cell_w;
-                let run_target_w = total_run_cols as f32 * cell_w;
-                let scale_x = if shaped.total_advance > 0.01 {
-                    (run_target_w / shaped.total_advance).clamp(0.4, 2.0)
-                } else {
-                    1.0
-                };
-                // Right-align within the run box if unscaled width is narrower than grid.
-                let origin_x = run_left + (run_target_w - shaped.total_advance * scale_x).max(0.0);
-
-                for sg in &shaped.glyphs {
-                    if sg.entry.width == 0 || sg.entry.height == 0 {
-                        continue;
-                    }
-                    let color = cell_colors
-                        .get(sg.cell_index)
-                        .copied()
-                        .unwrap_or_else(|| resolve_cell_colors(text_style::NORMAL, palette, false));
-                    if color.invisible {
-                        continue;
-                    }
-
-                    let gx = origin_x + (sg.x_pos + sg.entry.bearing_x) * scale_x;
-                    let gy = baseline - sg.y_offset - sg.entry.bearing_y;
-                    let gw = sg.entry.width as f32 * scale_x;
-                    let gh = sg.entry.height as f32;
-
-                    let mut flags = 0u32;
-                    if sg.entry.kind == AtlasKind::Color {
-                        flags |= GLYPH_FLAG_COLOR_EMOJI;
-                    }
-                    if sg.fake_italic || wants_italic(color.style_bits) {
-                        flags |= GLYPH_FLAG_FAKE_ITALIC;
-                    }
-                    if sg.fake_bold || wants_bold(color.style_bits) {
-                        flags |= GLYPH_FLAG_FAKE_BOLD;
-                    }
-
-                    self.glyph_instances.push(GlyphInstance {
-                        dst_rect: [gx, gy, gw, gh],
-                        uv_rect: sg.entry.uv,
-                        color: color.fore_rgba,
-                        flags,
-                    });
-                }
+                emit_shaped_run(
+                    &mut self.glyph_instances,
+                    shaped,
+                    run,
+                    &cell_colors,
+                    cell_w,
+                    baseline,
+                );
             } else {
                 // LTR run inside a mixed Bidi row: place each cell at its visual column.
                 for cell in &run.cells {
@@ -996,6 +950,74 @@ fn emit_decorations(
     }
 }
 
+/// Fits each cell's part of a shaped run into that cell, as
+/// `TerminalTextLayout.ShapedRun.drawSpan` does. A glyph is cut where it crosses
+/// into another cell, so that its colors match the background.
+fn emit_shaped_run(
+    out: &mut Vec<GlyphInstance>,
+    shaped: &ShapedRun,
+    run: &BidiRun,
+    cell_colors: &[ResolvedStyle],
+    cell_w: f32,
+    baseline: f32,
+) {
+    let last = run.cells.len() - 1;
+    for (index, (cell, color)) in run.cells.iter().zip(cell_colors).enumerate() {
+        let from = shaped.cell_edges[index + 1].min(shaped.cell_edges[index]);
+        let advance = (shaped.cell_edges[index + 1] - shaped.cell_edges[index]).abs();
+        if cell.bitmap || color.invisible || advance < 0.01 {
+            continue;
+        }
+        let left = cell.visual_column as f32 * cell_w;
+        let scale_x = cell.width as f32 * cell_w / advance;
+        // Ink may reach out of the run at its two ends.
+        let clip_left = if index == last { f32::MIN } else { from };
+        let clip_right = if index == 0 { f32::MAX } else { from + advance };
+
+        for sg in &shaped.glyphs {
+            if sg.entry.width == 0 || sg.entry.height == 0 {
+                continue;
+            }
+            let glyph_left = sg.x_pos + sg.entry.bearing_x;
+            let glyph_w = sg.entry.width as f32;
+            let part_left = glyph_left.max(clip_left);
+            let part_right = (glyph_left + glyph_w).min(clip_right);
+            if part_right - part_left < 0.01 {
+                continue;
+            }
+
+            let mut flags = 0u32;
+            if sg.entry.kind == AtlasKind::Color {
+                flags |= GLYPH_FLAG_COLOR_EMOJI;
+            }
+            if sg.fake_italic || wants_italic(color.style_bits) {
+                flags |= GLYPH_FLAG_FAKE_ITALIC;
+            }
+            if sg.fake_bold || wants_bold(color.style_bits) {
+                flags |= GLYPH_FLAG_FAKE_BOLD;
+            }
+
+            let [u, v, du, dv] = sg.entry.uv;
+            out.push(GlyphInstance {
+                dst_rect: [
+                    left + (part_left - from) * scale_x,
+                    baseline - sg.y_offset - sg.entry.bearing_y,
+                    (part_right - part_left) * scale_x,
+                    sg.entry.height as f32,
+                ],
+                uv_rect: [
+                    u + du * (part_left - glyph_left) / glyph_w,
+                    v,
+                    du * (part_right - part_left) / glyph_w,
+                    dv,
+                ],
+                color: color.fore_rgba,
+                flags,
+            });
+        }
+    }
+}
+
 #[inline]
 fn emit_glyph_instance(
     out: &mut Vec<GlyphInstance>,
@@ -1045,6 +1067,8 @@ fn emit_glyph_instance(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shaper::ShapedGlyph;
+    use crate::types::AtlasEntry;
     use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator};
 
     #[test]
@@ -1085,5 +1109,54 @@ mod tests {
         if fonts.font_data(0).is_some() {
             assert!(!builder.glyph_instances.is_empty());
         }
+    }
+
+    /// A narrow letter next to a wide one, as in proportional Arabic fonts: each
+    /// takes the colors of its own cell and stays inside it.
+    #[test]
+    fn letters_of_any_width_stay_inside_their_cells() {
+        let text: Vec<char> = "با".chars().collect();
+        let layout = BidiLayout::compute(&text, &[text_style::NORMAL; 2], 2).expect("bidi");
+        let run = &layout.runs()[0];
+        // The first letter is 15 pixels wide on the right, the second 5 on the left.
+        // The first one's ink reaches 1 pixel into the second.
+        let glyph = |cell_index: usize, x: f32, width: u32| ShapedGlyph {
+            entry: AtlasEntry {
+                uv: [0.0, 0.0, 0.5, 0.5],
+                width: width as _,
+                height: 10,
+                bearing_x: 0.0,
+                bearing_y: 10.0,
+                advance: width as f32,
+                kind: AtlasKind::Mono,
+            },
+            x_pos: x,
+            y_offset: 0.0,
+            cell_index,
+            fake_bold: false,
+            fake_italic: false,
+        };
+        let shaped = ShapedRun {
+            glyphs: vec![glyph(1, 0.0, 5), glyph(0, 4.0, 16)],
+            total_advance: 20.0,
+            cell_edges: vec![20.0, 5.0, 0.0],
+        };
+        let palette = [0; text_style::NUM_INDEXED_COLORS as usize];
+        let mut colors = [resolve_cell_colors(text_style::NORMAL, &palette, false); 2];
+        colors[0].fore_rgba = [1.0; 4];
+        colors[1].fore_rgba = [0.5; 4];
+        let mut out = Vec::new();
+        emit_shaped_run(&mut out, &shaped, run, &colors, 10.0, 20.0);
+
+        let parts: Vec<_> = (out.iter())
+            .map(|part| (part.color[0], part.dst_rect[0], part.dst_rect[2]))
+            .collect();
+        // 1 of the 16 pixels is drawn in the second cell, twice as wide as before.
+        assert_eq!(
+            parts,
+            [(1.0, 10.0, 10.0), (0.5, 0.0, 10.0), (0.5, 8.0, 2.0)]
+        );
+        assert_eq!(out[0].uv_rect, [0.5 / 16.0, 0.0, 0.5 * 15.0 / 16.0, 0.5]);
+        assert_eq!(out[2].uv_rect, [0.0, 0.0, 0.5 / 16.0, 0.5]);
     }
 }
