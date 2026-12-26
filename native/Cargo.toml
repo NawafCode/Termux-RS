@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/termux-core", "crates/termux-render", "crates/termux-jni"]
+members = ["crates/termux-core", "crates/termux-render", "crates/termux-jni", "crates/termux-bootstrap"]
 
 [workspace.package]
 version = "0.1.0"

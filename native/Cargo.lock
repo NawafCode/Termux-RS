@@ -450,6 +450,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "termux-bootstrap"
+version = "0.1.0"
+dependencies = [
+ "jni",
+]
+
+[[package]]
 name = "termux-core"
 version = "0.1.0"
 dependencies = [
