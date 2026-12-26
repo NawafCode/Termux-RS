@@ -10,7 +10,7 @@ use super::paths::{
     absolute, can_execute, can_read, can_write, canonical, create_directories, entries, exists,
     file_path, is_directory, is_path_in_directories, parent,
 };
-use super::{file_type, transfer, Host, Log};
+use super::{file_type, replace, transfer, Host, Log};
 use crate::file_names::{
     file_type_names, is_permission_text, type_name, DIRECTORY, NO_EXIST, REGULAR, SYMLINK,
 };
@@ -41,6 +41,44 @@ pub struct Copy {
     /// Whether copies of regular files get the time but not the mode of the source,
     /// as before Android 8.
     pub keep_time: bool,
+}
+
+/// A file and the existing one whose place it takes.
+#[derive(Clone, Copy)]
+struct Replacement<'a> {
+    label: &'a str,
+    source: &'a str,
+    destination: &'a str,
+    source_file: &'a Path,
+    destination_file: &'a Path,
+    source_type: i32,
+    destination_type: i32,
+    mode: &'a str,
+}
+
+/// Copies to a path at which there is nothing.
+fn copy(
+    source: &Path,
+    destination: &Path,
+    source_type: i32,
+    options: &Copy,
+    is_temporary: bool,
+) -> std::result::Result<(), Exception> {
+    match source_type {
+        DIRECTORY => transfer::copy_directory(source, destination, is_temporary),
+        SYMLINK => transfer::copy_file(source, destination),
+        _ if options.keep_time => transfer::check_source(source)
+            .and_then(|()| transfer::copy_contents(source, destination)),
+        _ => transfer::copy_file(source, destination),
+    }
+}
+
+fn moved_into_itself(label: &str, source: &str, destination: &str) -> FileError {
+    error::CANNOT_MOVE_INTO_ITSELF.error(&[
+        &format!("{label}source directory"),
+        source,
+        destination,
+    ])
 }
 
 /// A text before the name of a file in messages.
@@ -428,7 +466,17 @@ impl<'a> Files<'a> {
                     type_name(source_type),
                 ]));
             }
-            self.delete_normal(&format!("{label}destination"), destination)?;
+            let replacement = Replacement {
+                label: &label,
+                source,
+                destination,
+                source_file: &source_file,
+                destination_file: &destination_file,
+                source_type,
+                destination_type,
+                mode,
+            };
+            return self.replace(&replacement, options);
         }
 
         if options.move_file {
@@ -436,14 +484,8 @@ impl<'a> Files<'a> {
             if fs::rename(&source_file, &destination_file).is_ok() {
                 return self.finish_copy(&label, source, mode, true);
             }
-            let is_below = canonical_destination != canonical_source
-                && canonical_destination.starts_with(&canonical_source);
-            if source_type == DIRECTORY && is_below {
-                return Err(error::CANNOT_MOVE_INTO_ITSELF.error(&[
-                    &format!("{label}source directory"),
-                    source,
-                    destination,
-                ]));
+            if source_type == DIRECTORY && replace::contains(&source_file, &destination_file) {
+                return Err(moved_into_itself(&label, source, destination));
             }
             self.verbose(format!(
                 "Renaming {label}source file to destination failed, attempting to copy."
@@ -453,15 +495,158 @@ impl<'a> Files<'a> {
         self.verbose("Attempting to copy source to destination.".to_owned());
         let parent_label = format!("{label}dest file parent");
         self.create_parent_directory(Some(&parent_label), Some(destination))?;
-        match source_type {
-            DIRECTORY => transfer::copy_directory(&source_file, &destination_file),
-            SYMLINK => transfer::copy_file(&source_file, &destination_file),
-            _ if options.keep_time => transfer::check_source(&source_file)
-                .and_then(|()| transfer::copy_contents(&source_file, &destination_file)),
-            _ => transfer::copy_file(&source_file, &destination_file),
-        }
-        .map_err(failed)?;
+        copy(&source_file, &destination_file, source_type, options, false).map_err(failed)?;
         self.finish_copy(&label, source, mode, options.move_file)
+    }
+
+    /// Copies or moves a file to the place of another one, which is only deleted once the new
+    /// one is next to it. Until then both stay as they are if something fails. A directory of
+    /// which only some files can be deleted loses those, but the source is kept.
+    fn replace(&mut self, replacement: &Replacement, options: &Copy) -> Result {
+        let Replacement {
+            label,
+            source,
+            destination,
+            source_file,
+            destination_file,
+            source_type,
+            destination_type,
+            mode,
+        } = *replacement;
+        let failed = |exception| {
+            error::COPYING_OR_MOVING_FAILED.caused_by(
+                &[&format!("{mode} {label}file"), source, destination],
+                exception,
+            )
+        };
+        let destination_label = format!("{label}destination");
+        if NORMAL_TYPES & destination_type <= 0 {
+            // Returns the error for this type.
+            self.delete_normal(&destination_label, destination)?;
+        }
+        replace::check_replaceable(destination_file).map_err(|exception| {
+            error::DELETING_FAILED.caused_by(
+                &[&format!("{destination_label} file"), destination],
+                exception,
+            )
+        })?;
+
+        // The paths can lead through each other, like `a` and `a/../b`.
+        let old_source = replace::resolve_directory(source_file).map_err(failed)?;
+        let target = replace::resolve_directory(destination_file).map_err(failed)?;
+        let (old_source, target) = (old_source.as_path(), target.as_path());
+        let target_text = target.to_str().unwrap_or(destination);
+        // A slash after the name of a link makes it look like a directory.
+        let moves_directory = options.move_file && replace::is_real_directory(old_source);
+        let replaces_directory = replace::is_real_directory(target);
+
+        if replace::is_same_file(source_file, destination_file) {
+            if replace::is_same_entry(source_file, destination_file)
+                || !options.move_file && !replace::has_hard_links(source_file)
+            {
+                return Err(error::SAME_PATH.error(&[
+                    &format!("{mode} {label}source file"),
+                    source,
+                    destination,
+                ]));
+            }
+            if options.move_file {
+                // The names are hard links, or differ only in the case of letters. Renaming the
+                // file directly can do nothing, and deleting one name can delete the file.
+                self.rename_in_steps(old_source, target).map_err(failed)?;
+                self.verbose(format!("{mode} successful."));
+                return Ok(());
+            }
+        }
+        if replaces_directory && replace::contains(target, old_source) {
+            return Err(error::CANNOT_OVERWRITE_DIRECTORY_OF_SOURCE.error(&[
+                &format!("{label}source file"),
+                &mode.to_lowercase(),
+                source,
+                destination,
+            ]));
+        }
+        if moves_directory && replace::contains(old_source, target) {
+            return Err(moved_into_itself(label, source, destination));
+        }
+
+        let temporary = replace::temporary_path(target);
+        if options.move_file {
+            self.verbose("Attempting to rename source to destination.".to_owned());
+            // Only a file that is not a directory can be replaced in a single step.
+            if !moves_directory && !replaces_directory && fs::rename(old_source, target).is_ok() {
+                self.verbose(format!("{mode} successful."));
+                return Ok(());
+            }
+            if fs::rename(old_source, &temporary).is_ok() {
+                if let Err(error) = self.delete_normal(&destination_label, target_text) {
+                    self.rename_back(&temporary, old_source);
+                    return Err(error);
+                }
+                if let Err(error) = fs::rename(&temporary, target) {
+                    self.rename_back(&temporary, old_source);
+                    return Err(failed(Exception::nio(destination_file, &error)));
+                }
+                self.verbose(format!("{mode} successful."));
+                return Ok(());
+            }
+            self.verbose(format!(
+                "Renaming {label}source file to destination failed, attempting to copy."
+            ));
+        }
+
+        self.verbose("Attempting to copy source to destination.".to_owned());
+        let parent_label = format!("{label}dest file parent");
+        self.create_parent_directory(Some(&parent_label), Some(destination))?;
+        let result = copy(source_file, &temporary, source_type, options, true)
+            .map_err(|exception| {
+                failed(replace::with_path(exception, &temporary, destination_file))
+            })
+            .and_then(|()| {
+                if !replaces_directory && !replace::is_real_directory(&temporary) {
+                    return Ok(());
+                }
+                self.delete_normal(&destination_label, target_text)
+            })
+            .and_then(|()| {
+                fs::rename(&temporary, target)
+                    .map_err(|error| failed(Exception::nio(destination_file, &error)))
+            });
+        if result.is_err() {
+            // A part of a copy must not stay behind.
+            let _ = transfer::delete(&temporary);
+            return result;
+        }
+        self.finish_copy(label, source, mode, options.move_file)
+    }
+
+    /// Renames a file to a name that already leads to it, or that is a hard link of it.
+    fn rename_in_steps(
+        &mut self,
+        source: &Path,
+        destination: &Path,
+    ) -> std::result::Result<(), Exception> {
+        let temporary = replace::temporary_path(source);
+        fs::rename(source, &temporary).map_err(|error| Exception::nio(source, &error))?;
+        if let Err(error) = fs::rename(&temporary, destination) {
+            self.rename_back(&temporary, source);
+            return Err(Exception::nio(destination, &error));
+        }
+        // Renaming a file to one of its hard links does nothing, so this name is still there.
+        if fs::symlink_metadata(&temporary).is_ok() {
+            fs::remove_file(&temporary).map_err(|error| Exception::nio(source, &error))?;
+        }
+        Ok(())
+    }
+
+    fn rename_back(&mut self, temporary: &Path, source: &Path) {
+        if let Err(error) = fs::rename(temporary, source) {
+            self.host.log(Log::Error(format!(
+                "The file \"{}\" is now at \"{}\", since it could not be renamed back: {error}",
+                source.display(),
+                temporary.display()
+            )));
+        }
     }
 
     fn finish_copy(&mut self, label: &str, source: &str, mode: &str, move_file: bool) -> Result {
@@ -844,6 +1029,98 @@ mod tests {
         assert!(result.is_err());
         assert!(Path::new(&root.path("directory")).is_dir());
         assert!(Path::new(&root.path("file")).is_file());
+    }
+
+    const COPY: Copy = Copy {
+        move_file: false,
+        ..MOVE
+    };
+
+    fn run(root: &TestDirectory, source: &str, destination: &str, options: &Copy) -> i32 {
+        let mut host = TestHost(Vec::new());
+        let (source, destination) = (root.path(source), root.path(destination));
+        Files::new(&mut host)
+            .copy_or_move(None, Some(&source), Some(&destination), options)
+            .map_or_else(|error| error.code, |()| 0)
+    }
+
+    /// The names of all files in a directory, to notice what is lost or left behind.
+    fn names(root: &TestDirectory, path: &str) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(root.path(path))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn a_directory_is_not_replaced_by_something_in_it() {
+        for options in [&COPY, &MOVE] {
+            let root = TestDirectory::new("ancestor");
+            fs::create_dir_all(root.path("a/b/c")).unwrap();
+            fs::write(root.path("a/b/c/file"), "text").unwrap();
+            assert_eq!(run(&root, "a/b/c", "a", options), 254);
+            assert_eq!(run(&root, "a/b", "a", options), 254);
+            assert_eq!(fs::read(root.path("a/b/c/file")).unwrap(), b"text");
+            assert_eq!(names(&root, "a"), ["b"]);
+        }
+    }
+
+    #[test]
+    fn a_directory_in_the_source_is_not_deleted_for_a_failing_move() {
+        let root = TestDirectory::new("descendant");
+        fs::create_dir_all(root.path("a/b")).unwrap();
+        fs::write(root.path("a/b/file"), "text").unwrap();
+        assert_eq!(run(&root, "a", "a/b", &MOVE), 253);
+        assert_eq!(fs::read(root.path("a/b/file")).unwrap(), b"text");
+    }
+
+    #[test]
+    fn hard_links_are_moved_and_copied() {
+        let root = TestDirectory::new("links");
+        fs::write(root.path("a"), "text").unwrap();
+        fs::hard_link(root.path("a"), root.path("b")).unwrap();
+        assert_eq!(run(&root, "a", "b", &COPY), 0);
+        assert_eq!(names(&root, ""), ["a", "b"]);
+        fs::remove_file(root.path("b")).unwrap();
+        fs::hard_link(root.path("a"), root.path("b")).unwrap();
+        assert_eq!(run(&root, "a", "b", &MOVE), 0);
+        assert_eq!(names(&root, ""), ["b"]);
+        assert_eq!(fs::read(root.path("b")).unwrap(), b"text");
+    }
+
+    #[test]
+    fn the_destination_is_kept_if_the_copy_fails() {
+        let root = TestDirectory::new("kept");
+        fs::write(root.path("old"), "old").unwrap();
+        fs::create_dir_all(root.path("directory")).unwrap();
+        fs::write(root.path("directory/old"), "old").unwrap();
+        // The link to nothing cannot be copied, as links in directories are followed.
+        fs::create_dir_all(root.path("source")).unwrap();
+        fs::write(root.path("source/file"), "new").unwrap();
+        symlink("missing", root.path("source/link")).unwrap();
+        assert_eq!(run(&root, "source", "directory", &COPY), 250);
+        assert_eq!(names(&root, "directory"), ["old"]);
+        assert_eq!(names(&root, ""), ["directory", "old", "source"]);
+    }
+
+    #[test]
+    fn files_and_directories_are_replaced() {
+        for options in [&COPY, &MOVE] {
+            let root = TestDirectory::new("replaced");
+            for directory in ["new", "old"] {
+                fs::create_dir(root.path(directory)).unwrap();
+                fs::write(root.path(&format!("{directory}/{directory}")), directory).unwrap();
+                fs::write(root.path(&format!("{directory}-file")), directory).unwrap();
+            }
+            assert_eq!(run(&root, "new", "old", options), 0);
+            assert_eq!(run(&root, "new-file", "old-file", options), 0);
+            assert_eq!(names(&root, "old"), ["new"]);
+            assert_eq!(fs::read(root.path("old-file")).unwrap(), b"new");
+            let left = names(&root, "").len();
+            assert_eq!(left, if options.move_file { 2 } else { 4 });
+        }
     }
 
     #[test]

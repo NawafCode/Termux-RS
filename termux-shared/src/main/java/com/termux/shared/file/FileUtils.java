@@ -712,7 +712,8 @@ public class FileUtils {
      *                             {@link FileTypes#FILE_TYPE_ANY_FLAGS} to allow copy/move of any file type.
      * @param overwrite The {@code boolean} that decides if destination file should be overwritten if
      *                  it already exists. If set to {@code true}, then destination file will be
-     *                  deleted before source is copied or moved.
+     *                  replaced, but only after the source is copied. It is kept if that fails,
+     *                  or if it is a directory that contains the source.
      * @param overwriteOnlyIfDestSameFileTypeAsSrc The {@code boolean} that decides if overwrite should
      *                                         only be done if destination file is also the same file
      *                                          type as the source file.

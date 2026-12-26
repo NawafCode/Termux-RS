@@ -39,11 +39,17 @@ pub fn absolute(path: &Path) -> PathBuf {
 }
 
 fn has_access(path: &Path, mode: libc::c_int) -> bool {
-    let Ok(path) = CString::new(path.as_os_str().as_bytes()) else {
-        return false;
-    };
+    check_access(path, mode).is_ok()
+}
+
+/// Fails if this process may not use a file in the ways of `mode`, such as `W_OK`.
+pub fn check_access(path: &Path, mode: libc::c_int) -> io::Result<()> {
+    let path = CString::new(path.as_os_str().as_bytes())?;
     // SAFETY: `path` is a valid C string for the duration of the call.
-    unsafe { libc::access(path.as_ptr(), mode) == 0 }
+    if unsafe { libc::access(path.as_ptr(), mode) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 pub fn exists(path: &Path) -> bool {

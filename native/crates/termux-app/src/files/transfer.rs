@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 use super::error::Exception;
 use super::paths::{can_write, canonical, create_directories, entries, exists, is_directory};
+use super::replace::leads_to;
 
 /// Copies a file or a link, but not a directory. The copy has the mode of the source, but not
 /// its time.
@@ -51,7 +52,14 @@ fn transfer(input: &mut impl Read, output: &mut impl Write) -> io::Result<()> {
 }
 
 /// Copies a directory with the times of its files. Links are followed.
-pub fn copy_directory(source: &Path, destination: &Path) -> Result<(), Exception> {
+///
+/// `is_temporary` tells that the copy gets another name later. It then has everything that
+/// was in the source, but nothing of the copy itself if that is in the source too.
+pub fn copy_directory(
+    source: &Path,
+    destination: &Path,
+    is_temporary: bool,
+) -> Result<(), Exception> {
     check_source(source)?;
     let canonical_source = canonical(source)?;
     let canonical_destination = canonical(destination)?;
@@ -62,17 +70,23 @@ pub fn copy_directory(source: &Path, destination: &Path) -> Result<(), Exception
         canonical_source.as_os_str(),
         canonical_destination.as_os_str(),
     );
-    if to.as_bytes().starts_with(from.as_bytes()) {
+    if !is_temporary && to.as_bytes().starts_with(from.as_bytes()) {
         for file in entries(source).unwrap_or_default() {
             if let Some(name) = file.file_name() {
                 excluded.push(canonical(&destination.join(name))?);
             }
         }
     }
-    copy_entries(source, destination, &excluded)
+    let temporary = is_temporary.then_some(destination);
+    copy_entries(source, destination, &excluded, temporary)
 }
 
-fn copy_entries(source: &Path, destination: &Path, excluded: &[PathBuf]) -> Result<(), Exception> {
+fn copy_entries(
+    source: &Path,
+    destination: &Path,
+    excluded: &[PathBuf],
+    temporary: Option<&Path>,
+) -> Result<(), Exception> {
     let (from, to) = (source.display(), destination.display());
     let failed = |message: String| Err(Exception::io(message));
     let Ok(files) = entries(source) else {
@@ -97,7 +111,10 @@ fn copy_entries(source: &Path, destination: &Path, excluded: &[PathBuf]) -> Resu
             continue;
         }
         if is_directory(&file) {
-            copy_entries(&file, &copy, excluded)?;
+            if temporary.is_some_and(|temporary| leads_to(&file, temporary)) {
+                continue;
+            }
+            copy_entries(&file, &copy, excluded, temporary)?;
         } else {
             copy_contents(&file, &copy)?;
         }
@@ -194,14 +211,7 @@ fn deletion_result(path: &Path, failures: Vec<Exception>) -> Result<(), Exceptio
     if failures.is_empty() {
         return Ok(());
     }
-    Err(Exception {
-        class: "java.nio.file.FileSystemException",
-        message: format!(
-            "{}: failed to delete one or more files; see suppressed exceptions for details",
-            path.display()
-        ),
-        suppressed: failures,
-    })
+    Err(Exception::undeleted(path, failures))
 }
 
 /// Deletes as much as possible and returns what failed.

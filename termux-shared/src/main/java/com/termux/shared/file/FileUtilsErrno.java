@@ -56,6 +56,7 @@ public class FileUtilsErrno extends Errno {
     public static final Errno ERRNO_COPYING_OR_MOVING_FILE_TO_SAME_PATH = new Errno(TYPE, 251, "%1$s from \"%2$s\" to \"%3$s\" cannot be done since they point to the same path.");
     public static final Errno ERRNO_CANNOT_OVERWRITE_A_DIFFERENT_FILE_TYPE = new Errno(TYPE, 252, "Cannot overwrite %1$s while %2$s it from \"%3$s\" to \"%4$s\" since destination file type \"%5$s\" is different from source file type \"%6$s\".");
     public static final Errno ERRNO_CANNOT_MOVE_DIRECTORY_TO_SUB_DIRECTORY_OF_ITSELF = new Errno(TYPE, 253, "Cannot move %1$s from \"%2$s\" to \"%3$s\" since destination is a subdirectory of the source.");
+    public static final Errno ERRNO_CANNOT_OVERWRITE_DIRECTORY_OF_SOURCE = new Errno(TYPE, 254, "Cannot overwrite %1$s while %2$s it from \"%3$s\" to \"%4$s\" since the destination contains the source.");
 
 
 

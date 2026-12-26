@@ -43,6 +43,18 @@ impl Exception {
         Self::new(class, path.into_owned())
     }
 
+    /// The exception of Guava for a file of which `failures` are left.
+    pub fn undeleted(path: &Path, failures: Vec<Exception>) -> Self {
+        Self {
+            class: "java.nio.file.FileSystemException",
+            message: format!(
+                "{}: failed to delete one or more files; see suppressed exceptions for details",
+                path.display()
+            ),
+            suppressed: failures,
+        }
+    }
+
     /// The exception of `java.io` for a file that cannot be opened.
     pub fn open(path: &Path, error: &io::Error) -> Self {
         Self::new(
@@ -174,6 +186,7 @@ pub const CANNOT_MOVE_INTO_ITSELF: Errno = file(
     253,
     "Cannot move %1$s from \"%2$s\" to \"%3$s\" since destination is a subdirectory of the source.",
 );
+pub const CANNOT_OVERWRITE_DIRECTORY_OF_SOURCE: Errno = file(254, "Cannot overwrite %1$s while %2$s it from \"%3$s\" to \"%4$s\" since the destination contains the source.");
 pub const DELETING_FAILED: Errno = file(
     301,
     "Deleting %1$s at path \"%2$s\" failed.\nException: %3$s",

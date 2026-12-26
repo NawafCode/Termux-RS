@@ -1,6 +1,7 @@
 package com.termux.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.net.LocalServerSocket;
@@ -74,6 +75,9 @@ public class FileUtilsParityTest {
     private File mBase;
     private List<String> mDifferences;
     private final AtomicInteger mCount = new AtomicInteger();
+    /** Calls after which the original had lost files. */
+    private final AtomicInteger mSaferCount = new AtomicInteger();
+    private String mUnchanged;
 
     @Before
     public void setUp() throws Exception {
@@ -93,7 +97,7 @@ public class FileUtilsParityTest {
         assertTrue(mCount.get() > 0);
         assertTrue(mDifferences.size() + " of " + mCount + " differ:\n"
             + String.join("\n", mDifferences.subList(0, Math.min(24, mDifferences.size()))), mDifferences.isEmpty());
-        android.util.Log.i("FileUtilsParityTest", mCount + " calls compared");
+        android.util.Log.i("FileUtilsParityTest", mCount + " calls compared, " + mSaferCount + " safer than the original");
     }
 
     // Files
@@ -234,6 +238,10 @@ public class FileUtilsParityTest {
     }
 
     private void compare(String name, Action action) throws Exception {
+        compare(name, action, null);
+    }
+
+    private void compare(String name, Action action, Call call) throws Exception {
         List<String> results = new ArrayList<>();
         for (Class<?> type : new Class<?>[]{OriginalFileUtils.class, FileUtils.class}) {
             File root = new File(mBase, (type == FileUtils.class ? "rs" : "ja") + Thread.currentThread().getId());
@@ -245,8 +253,101 @@ public class FileUtilsParityTest {
             results.add(result.toString().replace(root.getPath(), "@"));
         }
         mCount.incrementAndGet();
-        if (!results.get(0).equals(results.get(1)))
-            mDifferences.add("--- " + name + "\n" + difference(results.get(0), results.get(1)));
+        if (results.get(0).equals(results.get(1)) || isOnlyRenamedBack(results.get(0), results.get(1), call)
+            || isOtherErrorFirst(results.get(0), results.get(1), call)) return;
+        if (isSaferThanOriginal(results.get(0), results.get(1), call)) mSaferCount.incrementAndGet();
+        else mDifferences.add("--- " + name + "\n" + difference(results.get(0), results.get(1)));
+    }
+
+    /**
+     * The original deletes the destination before it knows whether the source can be copied or moved,
+     * and before it copies a source that contains the destination or has a link to it. The port may
+     * only differ in these cases, and has to leave all files as they were or to finish the operation.
+     */
+    private boolean isSaferThanOriginal(String original, String port, Call call) throws Exception {
+        if (call == null || !call.overwrites() || files(original).equals(unchanged())) return false;
+        if (port.startsWith("null\n")) return call.isComplete();
+        return port.matches("(?s)FileUtils Error (25[0134]|154) .*") && files(port).equals(unchanged());
+    }
+
+    /**
+     * If the destination cannot be deleted, then both fail in the same way, but the source had another
+     * name for a moment. This changes the time of its directory and nothing else.
+     */
+    private static boolean isOnlyRenamedBack(String original, String port, Call call) {
+        return call != null && call.overwrites() && port.startsWith("FileUtils Error 301 ")
+            && original.substring(0, original.indexOf("@ 4")).equals(port.substring(0, port.indexOf("@ 4")))
+            && files(original).equals(files(port));
+    }
+
+    private synchronized String unchanged() throws Exception {
+        if (mUnchanged == null) {
+            File root = new File(mBase, "unchanged");
+            assertTrue(root.mkdir());
+            createFiles(root);
+            StringBuilder text = new StringBuilder();
+            describe(root, "@", text);
+            remove(root);
+            mUnchanged = files(text.toString().replace(root.getPath(), "@"));
+        }
+        return mUnchanged;
+    }
+
+    /**
+     * If the source cannot be copied and the destination cannot be deleted, then the port reports the
+     * former, since it copies first. Neither may have changed a file.
+     */
+    private boolean isOtherErrorFirst(String original, String port, Call call) throws Exception {
+        return call != null && call.overwrites() && original.startsWith("FileUtils Error 301 ")
+            && port.matches("(?s)FileUtils Error 25[04] .*")
+            && files(original).equals(unchanged()) && files(port).equals(unchanged());
+    }
+
+    /** A call that copies or moves a file. */
+    private final class Call {
+        private final String mMethod;
+        private final Object[] mArguments;
+
+        Call(String method, Object[] arguments) {
+            mMethod = method;
+            mArguments = arguments;
+        }
+
+        boolean overwrites() {
+            return mMethod.equals("copyFile") || mMethod.equals("moveFile") || mMethod.equals("copyOrMoveFile") && (boolean) mArguments[6];
+        }
+
+        /** Whether the destination is the same as in a directory of its own, and nothing else changed. */
+        boolean isComplete() throws Exception {
+            List<String> results = new ArrayList<>(), others = new ArrayList<>();
+            for (boolean isElsewhere : new boolean[]{true, false}) {
+                File root = new File(mBase, "complete" + Thread.currentThread().getId());
+                File elsewhere = new File(root.getPath() + "-copy");
+                assertTrue(root.mkdir());
+                createFiles(root);
+                File destination = new File(((String) mArguments[2]).replace("@", root.getPath()));
+                destination = new File(destination.getParentFile().getCanonicalFile(), destination.getName());
+                Object[] arguments = mArguments.clone();
+                if (isElsewhere) arguments[2] = elsewhere.getPath();
+                Object error = call(FileUtils.class, root, mMethod, arguments);
+                if (error != null) results.add(describe(error));
+                StringBuilder text = new StringBuilder();
+                describe(isElsewhere ? elsewhere : destination, "D", text);
+                results.add(text.toString().replaceAll("(?m)^(.* [0-7]+) (old|new)", "$1"));
+                remove(destination);
+                StringBuilder other = new StringBuilder();
+                describe(root, "@", other);
+                others.add(files(other.toString()));
+                remove(root);
+                remove(elsewhere);
+            }
+            return results.size() == 2 && results.get(0).equals(results.get(1)) && others.get(0).equals(others.get(1));
+        }
+    }
+
+    /** The files in a result without their times, which change for the directory of a temporary file. */
+    private static String files(String result) {
+        return result.substring(result.indexOf("@ 4")).replaceAll("(?m)^(.* [0-7]+) (old|new)", "$1");
     }
 
     private static String difference(String original, String port) {
@@ -259,7 +360,8 @@ public class FileUtilsParityTest {
 
     /** Compares one method that is called on files. */
     private void compare(String method, Object... arguments) throws Exception {
-        compare(method + Arrays.deepToString(arguments), (type, root) -> describe(call(type, root, method, arguments)));
+        compare(method + Arrays.deepToString(arguments), (type, root) -> describe(call(type, root, method, arguments)),
+            new Call(method, arguments));
     }
 
     /** Compares a method that changes no files, without new files for each call. */
@@ -370,6 +472,7 @@ public class FileUtilsParityTest {
         } finally {
             threads.shutdownNow();
         }
+        assertTrue(mSaferCount.get() > 0);
         assertSame();
     }
 
@@ -402,6 +505,94 @@ public class FileUtilsParityTest {
         compare("createSymlinkFile", "l", source, destination, false, true, false);
         // Both wait for someone to write into the pipe.
         if (!source.equals("@/fifo")) compare("copyOrMoveFile", "l", source, destination, false, false, ANY, true, false);
+    }
+
+    private static int code(Error error) {
+        return error == null ? 0 : error.getCode();
+    }
+
+    private void assertText(String text, File file) throws Exception {
+        assertEquals(file.getPath(), text, new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+    }
+
+    /** The same file has other paths, which are not links. The original deleted it. */
+    @Test
+    public void aFileIsNotReplacedByItself() throws Exception {
+        File directory = new File(mBase, "same");
+        File file = new File(directory, "sub/file");
+        assertTrue(file.getParentFile().mkdirs());
+        write(file, text("text"), 0600);
+        String path = file.getPath().replaceFirst("^/data/(user/0|data)/", "/data/user/0/");
+        String other = path.replaceFirst("^/data/user/0/", "/data/data/");
+        assertEquals(Os.stat(path).st_ino, Os.stat(other).st_ino);
+        for (String[] paths : new String[][]{{path, other}, {other, path}}) {
+            assertEquals(251, code(FileUtils.moveFile("l", paths[0], paths[1], false)));
+            assertEquals(251, code(FileUtils.copyFile("l", paths[0], paths[1], false)));
+            String source = new File(paths[0]).getParent(), destination = new File(paths[1]).getParent();
+            assertEquals(251, code(FileUtils.moveFile("l", source, destination, false)));
+            assertEquals(251, code(FileUtils.copyFile("l", source, destination, false)));
+            assertEquals(254, code(FileUtils.moveFile("l", source, new File(destination).getParent(), false)));
+            assertEquals(253, code(FileUtils.moveFile("l", new File(source).getParent(), destination, false)));
+            assertText("text", file);
+        }
+        assertEquals(1, directory.list().length);
+        assertEquals(1, file.getParentFile().list().length);
+    }
+
+    /** Shared storage ignores the case of letters. The original deleted the file. */
+    @Test
+    public void lettersOfNamesChangeOnSharedStorage() throws Exception {
+        changeLettersOfNames(new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getExternalFilesDir(null), "parity"));
+        // Needs the permission for storage, which the test does not ask for
+        File shared = new File(android.os.Environment.getExternalStorageDirectory(), "termux-parity");
+        boolean isWritable = shared.mkdir();
+        android.util.Log.i("FileUtilsParityTest", "Shared storage is tested: " + isWritable);
+        if (isWritable) changeLettersOfNames(shared);
+    }
+
+    private void changeLettersOfNames(File directory) throws Exception {
+        remove(directory);
+        try {
+            File file = new File(directory, "note.txt"), renamed = new File(directory, "Note.txt");
+            assertTrue(directory.mkdir());
+            write(file, text("text"), 0600);
+            org.junit.Assume.assumeTrue(renamed.exists());
+            assertEquals(251, code(FileUtils.copyFile("l", file.getPath(), renamed.getPath(), false)));
+            assertEquals(0, code(FileUtils.moveFile("l", file.getPath(), renamed.getPath(), false)));
+            assertEquals(Collections.singletonList("Note.txt"), Arrays.asList(directory.list()));
+            assertText("text", renamed);
+
+            assertTrue(new File(directory, "sub").mkdir());
+            write(new File(directory, "sub/file"), text("text"), 0600);
+            assertEquals(0, code(FileUtils.moveFile("l", directory + "/sub", directory + "/Sub", false)));
+            assertEquals(new java.util.HashSet<>(Arrays.asList("Note.txt", "Sub")), new java.util.HashSet<>(Arrays.asList(directory.list())));
+            assertText("text", new File(directory, "Sub/file"));
+
+            // From one filesystem to another, over files that exist
+            File source = new File(mBase, "source");
+            assertTrue(new File(source, "sub").mkdirs());
+            write(new File(source, "sub/new"), text("new"), 0600);
+            assertEquals(0, code(FileUtils.moveFile("l", source.getPath(), directory + "/Sub", false)));
+            assertFalse(source.exists());
+            assertFalse(new File(directory, "Sub/file").exists());
+            assertText("new", new File(directory, "Sub/sub/new"));
+            assertEquals(0, code(FileUtils.moveFile("l", directory + "/Sub/sub/new", mBase + "/new", false)));
+            write(renamed, text("newer"), 0600);
+            assertEquals(0, code(FileUtils.moveFile("l", renamed.getPath(), mBase + "/new", false)));
+            assertText("newer", new File(mBase, "new"));
+            assertEquals(Collections.singletonList("Sub"), Arrays.asList(directory.list()));
+        } finally {
+            remove(directory);
+        }
+    }
+
+    @Test
+    public void theDestinationIsKeptIfTheSourceCannotBeCopied() throws Exception {
+        write(new File(mBase, "old"), text("old"), 0600);
+        write(new File(mBase, "secret"), text("new"), 0);
+        assertEquals(250, code(FileUtils.copyFile("l", mBase + "/secret", mBase + "/old", false)));
+        assertText("old", new File(mBase, "old"));
+        assertEquals(2, mBase.list().length);
     }
 
     @Test
