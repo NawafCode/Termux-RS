@@ -252,3 +252,28 @@ ADR-002 and breaks other apps that use them.
 - Unused methods of classes that are still used stay, as part of the public API.
 - Classes such as `Logger` and `FileUtils` need `libtermux.so`, which three
   plugins leave out of their package. See "Plugin apps" in the README.
+
+## ADR-020: A file is only replaced once the new one is there
+Status: accepted by the owner (2026-12-26)
+Context: `copyOrMoveFile()` deleted the destination first, as the original did. The
+files were lost if the destination contained the source, if both paths led to the
+same file (`/data/data` and `/data/user/0`, or names that differ in the case of
+letters on shared storage), or if the copy failed afterwards.
+Decision: prepare the new file under a temporary name (`.termux-<pid>-<n>.tmp`) next
+to the destination, then replace the destination. This differs from the original on
+purpose:
+- A directory is not replaced by something in it. This is the new error 254.
+- Two paths of one file are the error 251, except for a move that changes the
+  case of letters, which renames the file.
+- Moving a directory into itself (253) is noticed before anything is deleted.
+- If neither the source can be copied nor the destination deleted, the error is
+  the one of the source.
+- Overwriting by a copy needs space for the old and the new file together.
+- If the app is killed in between, the temporary file can stay behind.
+- A directory of which only some files can be deleted still loses those.
+`FileUtilsParityTest` accepts a difference only if the original lost files and the
+port completed the operation or left all files alone, if both failed without a
+change, or if only the time of the directory changed.
+
+Known and left as in the original: moving a directory to another file system copies
+the targets of its links, and `createSymlinkFile()` deletes the destination first.

@@ -7,6 +7,7 @@
 mod error;
 mod operations;
 pub mod paths;
+mod replace;
 mod transfer;
 
 use std::fs::{self, File};
