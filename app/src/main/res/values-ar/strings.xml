@@ -69,6 +69,7 @@
     <string name="title_file_received">حفظ الملف في ‎~/downloads/‎</string>
     <string name="action_file_received_edit">تحرير</string>
     <string name="action_file_received_open_directory">فتح المجلد</string>
+    <string name="error_file_received_name_has_slash">لا يمكن أن يحتوي اسم الملف على «/».</string>
     <string name="error_termux_service_start_failed_general">تعذّر بدء TermuxService. راجع logcat للاطلاع على رسالة الاستثناء.</string>
     <string name="error_termux_service_start_failed_bg">تعذّر بدء TermuxService أثناء وجود التطبيق في الخلفية بسبب قيود Android.</string>
 

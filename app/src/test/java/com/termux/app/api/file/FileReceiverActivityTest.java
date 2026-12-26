@@ -7,6 +7,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,17 @@ public class FileReceiverActivityTest {
         invalidUrls.add(null);
         for (String url : invalidUrls) {
             Assert.assertFalse(FileReceiverActivity.isSharedTextAnUrl(url));
+        }
+    }
+
+    @Test
+    public void testReceivedFilesStayInTheirDirectory() {
+        File directory = new File(FileReceiverActivity.TERMUX_RECEIVEDIR);
+        for (String name : new String[]{"notes.txt", "..notes", "a b", "ملف.txt"}) {
+            Assert.assertEquals(new File(directory, name), FileReceiverActivity.getReceivedFile(name));
+        }
+        for (String name : new String[]{"../.bashrc", "/etc/hosts", "a/../../.bashrc", "a/b", "/"}) {
+            Assert.assertNull(FileReceiverActivity.getReceivedFile(name));
         }
     }
 
