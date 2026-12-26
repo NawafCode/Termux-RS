@@ -10,6 +10,7 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.util.Log;
 import android.view.MotionEvent;
+import android.view.View;
 
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -37,6 +38,53 @@ public class ArabicLayoutTest {
         try {
             assertTrue("Rendering did not complete", activity.drawn.await(15, TimeUnit.SECONDS));
             assertTrue("Expected a hardware-accelerated window Canvas", activity.hardwareAccelerated);
+        } finally {
+            instrumentation.runOnMainSync(activity::finish);
+        }
+    }
+
+    /** The GPU renderer moves the handles on every frame, also before their first layout. */
+    @Test
+    public void selectionHandlesMovedBeforeTheirFirstLayoutHaveASize() throws Exception {
+        android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        Intent intent = new Intent(instrumentation.getContext(), RenderTestActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        RenderTestActivity activity = (RenderTestActivity) instrumentation.startActivitySync(intent);
+        try {
+            TerminalView[] view = new TerminalView[1];
+            instrumentation.runOnMainSync(() -> {
+                view[0] = new TerminalView(activity, null);
+                view[0].setGpuRendererEnabled(false);
+                view[0].mRenderer = new TerminalRenderer(32, Typeface.MONOSPACE);
+                view[0].mEmulator = new TerminalEmulator(new Output(), 24, 3, 10, 20, null, null);
+                append(view[0].mEmulator, "one two three");
+                activity.addContentView(view[0], new android.view.ViewGroup.LayoutParams(600, 600));
+            });
+            instrumentation.waitForIdleSync();
+            instrumentation.runOnMainSync(() -> {
+                float y = view[0].mRenderer.mFontLineSpacingAndAscent + view[0].mRenderer.mFontLineSpacing / 2f;
+                MotionEvent touch = MotionEvent.obtain(1, 1, MotionEvent.ACTION_DOWN, view[0].mRenderer.getFontWidth() * 5, y, 0);
+                view[0].getTextSelectionCursorController().show(touch);
+                view[0].getTextSelectionCursorController().render();
+                touch.recycle();
+            });
+            instrumentation.waitForIdleSync();
+            android.os.SystemClock.sleep(500);
+            instrumentation.runOnMainSync(() -> {
+                for (String name : new String[]{"mStartHandle", "mEndHandle"}) {
+                    try {
+                        java.lang.reflect.Field field = TextSelectionCursorController.class.getDeclaredField(name);
+                        field.setAccessible(true);
+                        View handle = (View) field.get(view[0].getTextSelectionCursorController());
+                        assertTrue(name + " is not shown", handle.isAttachedToWindow());
+                        assertTrue(name + " has no width", handle.getRootView().getWidth() > 0);
+                        assertTrue(name + " has no height", handle.getRootView().getHeight() > 0);
+                    } catch (ReflectiveOperationException e) {
+                        throw new AssertionError(e);
+                    }
+                }
+                view[0].getTextSelectionCursorController().hide();
+            });
         } finally {
             instrumentation.runOnMainSync(activity::finish);
         }
