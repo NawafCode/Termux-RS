@@ -234,9 +234,6 @@ final class JNI {
      */
     public static native int emulatorCaptureFrameSnapshot(long emulator, int topRow, int rowCount, ByteBuffer cachedGenerations, ByteBuffer dst);
 
-    /** Returns pending {@code EVENT_FLAG_*} bits for this emulator without mutating screen contents. */
-    public static native int emulatorPollEventFlags(long emulator);
-
     /** Copies the RGBA pixels of the bitmap cell with the given style, returning the byte count. */
     public static native int emulatorGetSixelPixels(long emulator, long style, ByteBuffer dst);
 
@@ -278,14 +275,8 @@ final class JNI {
     /** Sends SIGKILL to the shell process if it is still running. */
     public static native void sessionFinish(long session);
 
-    /** The child process id, or -1 once reaped. */
-    public static native int sessionGetPid(long session);
-
     /** The waitpid status, valid once the process exited. */
     public static native int sessionGetExitStatus(long session);
-
-    /** Stops the IO threads and closes the descriptors. Idempotent. */
-    public static native void sessionShutdown(long session);
 
     /** Shuts the session down and removes it from the native registry. */
     public static native void sessionDestroy(long session);

@@ -22,14 +22,4 @@ public final class TextUtilsJni {
 
     public static native String bytesToHex(byte[] bytes);
 
-    /** Formats the permission bits of a {@code stat(2)} mode like {@code rwxr-x---}. */
-    public static native String formatMode(int mode);
-
-    /** The reverse of {@link #formatMode(int)}. */
-    public static native int parseMode(String permissions);
-
-    public static native String removeProtocol(String url);
-
-    public static native boolean areUrlsEqual(String url1, String url2);
-
 }

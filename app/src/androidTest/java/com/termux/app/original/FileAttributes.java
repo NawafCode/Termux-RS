@@ -23,7 +23,7 @@
  * questions.
  */
 
-package com.termux.shared.file.filesystem;
+package com.termux.app.original;
 
 import android.os.Build;
 import android.system.StructStat;
@@ -323,7 +323,7 @@ public class FileAttributes {
     }
 
     public String getTypeString() {
-        return "Type: `" + FileTypes.getFileType(this).getName() + "`";
+        return "Type: `" + OriginalFileTypes.getFileType(this).getName() + "`";
     }
 
     public String getSizeString() {
@@ -363,7 +363,7 @@ public class FileAttributes {
     }
 
     public String getPermissionString() {
-        return "Permissions: `" + FilePermissions.toString(permissions()) + "`";
+        return "Permissions: `" + permissions() + "`";
     }
 
     public String getAccessTimeString() {

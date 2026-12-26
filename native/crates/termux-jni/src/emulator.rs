@@ -1248,24 +1248,6 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorGetBitmapsGeneration
     call_or_throw(&mut env, result)
 }
 
-/// Returns pending `EVENT_FLAG_*` bits without mutating terminal contents.
-#[no_mangle]
-pub extern "system" fn Java_com_termux_terminal_JNI_emulatorPollEventFlags(
-    mut env: JNIEnv,
-    _class: JClass,
-    emulator: jlong,
-) -> jint {
-    if emulator == 0 {
-        return 0;
-    }
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        with_emulator(emulator, |native| native.pending_event_flags())
-    }));
-    let result = result
-        .unwrap_or_else(|_| Err("native panic while polling emulator event flags".to_string()));
-    call_or_throw(&mut env, result)
-}
-
 struct SnapshotWriter<'a> {
     dst: &'a mut [u8],
     offset: usize,

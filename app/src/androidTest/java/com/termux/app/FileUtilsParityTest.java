@@ -19,7 +19,7 @@ import com.termux.app.original.OriginalFileUtils;
 import com.termux.shared.errors.Error;
 import com.termux.shared.file.FileUtils;
 import com.termux.shared.file.filesystem.FileTypes;
-import com.termux.shared.file.tests.FileUtilsTests;
+import com.termux.app.original.FileUtilsTests;
 import com.termux.shared.logger.Logger;
 
 import org.apache.commons.io.filefilter.AbstractFileFilter;
