@@ -8,6 +8,9 @@ pub mod settings;
 
 // Ported from Java and verified with rust-anything, see `rust/MAP.md`.
 
+/// Names, types and permissions of files.
+#[path = "../../../../rust/file-names-rs/src/port.rs"]
+pub mod file_names;
 /// Texts for errors, reports and long log messages.
 #[path = "../../../../rust/messages-rs/src/port.rs"]
 pub mod messages;

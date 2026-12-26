@@ -1,0 +1,126 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/FileNamesReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "file-names-rs",
+  "exports": [
+    {
+      "name": "normalizePath",
+      "file": "src/main/java/reference/FileNamesReference.java",
+      "line": 9,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.FileNamesReference.normalizePath(String path)"
+    },
+    {
+      "name": "sanitizeFileName",
+      "file": "src/main/java/reference/FileNamesReference.java",
+      "line": 21,
+      "params": [
+        {
+          "name": "fileName",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "sanitizeWhitespaces",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.FileNamesReference.sanitizeFileName(String fileName, boolean sanitizeWhitespaces)"
+    },
+    {
+      "name": "isValidPermissionString",
+      "file": "src/main/java/reference/FileNamesReference.java",
+      "line": 29,
+      "params": [
+        {
+          "name": "string",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "reference.FileNamesReference.isValidPermissionString(String string)"
+    },
+    {
+      "name": "fileTypeNames",
+      "file": "src/main/java/reference/FileNamesReference.java",
+      "line": 35,
+      "params": [
+        {
+          "name": "fileTypeFlags",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.FileNamesReference.fileTypeNames(int fileTypeFlags)"
+    },
+    {
+      "name": "fileTypeOfMode",
+      "file": "src/main/java/reference/FileNamesReference.java",
+      "line": 54,
+      "params": [
+        {
+          "name": "mode",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.FileNamesReference.fileTypeOfMode(int mode)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

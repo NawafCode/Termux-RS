@@ -11,7 +11,7 @@ use termux_app::{preferences, properties, settings};
 use crate::read_java_string;
 use crate::text_utils::{guarded, new_string, new_string_array, text_argument, utf16_string};
 
-fn optional_text(env: &mut JNIEnv, text: &JString) -> Result<Option<String>, String> {
+pub(crate) fn optional_text(env: &mut JNIEnv, text: &JString) -> Result<Option<String>, String> {
     if text.as_raw().is_null() {
         return Ok(None);
     }

@@ -16,6 +16,7 @@
 
 mod android_log;
 mod emulator;
+mod files;
 mod local_socket;
 mod messages;
 mod renderer;
