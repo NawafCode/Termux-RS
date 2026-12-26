@@ -4,7 +4,7 @@
 //! combining marks (such as Arabic harakat), bitmap tile anchoring, and touch
 //! selection handles behave identically between the GPU and Canvas renderers.
 
-use unicode_bidi::{BidiInfo, Level};
+use unicode_bidi::{bidi_class, BidiClass, BidiInfo, Level};
 
 use termux_core::screen::text_style;
 use termux_core::wcwidth;
@@ -19,23 +19,23 @@ pub struct BidiLayout {
     visual_to_logical: Vec<usize>,
 }
 
-/// Fast pre-check matching `java.text.Bidi.requiresBidi`: returns `true` only
-/// when `text` contains RTL letters or Bidi formatting controls.
+/// Whether `text` has characters that are displayed right to left. Like
+/// `java.text.Bidi.requiresBidi`, but it also finds scripts outside of the basic
+/// plane, such as Adlam, and right-to-left isolates.
 #[inline]
 pub fn requires_bidi(text: &[char]) -> bool {
     text.iter().any(|&c| {
-        let cp = c as u32;
-        matches!(
-            cp,
-            0x0590..=0x08FF
-                | 0x200E..=0x200F
-                | 0x202A..=0x202E
-                | 0x2066..=0x2069
-                | 0xFB1D..=0xFDFF
-                | 0xFE70..=0xFEFF
-                | 0x10800..=0x10FFF
-                | 0x1E800..=0x1EFFF
-        )
+        // Finding the class takes a search, which most text can skip.
+        (matches!(c, '\u{0590}'..='\u{2069}') || c >= '\u{FB1D}')
+            && matches!(
+                bidi_class(c),
+                BidiClass::R
+                    | BidiClass::AL
+                    | BidiClass::AN
+                    | BidiClass::RLE
+                    | BidiClass::RLO
+                    | BidiClass::RLI
+            )
     })
 }
 
@@ -128,13 +128,19 @@ impl BidiLayout {
             }
 
             let bidi_info = BidiInfo::new(&seg_str, Some(Level::ltr()));
+            // Spaces at the end of a line get the direction of the paragraph (rule L1),
+            // which `BidiInfo::levels` does not include.
+            let line_levels: Vec<Level> = bidi_info
+                .paragraphs
+                .iter()
+                .flat_map(|paragraph| {
+                    let range = paragraph.range.clone();
+                    bidi_info.reordered_levels(paragraph, range.clone())[range].to_vec()
+                })
+                .collect();
             let mut levels = Vec::with_capacity(seg_end - seg_start);
             for (rel, &byte_off) in cell_byte_offsets.iter().enumerate() {
-                let lvl = bidi_info
-                    .levels
-                    .get(byte_off)
-                    .map(|l| l.number())
-                    .unwrap_or(0);
+                let lvl = line_levels.get(byte_off).map(|l| l.number()).unwrap_or(0);
                 logical[seg_start + rel].level = lvl;
                 levels.push(lvl);
             }
@@ -398,5 +404,22 @@ mod tests {
         let styles = vec![text_style::NORMAL; 4];
         let layout = BidiLayout::compute(&chars, &styles, 4).expect("trailing wide char");
         assert!(layout.logical_column(3) < 4);
+    }
+
+    #[test]
+    fn spaces_at_the_end_of_a_line_stay_left_to_right() {
+        let (text, styles) = make_row(" \u{202b}", 4, None);
+        let layout = BidiLayout::compute(&text, &styles, 4).expect("has an embedding");
+        assert!((0..4).all(|column| !layout.is_rtl_at(column)));
+    }
+
+    #[test]
+    fn only_right_to_left_text_needs_a_layout() {
+        for needed in ['ش', '١', '\u{200f}', '\u{202e}', '\u{1e900}', '\u{2067}'] {
+            assert!(requires_bidi(&['a', needed]), "{needed:?}");
+        }
+        for not_needed in ['é', '界', '─', '\u{0651}', '\u{200e}', '\u{202c}'] {
+            assert!(!requires_bidi(&['a', not_needed]), "{not_needed:?}");
+        }
     }
 }
