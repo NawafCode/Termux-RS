@@ -1,0 +1,51 @@
+{
+  "unit": "src/main/java/com/termux/shared/termux/data/TermuxUrlUtils.java",
+  "files": 1,
+  "fingerprint": "56dc003afe33436b",
+  "file_sha256": {
+    "src/main/java/com/termux/shared/termux/data/TermuxUrlUtils.java": "7d8fbd4a42ba91f1c384eeddf4e39cad03b33125320ce7c1452a42263b833e24"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Asia/Riyadh"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "en_US.UTF-8"
+  },
+  "cases": 321,
+  "cases_hash": "92c3c0ec33ed76a9",
+  "generated": 321,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"25.0.5.1\" 2026-11-17"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/find-urls-rs",
+      "--inputs",
+      "rust/find-urls-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}
