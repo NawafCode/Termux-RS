@@ -178,7 +178,8 @@ public class TextSelectionHandleView extends View {
                 int x1 = coords[0] + mPointX;
                 int y1 = coords[1] + mPointY;
                 if (mHandle != null)
-                    mHandle.update(x1, y1, getWidth(), getHeight());
+                    // The view has no size yet if this runs before its first layout.
+                    mHandle.update(x1, y1, mHandleWidth, mHandleHeight);
             } else {
                 show();
             }
