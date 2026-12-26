@@ -8,6 +8,9 @@ pub mod settings;
 
 // Ported from Java and verified with rust-anything, see `rust/MAP.md`.
 
+/// Texts for errors, reports and long log messages.
+#[path = "../../../../rust/messages-rs/src/port.rs"]
+pub mod messages;
 /// Calculations on preferences. Android keeps the preferences themselves.
 #[path = "../../../../rust/preferences-rs/src/port.rs"]
 pub mod preferences;

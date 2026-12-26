@@ -10,11 +10,11 @@ import androidx.annotation.NonNull;
 
 import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
+import com.termux.shared.jni.MessagesJni;
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -67,36 +67,21 @@ public class Logger {
     }
 
     public static void logExtendedMessage(int logLevel, String tag, String message) {
-        if (message == null) return;
-
-        int cutOffIndex;
-        int nextNewlineIndex;
-        String prefix = "";
+        if (message == null || message.isEmpty()) return;
 
         // -8 for prefix "(xx/xx)" (max 99 sections), - log tag length, -4 for log tag prefix "D/" and suffix ": "
         int maxEntrySize = LOGGER_ENTRY_MAX_PAYLOAD - 8 - getFullTag(tag).length() - 4;
 
-        List<String> messagesList = new ArrayList<>();
-
-        while(!message.isEmpty()) {
-            if (message.length() > maxEntrySize) {
-                cutOffIndex = maxEntrySize;
-                nextNewlineIndex = message.lastIndexOf('\n', cutOffIndex);
-                if (nextNewlineIndex != -1) {
-                    cutOffIndex = nextNewlineIndex + 1;
-                }
-                messagesList.add(message.substring(0, cutOffIndex));
-                message = message.substring(cutOffIndex);
-            } else {
-                messagesList.add(message);
-                break;
-            }
+        if (message.length() <= maxEntrySize) {
+            logMessage(logLevel, tag, message);
+            return;
         }
 
-        for(int i=0; i<messagesList.size(); i++) {
-            if (messagesList.size() > 1)
-                prefix = "(" + (i + 1) + "/" + messagesList.size() + ")\n";
-            logMessage(logLevel, tag, prefix + messagesList.get(i));
+        int[] ends = MessagesJni.logPartEnds(message, maxEntrySize);
+        int start = 0;
+        for (int i = 0; i < ends.length; i++) {
+            logMessage(logLevel, tag, "(" + (i + 1) + "/" + ends.length + ")\n" + message.substring(start, ends[i]));
+            start = ends[i];
         }
     }
 
@@ -342,41 +327,11 @@ public class Logger {
 
 
     public static String getStackTracesString(String label, String[] stackTraceStringArray) {
-        if (label == null) label = "StackTraces:";
-        StringBuilder stackTracesString = new StringBuilder(label);
-
-        if (stackTraceStringArray == null || stackTraceStringArray.length == 0) {
-            stackTracesString.append(" -");
-        } else {
-            for (int i = 0; i != stackTraceStringArray.length; i++) {
-                if (stackTraceStringArray.length > 1)
-                    stackTracesString.append("\n\nStacktrace ").append(i + 1);
-
-                stackTracesString.append("\n```\n").append(stackTraceStringArray[i]).append("\n```\n");
-            }
-        }
-
-        return stackTracesString.toString();
+        return MessagesJni.stackTraces(label == null ? "StackTraces:" : label, stackTraceStringArray, false);
     }
 
     public static String getStackTracesMarkdownString(String label, String[] stackTraceStringArray) {
-        if (label == null) label = "StackTraces";
-        StringBuilder stackTracesString = new StringBuilder("### " + label);
-
-        if (stackTraceStringArray == null || stackTraceStringArray.length == 0) {
-            stackTracesString.append("\n\n`-`");
-        } else {
-            for (int i = 0; i != stackTraceStringArray.length; i++) {
-                if (stackTraceStringArray.length > 1)
-                    stackTracesString.append("\n\n\n#### Stacktrace ").append(i + 1);
-
-                stackTracesString.append("\n\n```\n").append(stackTraceStringArray[i]).append("\n```");
-            }
-        }
-
-        stackTracesString.append("\n##\n");
-
-        return stackTracesString.toString();
+        return MessagesJni.stackTraces(label == null ? "StackTraces" : label, stackTraceStringArray, true);
     }
 
     public static String getSingleLineLogStringEntry(String label, Object object, String def) {

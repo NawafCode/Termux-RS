@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/java/reference/MessagesReference.java",
+  "files": 1,
+  "fingerprint": "cdbfe0e6cf1268a9",
+  "file_sha256": {
+    "src/main/java/reference/MessagesReference.java": "59c83601754af0b6b236e69f016aa3d639af3fa425882ba2d74b8aaf5bcae5d8"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "e86a321d5a2c22f2d317027961d72e319ae3201844adc52654fc28d502312351",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": null,
+  "locale": null,
+  "cases": 4057,
+  "cases_hash": "829ebea0c701a78b",
+  "sources": true,
+  "generated": 4134,
+  "dropped": 0,
+  "inapplicable": 77,
+  "invocation": {
+    "args": [
+      "record",
+      "rust/messages-rs",
+      "--profile",
+      "android",
+      "--device",
+      "emulator-5580",
+      "--inputs",
+      "rust/messages-rs/inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}
