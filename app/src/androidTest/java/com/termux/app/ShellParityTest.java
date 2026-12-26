@@ -2,6 +2,7 @@ package com.termux.app;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -46,6 +47,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Runs commands and writes their results with the classes that call Rust and with their Java
@@ -194,22 +196,18 @@ public class ShellParityTest {
         List<String> results = new ArrayList<>();
         for (boolean isOriginal : new boolean[]{true, false}) {
             StringBuilder text = new StringBuilder();
-            for (String action : new String[]{"kill", "kill with result", "SIGKILL", "destroy", "write"}) {
+            for (String action : new String[]{"SIGKILL", "destroy", "write"}) {
                 ExecutionCommand command = command("/system/bin/sh", new String[]{"-c", "echo started; cat; echo end"}, null, "/");
                 CountDownLatch exited = new CountDownLatch(1);
                 Process process;
-                Runnable kill, killWithResult, signal;
+                Runnable signal;
                 if (isOriginal) {
                     OriginalAppShell shell = OriginalAppShell.execute(mContext, command, s -> exited.countDown(), new AndroidShellEnvironment(), null, false);
                     process = shell.getProcess();
-                    kill = () -> shell.killIfExecuting(mContext, false);
-                    killWithResult = () -> shell.killIfExecuting(mContext, true);
                     signal = shell::kill;
                 } else {
                     AppShell shell = AppShell.execute(mContext, command, s -> exited.countDown(), new AndroidShellEnvironment(), null, false);
                     process = shell.getProcess();
-                    kill = () -> shell.killIfExecuting(mContext, false);
-                    killWithResult = () -> shell.killIfExecuting(mContext, true);
                     signal = shell::kill;
                 }
                 while (command.resultData.stdout.length() == 0) Thread.sleep(10);
@@ -222,8 +220,6 @@ public class ShellParityTest {
                     isRunning = true;
                 }
                 switch (action) {
-                    case "kill": kill.run(); break;
-                    case "kill with result": killWithResult.run(); break;
                     case "SIGKILL": signal.run(); break;
                     case "destroy": process.destroy(); break;
                     case "write":
@@ -243,6 +239,28 @@ public class ShellParityTest {
         compare("running commands", results.get(0), results.get(1));
         android.util.Log.i("ShellParityTest", results.get(1));
         assertSame();
+    }
+
+    /** The Java original marked the command as failed, but left it running. */
+    @Test
+    public void killIfExecutingStopsTheCommand() throws Exception {
+        for (boolean processResult : new boolean[]{true, false}) {
+            ExecutionCommand command = command("/system/bin/sh", new String[]{"-c", "echo started; cat; echo end"}, null, "/");
+            AtomicInteger results = new AtomicInteger();
+            AppShell shell = AppShell.execute(mContext, command, s -> results.incrementAndGet(), new AndroidShellEnvironment(), null, false);
+            while (command.resultData.stdout.length() == 0) Thread.sleep(10);
+
+            shell.killIfExecuting(mContext, processResult);
+            assertEquals(137, shell.getProcess().waitFor());
+            assertFalse(new File("/proc/" + command.mPid).exists());
+            shell.killIfExecuting(mContext, processResult);
+            // Time for a second report, which must not come
+            Thread.sleep(200);
+            assertEquals(processResult ? 1 : 0, results.get());
+            assertTrue(command.isStateFailed());
+            assertEquals(processResult ? Integer.valueOf(137) : null, command.resultData.exitCode);
+            assertEquals("started\n", command.resultData.stdout.toString());
+        }
     }
 
     @Test
