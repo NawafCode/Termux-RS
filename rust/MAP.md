@@ -11,7 +11,7 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 | 1 | Local sockets and bootstrap: no C or C++ left | done 2026-12-26 |
 | 2 | Pure logic with rust-anything | done 2026-12-26, see [Phase 2](#phase-2) |
 | 3 | App logic and services (`termux-app` crate) | done 2026-12-26, see [Phase 3](#phase-3) |
-| 4 | UI prototype with Slint, then a go/no-go decision | open |
+| 4 | UI prototype with Slint, then a go/no-go decision | prototype done 2026-12-26, see ADR-014 for the open decision |
 | 5 | UI port behind a switch | open |
 | 6 | Cut-over and removal of unused Java | open |
 
