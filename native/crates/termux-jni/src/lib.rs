@@ -16,6 +16,7 @@
 
 mod android_log;
 mod emulator;
+mod local_socket;
 mod renderer;
 mod session;
 

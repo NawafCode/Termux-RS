@@ -20,8 +20,8 @@ public class ProcessUtils {
      * This will not return child process names. Android did not keep track of them before android 12
      * phantom process addition, but there is no API via IActivityManager to get them.
      *
-     * To get process name for pids of own app's child processes, check `get_process_name_from_cmdline()`
-     * in `local-socket.cpp`.
+     * To get process name for pids of own app's child processes, check `peer_credentials()` in
+     * `native/crates/termux-core/src/local_socket.rs`.
      *
      * https://cs.android.com/android/platform/superproject/+/android-12.0.0_r32:frameworks/base/core/java/android/app/ActivityManager.java;l=3362
      * https://cs.android.com/android/platform/superproject/+/android-12.0.0_r32:frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java;l=8434

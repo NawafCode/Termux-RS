@@ -1,6 +1,11 @@
 plugins {
     id "com.android.application"
 }
+apply from: rootProject.file("gradle/rust-android.gradle")
+
+// libtermux-bootstrap.so embeds the downloaded bootstrap ZIP of each ABI.
+def bootstrapZipsDir = file("src/main/cpp")
+def rustJniLibsDir = file("$buildDir/rustJniLibs")
 
 ext {
     // The packageVariant defines the bootstrap variant that will be included in the app APK.
@@ -61,12 +66,6 @@ android {
         manifestPlaceholders.TERMUX_TASKER_APP_NAME = "Termux:Tasker"
         manifestPlaceholders.TERMUX_WIDGET_APP_NAME = "Termux:Widget"
 
-        externalNativeBuild {
-            ndkBuild {
-                cFlags "-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector", "-Wl,--gc-sections"
-            }
-        }
-
         splits {
             abi {
                 enable ((gradle.startParameter.taskNames.any { it.contains("Debug") } && splitAPKsForDebugBuilds == "1") ||
@@ -107,9 +106,9 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    externalNativeBuild {
-        ndkBuild {
-            path "src/main/cpp/Android.mk"
+    sourceSets {
+        main {
+            jniLibs.srcDirs += rustJniLibsDir
         }
     }
 
@@ -237,6 +236,12 @@ task downloadBootstraps() {
             throw new GradleException("Unsupported TERMUX_PACKAGE_VARIANT \"" + packageVariant + "\"")
         }
     }
+}
+
+registerRustJniLibs("buildRustBootstrapLibs", "libtermux-bootstrap.so", rustJniLibsDir,
+    ["--bootstrap-zips", bootstrapZipsDir.absolutePath]).configure {
+    dependsOn(downloadBootstraps)
+    inputs.files(fileTree(bootstrapZipsDir) { include "bootstrap-*.zip" })
 }
 
 afterEvaluate {

@@ -1,0 +1,14 @@
+[package]
+name = "termux-bootstrap"
+description = "Embeds the Termux bootstrap ZIP and hands it to TermuxInstaller"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "termux_bootstrap"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"

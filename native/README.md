@@ -10,6 +10,7 @@ shaping) remain Java; the computation-heavy core moves here.
 |---|---|---|
 | `crates/termux-core` | PTY + subprocess management, terminal emulator core, terminal sessions (reader/writer/waiter threads) | none — testable on a Linux host |
 | `crates/termux-jni` | JNI bridge exposing `termux-core` to `com.termux.terminal.JNI` | yes (builds `libtermux.so`) |
+| `crates/termux-bootstrap` | Embeds the bootstrap ZIP for `TermuxInstaller` | yes (builds `libtermux-bootstrap.so`) |
 
 The JNI bridge exports the same symbols as the removed
 `terminal-emulator/src/main/jni/termux.c` (the `Java_com_termux_terminal_JNI_*`
@@ -22,6 +23,8 @@ thin layer over the Rust core.
 * **Emulator** (`emulator/`, `screen/`): the full state machine, screen model,
   colors, key handler, Sixel/iTerm images. The Java `TerminalEmulator`/
   `TerminalBuffer`/`TerminalRow` classes are facades that delegate over JNI.
+* **Local sockets** (`local_socket.rs`): the AF_UNIX calls behind
+  `LocalSocketManager`, formerly `termux-shared/src/main/cpp/local-socket.cpp`.
 * **Sessions** (`session.rs`): the reader/writer/waiter threads and the PTY
   descriptor. Emulation stays on the Java main thread; a single poller thread
   forwards native events, and the main handler pulls the output bytes.
@@ -48,6 +51,10 @@ output as JNI libraries.
 
 Android 15's 16 KB page size requirement is handled by the linker flags in
 [`.cargo/config.toml`](.cargo/config.toml).
+
+With `--bootstrap-zips <dir>` the script builds `libtermux-bootstrap.so` instead,
+from the `bootstrap-<arch>.zip` files in that directory. The `:app` module runs it
+through `buildRustBootstrapLibs`.
 
 ## Developing on the host
 

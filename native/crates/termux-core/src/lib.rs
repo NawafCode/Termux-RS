@@ -6,6 +6,7 @@
 
 pub mod byte_queue;
 pub mod emulator;
+pub mod local_socket;
 pub mod pty;
 pub mod screen;
 pub mod session;

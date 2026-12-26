@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds libtermux.so for the Termux Android ABIs.
+# Builds libtermux.so, or libtermux-bootstrap.so, for the Termux Android ABIs.
 #
 # Requirements:
 #   * A Rust toolchain with the Android targets installed. rust-toolchain.toml
@@ -9,6 +9,10 @@
 #
 # Usage:
 #   ./build-android.sh [--ndk <dir>] [--api <level>] [--out <dir>] [--abis <list>]
+#                      [--bootstrap-zips <dir>]
+#
+# With --bootstrap-zips, builds libtermux-bootstrap.so from the
+# bootstrap-<arch>.zip files in that directory instead of libtermux.so.
 #
 # When --ndk/ANDROID_NDK_HOME is not provided, the newest NDK found under
 # ANDROID_HOME/ndk is used.
@@ -20,9 +24,10 @@ NDK_DIR="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
 API_LEVEL="21"
 OUT_DIR="$SCRIPT_DIR/target/jniLibs"
 ABIS=(arm64-v8a armeabi-v7a x86 x86_64)
+BOOTSTRAP_ZIPS=""
 
 usage() {
-    sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -41,6 +46,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --abis)
             IFS=',' read -r -a ABIS <<< "$2"
+            shift 2
+            ;;
+        --bootstrap-zips)
+            BOOTSTRAP_ZIPS="$(cd "$2" && pwd)"
             shift 2
             ;;
         -h|--help)
@@ -104,6 +113,27 @@ clang_prefix_for_abi() {
     esac
 }
 
+bootstrap_arch_for_abi() {
+    case "$1" in
+        arm64-v8a) echo "aarch64" ;;
+        armeabi-v7a) echo "arm" ;;
+        x86) echo "i686" ;;
+        x86_64) echo "x86_64" ;;
+        *) return 1 ;;
+    esac
+}
+
+# Cargo library names cannot contain a hyphen, so the file is renamed on copy.
+if [[ -n "${BOOTSTRAP_ZIPS}" ]]; then
+    PACKAGE="termux-bootstrap"
+    BUILT_LIB="libtermux_bootstrap.so"
+    LIB="libtermux-bootstrap.so"
+else
+    PACKAGE="termux-jni"
+    BUILT_LIB="libtermux.so"
+    LIB="libtermux.so"
+fi
+
 cd "${SCRIPT_DIR}"
 
 for abi in "${ABIS[@]}"; do
@@ -122,15 +152,19 @@ for abi in "${ABIS[@]}"; do
     target_env="$(echo "${target}" | tr 'a-z-' 'A-Z_')"
     cc_env="${target//-/_}"
 
-    echo "==> Building libtermux.so for ${abi} (${target})"
-    env \
+    echo "==> Building ${LIB} for ${abi} (${target})"
+    extra_env=()
+    if [[ -n "${BOOTSTRAP_ZIPS}" ]]; then
+        extra_env+=("TERMUX_BOOTSTRAP_ZIP=${BOOTSTRAP_ZIPS}/bootstrap-$(bootstrap_arch_for_abi "${abi}").zip")
+    fi
+    env "${extra_env[@]}" \
         "CARGO_TARGET_${target_env}_LINKER=${linker}" \
         "CC_${cc_env}=${linker}" \
         "AR_${cc_env}=${TOOLCHAIN_DIR}/bin/llvm-ar" \
-        cargo build --release --target "${target}" -p termux-jni
+        cargo build --release --target "${target}" -p "${PACKAGE}"
 
     mkdir -p "${OUT_DIR}/${abi}"
-    cp "${SCRIPT_DIR}/target/${target}/release/libtermux.so" "${OUT_DIR}/${abi}/libtermux.so"
+    cp "${SCRIPT_DIR}/target/${target}/release/${BUILT_LIB}" "${OUT_DIR}/${abi}/${LIB}"
 done
 
 echo "==> Android libraries written to ${OUT_DIR}"
