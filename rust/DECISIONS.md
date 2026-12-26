@@ -117,3 +117,19 @@ its output with a single loop. `NativeProcess` gives it to Java as a `Process`.
 - `killIfExecuting()` was ported as it was: it marked the command as failed first,
   so it never found one to kill. Fixed afterwards in its own commit. Like
   `kill()`, it ends the command itself and not the programs that it started.
+
+## ADR-012: Rust unpacks the packages and moves the text of the am socket
+Status: accepted (2026-12-26)
+Context: `TermuxInstaller` copied the archive of 30 MB to the Java heap. The
+socket streams made one native call for every byte.
+Decision: `libtermux-bootstrap.so` lends its archive as a direct buffer and
+`termux_app::bootstrap` unpacks it. `local_socket::read_text` reads and decodes
+the whole text, `sendDataToOutputStream()` sends it with one call.
+- Broken archives fail as before, but the zip crate words the reason.
+- Rust reads the index at the end of the archive, Java read the entries in order.
+- The `closeStreamOnFinish` parameters never closed the socket. They stay unused.
+- Java keeps the dialogs and notifications of the installer, the links in
+  `~/storage` (paths from Android, one system call each), the loop that accepts
+  clients (callbacks of the public API) and the `am` command, a Java library.
+- Ported as it is: a failed `am` command gets a second result with the exit code
+  0 after the first one, because `processAmClient()` does not return.

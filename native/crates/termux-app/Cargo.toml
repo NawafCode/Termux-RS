@@ -8,4 +8,5 @@ rust-version.workspace = true
 
 [dependencies]
 libc = "0.2"
+zip = { version = "2.4", default-features = false, features = ["deflate-flate2", "flate2"] }
 termux-core = { path = "../termux-core" }

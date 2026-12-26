@@ -3,6 +3,7 @@
 //! Like `termux-core`, this crate does not depend on Android. What the app
 //! needs from the system is passed in by `termux-jni`.
 
+pub mod bootstrap;
 pub mod files;
 pub mod results;
 pub mod settings;

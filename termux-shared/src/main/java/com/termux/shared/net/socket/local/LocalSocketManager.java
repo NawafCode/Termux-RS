@@ -172,6 +172,26 @@ public class LocalSocketManager {
     }
 
     /**
+     * Reads UTF-8 text from a socket until the peer closes its side or sends a NUL character.
+     *
+     * @param data Gets the text, also what arrived before a failure.
+     * @param deadline The milliseconds since epoch at which to stop, 0 for no limit.
+     */
+    @Nullable
+    static JniResult readText(@NonNull String serverTitle, int fd, @NonNull StringBuilder data, long deadline) {
+        try {
+            String[] text = new String[1];
+            JniResult result = readTextNative(serverTitle, fd, text, deadline);
+            if (text[0] != null) data.append(text[0]);
+            return result;
+        } catch (Throwable t) {
+            String message = "Exception in readTextNative()";
+            Logger.logStackTraceWithMessage(LOG_TAG, message, t);
+            return new JniResult(message, t);
+        }
+    }
+
+    /**
      * Attempts to read up to data buffer length bytes from file descriptor fd into the data buffer.
      * On success, the number of bytes read is returned (zero indicates end of file).
      * It is not an error if bytes read is smaller than the number of bytes requested; this may happen
@@ -434,6 +454,8 @@ public class LocalSocketManager {
     @Nullable private static native JniResult closeSocketNative(@NonNull String serverTitle, int fd);
 
     @Nullable private static native JniResult acceptNative(@NonNull String serverTitle, int fd);
+
+    @Nullable private static native JniResult readTextNative(@NonNull String serverTitle, int fd, @NonNull String[] text, long deadline);
 
     @Nullable private static native JniResult readNative(@NonNull String serverTitle, int fd, @NonNull byte[] data, long deadline);
 

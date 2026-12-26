@@ -11,6 +11,7 @@ import org.apache.commons.io.filefilter.IOFileFilter;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 
 /**
  * Native methods behind {@code FileUtils} and {@code FileTypes}, which hold and document the
@@ -123,6 +124,23 @@ public final class FilesJni {
     @Nullable
     public static native String[] writeResultFiles(@NonNull String directory, @NonNull String suffix, @NonNull String[] texts,
                                                     int errCode, @NonNull String timestamp, boolean keepTime);
+
+    @Nullable
+    private static native String[] extractBootstrap(@NonNull ByteBuffer archive, @NonNull String directory);
+
+    /**
+     * Unpack the bootstrap packages and create the symbolic links that they list.
+     *
+     * @param archive A direct buffer with the zip file.
+     * @return The error if a directory could not be created.
+     * @throws IOException If the archive or a file is the problem.
+     */
+    @Nullable
+    public static Error unpackBootstrap(@NonNull ByteBuffer archive, @NonNull String directory) throws IOException {
+        String[] result = extractBootstrap(archive, directory);
+        if (result != null && result.length == 2) throw new NativeFileException(result[0], result[1]);
+        return toError(result);
+    }
 
     /** Always returns {@code null}. */
     @Nullable

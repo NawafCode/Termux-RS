@@ -1,6 +1,7 @@
 package com.termux.shared.net.socket.local;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.errors.Error;
@@ -8,13 +9,13 @@ import com.termux.shared.jni.models.JniResult;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.markdown.MarkdownUtils;
 
-import java.io.BufferedWriter;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 
 /** The client socket for {@link LocalSocketManager}. */
 public class LocalClientSocket implements Closeable {
@@ -176,80 +177,55 @@ public class LocalClientSocket implements Closeable {
      * Attempts to read all the bytes available on {@link SocketInputStream} and appends them to
      * {@code data} {@link StringBuilder}.
      *
-     * This is a wrapper for {@link #read(byte[], MutableInt)} called via {@link SocketInputStream#read()}.
+     * The data is read as UTF-8 until the peer closes its side or sends a NUL character.
      *
      * @param data The data {@link StringBuilder} to append the bytes read into.
-     * @param closeStreamOnFinish If set to {@code true}, then underlying input stream will closed
-     *                            and further attempts to read from socket will fail.
+     * @param closeStreamOnFinish Has no effect, since closing the stream does not close the socket.
+     *                            Use {@link #closeClientSocket(boolean)} for that.
      * @return Returns the {@code error} if reading was not successful containing {@link JniResult}
      * error {@link String}, otherwise {@code null}.
      */
     public Error readDataOnInputStream(@NonNull StringBuilder data, boolean closeStreamOnFinish) {
-        int c;
-        InputStreamReader inputStreamReader = getInputStreamReader();
-        try {
-            while ((c = inputStreamReader.read()) > 0) {
-                data.append((char) c);
-            }
-        } catch (IOException e) {
-            // The SocketInputStream.read() throws the Error message in an IOException,
-            // so just read the exception message and not the stack trace, otherwise it would result
-            // in a messy nested error message.
-            return LocalSocketErrno.ERRNO_READ_DATA_FROM_INPUT_STREAM_OF_CLIENT_SOCKET_FAILED_WITH_EXCEPTION.getError(
-                mLocalSocketRunConfig.getTitle(), DataUtils.getSpaceIndentedString(e.getMessage(), 1));
-        } catch (Exception e) {
-            return LocalSocketErrno.ERRNO_READ_DATA_FROM_INPUT_STREAM_OF_CLIENT_SOCKET_FAILED_WITH_EXCEPTION.getError(
-                e, mLocalSocketRunConfig.getTitle(), e.getMessage());
-        } finally {
-            if (closeStreamOnFinish) {
-                try { inputStreamReader.close();
-                } catch (IOException e) {
-                    // Ignore
-                }
-            }
+        Error error = readText(data);
+        if (error == null) return null;
+        return LocalSocketErrno.ERRNO_READ_DATA_FROM_INPUT_STREAM_OF_CLIENT_SOCKET_FAILED_WITH_EXCEPTION.getError(
+            mLocalSocketRunConfig.getTitle(), DataUtils.getSpaceIndentedString(error.getErrorMarkdownString(), 1));
+    }
+
+    @Nullable
+    private Error readText(@NonNull StringBuilder data) {
+        if (mFD < 0) {
+            return LocalSocketErrno.ERRNO_USING_CLIENT_SOCKET_WITH_INVALID_FD.getError(mFD,
+                mLocalSocketRunConfig.getTitle());
         }
 
+        JniResult result = LocalSocketManager.readText(mLocalSocketRunConfig.getLogTitle() + " (client)",
+            mFD, data,
+            mLocalSocketRunConfig.getDeadline() > 0 ? mCreationTime + mLocalSocketRunConfig.getDeadline() : 0);
+        if (result == null || result.retval != 0) {
+            return LocalSocketErrno.ERRNO_READ_DATA_FROM_CLIENT_SOCKET_FAILED.getError(
+                mLocalSocketRunConfig.getTitle(), JniResult.getErrorString(result));
+        }
         return null;
     }
 
     /**
      * Attempts to send all the bytes passed to {@link SocketOutputStream} .
      *
-     * This is a wrapper for {@link #send(byte[])} called via {@link SocketOutputStream#write(int)}.
+     * This is a wrapper for {@link #send(byte[])}.
      *
-     * @param data The {@link String} bytes to send.
-     * @param closeStreamOnFinish If set to {@code true}, then underlying output stream will closed
-     *                            and further attempts to send to socket will fail.
+     * @param data The {@link String} to send as UTF-8.
+     * @param closeStreamOnFinish Has no effect, since closing the stream does not close the socket.
+     *                            Use {@link #closeClientSocket(boolean)} for that.
      * @return Returns the {@code error} if sending was not successful containing {@link JniResult}
      * error {@link String}, otherwise {@code null}.
      */
     public Error sendDataToOutputStream(@NonNull String data, boolean closeStreamOnFinish) {
-
-        OutputStreamWriter outputStreamWriter = getOutputStreamWriter();
-
-        try (BufferedWriter byteStreamWriter = new BufferedWriter(outputStreamWriter)) {
-            byteStreamWriter.write(data);
-            byteStreamWriter.flush();
-        } catch (IOException e) {
-            // The SocketOutputStream.write() throws the Error message in an IOException,
-            // so just read the exception message and not the stack trace, otherwise it would result
-            // in a messy nested error message.
-            return LocalSocketErrno.ERRNO_SEND_DATA_TO_OUTPUT_STREAM_OF_CLIENT_SOCKET_FAILED_WITH_EXCEPTION.getError(
-                mLocalSocketRunConfig.getTitle(), DataUtils.getSpaceIndentedString(e.getMessage(), 1));
-        } catch (Exception e) {
-            return LocalSocketErrno.ERRNO_SEND_DATA_TO_OUTPUT_STREAM_OF_CLIENT_SOCKET_FAILED_WITH_EXCEPTION.getError(
-                e, mLocalSocketRunConfig.getTitle(), e.getMessage());
-        } finally {
-            if (closeStreamOnFinish) {
-                try {
-                    outputStreamWriter.close();
-                } catch (IOException e) {
-                    // Ignore
-                }
-            }
-        }
-
-        return null;
+        byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
+        Error error = bytes.length > 0 ? send(bytes) : null;
+        if (error == null) return null;
+        return LocalSocketErrno.ERRNO_SEND_DATA_TO_OUTPUT_STREAM_OF_CLIENT_SOCKET_FAILED_WITH_EXCEPTION.getError(
+            mLocalSocketRunConfig.getTitle(), DataUtils.getSpaceIndentedString(error.getErrorMarkdownString(), 1));
     }
 
     /** Wrapper for {@link #available(MutableInt, boolean)} that checks deadline. The

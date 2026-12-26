@@ -237,6 +237,103 @@ pub fn read(
     Ok(())
 }
 
+/// Reads single bytes, but asks the system for many at once.
+struct ByteReader {
+    fd: RawFd,
+    deadline: i64,
+    buffer: [u8; TEXT_WINDOW],
+    position: usize,
+    length: usize,
+}
+
+impl ByteReader {
+    /// Returns `None` at the end.
+    fn next(&mut self) -> Result<Option<u8>, SocketError> {
+        if self.position == self.length {
+            check_deadline("readNative", self.deadline)?;
+            self.position = 0;
+            self.length = 0;
+            // SAFETY: the pointer and length describe the buffer.
+            let count = unsafe {
+                libc::read(
+                    self.fd,
+                    self.buffer.as_mut_ptr().cast::<c_void>(),
+                    self.buffer.len(),
+                )
+            };
+            match count {
+                -1 => {
+                    return Err(SocketError::os(
+                        last_errno(),
+                        format!("readNative(): Failed to read on fd {}", self.fd),
+                    ))
+                }
+                0 => return Ok(None),
+                count => self.length = count as usize,
+            }
+        }
+        self.position += 1;
+        Ok(Some(self.buffer[self.position - 1]))
+    }
+}
+
+/// How many bytes Java's `InputStreamReader` decodes at once.
+const TEXT_WINDOW: usize = 8192;
+
+/// Appends UTF-8 text to `text` until the peer closes its writing end or sends a NUL.
+///
+/// This gives the text that Java's `InputStreamReader` read from the stream of the socket:
+/// a failure only counts if nothing arrived since the last window, and the byte 0xFF,
+/// which is never part of UTF-8, ends a window or, at its start, the text.
+pub fn read_text(fd: RawFd, deadline: i64, text: &mut String) -> Result<(), SocketError> {
+    const END: u8 = 0xff;
+    check_read_fd(fd)?;
+    let mut reader = ByteReader {
+        fd,
+        deadline,
+        buffer: [0; TEXT_WINDOW],
+        position: 0,
+        length: 0,
+    };
+    let mut window = Vec::new();
+    loop {
+        let known = window.len();
+        while window.len() < TEXT_WINDOW {
+            match reader.next() {
+                Ok(Some(byte)) if byte != END => window.push(byte),
+                Err(error) if window.len() == known => return Err(error),
+                _ => break,
+            }
+        }
+        let is_end = window.len() == known;
+        let decoded = decode(&mut window, is_end);
+        if let Some((before, _)) = decoded.split_once('\0') {
+            text.push_str(before);
+            return Ok(());
+        }
+        text.push_str(&decoded);
+        // After an incomplete character, Java reads once more.
+        if is_end && known == 0 {
+            return Ok(());
+        }
+    }
+}
+
+/// Takes the text from `bytes`. Unless this is the end, an incomplete character stays.
+fn decode(bytes: &mut Vec<u8>, is_end: bool) -> String {
+    let incomplete = match bytes.utf8_chunks().last() {
+        Some(chunk) if !is_end => match std::str::from_utf8(chunk.invalid()) {
+            Err(error) if error.error_len().is_none() => chunk.invalid().len(),
+            _ => 0,
+        },
+        _ => 0,
+    };
+    let rest = bytes.split_off(bytes.len() - incomplete);
+    let text = String::from_utf8_lossy(bytes).into_owned();
+    *bytes = rest;
+    text
+}
+
 /// Sends all of `data`. A closed peer is reported as `EPIPE`, not `SIGPIPE`.
 pub fn send(fd: RawFd, data: &[u8], deadline: i64) -> Result<(), SocketError> {
     check_send_fd(fd)?;
@@ -430,6 +527,41 @@ mod tests {
         assert_eq!((filled, &buffer), (5, b"hello\x07\x07\x07"));
         read(reader.as_raw_fd(), &mut buffer, 0, &mut filled).unwrap();
         assert_eq!(filled, 0);
+    }
+
+    #[test]
+    fn text_ends_as_in_java() {
+        let long = [vec![b'a'; TEXT_WINDOW - 1], "😀".into()].concat();
+        let long_text = String::from_utf8(long.clone()).unwrap();
+        for (sent, expected) in [
+            (&b""[..], ""),
+            ("نص 😀".as_bytes(), "نص 😀"),
+            (b"a\0b", "a"),
+            (b"a\xe2\x82", "a\u{fffd}"),
+            (b"a\xffb", "ab"),
+            (b"a\xff\xffb", "a"),
+            (b"\xc3\xff\xa9", "é"),
+            (b"\xf4\xff\xff\xffb", "\u{fffd}"),
+            (b"\xf4\xff\xffb", "\u{fffd}b"),
+            (&long, &long_text),
+        ] {
+            let (reader, mut writer) = UnixStream::pair().unwrap();
+            writer.write_all(sent).unwrap();
+            drop(writer);
+            let mut text = String::new();
+            read_text(reader.as_raw_fd(), 0, &mut text).unwrap();
+            assert_eq!(text, expected, "{sent:?}");
+        }
+    }
+
+    #[test]
+    fn text_before_a_timeout_is_kept() {
+        let (reader, mut writer) = UnixStream::pair().unwrap();
+        set_read_timeout(reader.as_raw_fd(), 30).unwrap();
+        writer.write_all(b"ab").unwrap();
+        let mut text = String::new();
+        let (errno, _) = message(read_text(reader.as_raw_fd(), 0, &mut text));
+        assert_eq!((errno, text.as_str()), (libc::EAGAIN, "ab"));
     }
 
     #[test]
