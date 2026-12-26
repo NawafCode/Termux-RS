@@ -40,6 +40,9 @@ public final class NativeProcess extends Process {
     private StringBuilder mStderr;
     private boolean mLogOutput;
 
+    /** Set when the command ended, after which its id can belong to another process. */
+    private boolean mHasEnded;
+
     /** {@code null} while the command runs. */
     @Nullable
     private Integer mExitCode;
@@ -107,6 +110,12 @@ public final class NativeProcess extends Process {
         }
     }
 
+    /** Called before the id of the process is free. */
+    @Keep
+    private synchronized void onEnded() {
+        mHasEnded = true;
+    }
+
     @Keep
     private void onExit(int exitCode) {
         synchronized (this) {
@@ -156,15 +165,24 @@ public final class NativeProcess extends Process {
         return mExitCode;
     }
 
+    /**
+     * Send a signal to the command, unless it ended. Programs that it left behind can keep
+     * {@link #collect} running for longer, while the id of the command belongs to another process.
+     *
+     * @return {@code false} if the command ended before.
+     */
+    public synchronized boolean kill(int signal) throws ErrnoException {
+        if (mHasEnded) return false;
+        Os.kill(mPid, signal);
+        return true;
+    }
+
     @Override
     public void destroy() {
-        synchronized (this) {
-            if (mExitCode != null) return;
-            try {
-                Os.kill(mPid, OsConstants.SIGTERM);
-            } catch (ErrnoException e) {
-                Logger.logWarn(LOG_TAG, "Failed to stop process " + mPid + ": " + e.getMessage());
-            }
+        try {
+            if (!kill(OsConstants.SIGTERM)) return;
+        } catch (ErrnoException e) {
+            Logger.logWarn(LOG_TAG, "Failed to stop process " + mPid + ": " + e.getMessage());
         }
         // A shell only ends after the program it waits for
         closeInput();

@@ -2,7 +2,6 @@ package com.termux.shared.shell.command.runner.app;
 
 import android.content.Context;
 import android.system.ErrnoException;
-import android.system.Os;
 import android.system.OsConstants;
 
 import androidx.annotation.NonNull;
@@ -218,7 +217,8 @@ public final class AppShell {
         int pid = mProcess.getPid();
         try {
             // Send SIGKILL to process
-            Os.kill(pid, OsConstants.SIGKILL);
+            if (!mProcess.kill(OsConstants.SIGKILL))
+                Logger.logDebug(LOG_TAG, "Not sending SIGKILL to \"" + mExecutionCommand.getCommandIdAndLabelLogString() + "\" AppShell since the process with pid " + pid + " has already ended");
         } catch (ErrnoException e) {
             Logger.logWarn(LOG_TAG, "Failed to send SIGKILL to \"" + mExecutionCommand.getCommandIdAndLabelLogString() + "\" AppShell with pid " + pid + ": " + e.getMessage());
         }

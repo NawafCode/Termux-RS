@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.system.Os;
+import android.system.OsConstants;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -17,6 +18,7 @@ import com.termux.app.original.OriginalShellEnvironmentUtils;
 import com.termux.app.original.OriginalTermuxShellUtils;
 import com.termux.shared.errors.Error;
 import com.termux.shared.logger.Logger;
+import com.termux.shared.shell.NativeProcess;
 import com.termux.shared.shell.command.ExecutionCommand;
 import com.termux.shared.shell.command.environment.AndroidShellEnvironment;
 import com.termux.shared.shell.command.environment.ShellEnvironmentUtils;
@@ -261,6 +263,25 @@ public class ShellParityTest {
             assertEquals(processResult ? Integer.valueOf(137) : null, command.resultData.exitCode);
             assertEquals("started\n", command.resultData.stdout.toString());
         }
+    }
+
+    /** The id of a command that ended can belong to another process. */
+    @Test
+    public void onlyRunningCommandsAreKilled() throws Exception {
+        // What the command leaves behind keeps its output open, so the command counts as executing.
+        ExecutionCommand command = command("/system/bin/sh", new String[]{"-c", "echo started; sleep 3 & exit 5"}, null, "/");
+        AtomicInteger results = new AtomicInteger();
+        AppShell shell = AppShell.execute(mContext, command, s -> results.incrementAndGet(), new AndroidShellEnvironment(), null, false);
+        NativeProcess process = (NativeProcess) shell.getProcess();
+        assertEquals(5, process.waitFor());
+        assertTrue(command.isExecuting());
+        assertFalse(new File("/proc/" + command.mPid).exists());
+
+        // Fails with an exception if there is a signal for a process that does not exist
+        assertFalse(process.kill(OsConstants.SIGKILL));
+        shell.killIfExecuting(mContext, true);
+        assertTrue(command.isStateFailed());
+        assertEquals(1, results.get());
     }
 
     @Test

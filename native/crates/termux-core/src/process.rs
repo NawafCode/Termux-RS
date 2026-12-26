@@ -35,6 +35,8 @@ pub enum Stream {
 pub enum Event<'a> {
     /// Complete lines, each with a `\n` at the end.
     Output(Stream, &'a str),
+    /// The command ended. Its id is free for other processes once this is handled.
+    Ended,
     /// The command ended with this code. Programs it started can still write.
     Exit(i32),
 }
@@ -217,6 +219,43 @@ fn wait(pid: i32) -> i32 {
     }
 }
 
+/// A child that has to be waited for, so that it does not stay behind as a zombie.
+struct Running {
+    pid: i32,
+}
+
+impl Running {
+    /// Frees the id of the child, which must have ended, and returns its exit code.
+    fn reap(self) -> i32 {
+        let pid = self.pid;
+        std::mem::forget(self);
+        wait(pid)
+    }
+}
+
+impl Drop for Running {
+    /// Nobody asks for the exit code any more, but the child may still run.
+    fn drop(&mut self) {
+        let pid = self.pid;
+        let _ = std::thread::Builder::new()
+            .name(format!("wait-{pid}"))
+            .spawn(move || wait(pid));
+    }
+}
+
+/// Waits until a child ended, but leaves its id in use.
+fn wait_for_end(pid: i32) {
+    // SAFETY: `siginfo_t` is plain data for which zeros are valid.
+    let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+    let options = libc::WEXITED | libc::WNOWAIT;
+    // SAFETY: `info` is valid for the call.
+    while unsafe { libc::waitid(libc::P_PID, pid as libc::id_t, &mut info, options) } < 0 {
+        if io::Error::last_os_error().kind() != io::ErrorKind::Interrupted {
+            return;
+        }
+    }
+}
+
 /// Splits what a command writes into lines, as `BufferedReader.readLine()` does.
 struct Lines {
     stream: Stream,
@@ -330,6 +369,7 @@ pub fn collect(
     by_line: bool,
     mut report: impl FnMut(Event) -> Option<()>,
 ) -> io::Result<()> {
+    let mut running = Some(Running { pid });
     let mut input = input
         .map(|(pipe, text)| Input::new(pipe, text))
         .transpose()?;
@@ -337,18 +377,21 @@ pub fn collect(
         Lines::new(Stream::Stdout, stdout),
         Lines::new(Stream::Stderr, stderr),
     ];
+    // Closed when the command ended.
     let (exit, exit_writer) = pipe()?;
-    let mut exit = Some(File::from(exit));
+    let mut exit = Some(exit);
     std::thread::Builder::new()
         .name(format!("wait-{pid}"))
         .spawn(move || {
-            let code = wait(pid).to_ne_bytes();
-            let _ = File::from(exit_writer).write_all(&code);
+            wait_for_end(pid);
+            drop(exit_writer);
         })?;
 
     let mut buffer = vec![0; 64 * 1024];
     while exit.is_some() || outputs.iter().any(|output| output.pipe.is_some()) {
-        let fd = |file: Option<&File>| file.map_or(-1, AsRawFd::as_raw_fd);
+        fn fd(file: Option<&impl AsRawFd>) -> RawFd {
+            file.map_or(-1, AsRawFd::as_raw_fd)
+        }
         let poll = |fd, events| libc::pollfd {
             fd,
             events,
@@ -391,12 +434,14 @@ pub fn collect(
             }
         }
         if polled[2].revents != 0 {
-            let mut code = [0; 4];
-            if let Some(mut exit) = exit.take() {
-                exit.read_exact(&mut code)?;
-            }
+            exit = None;
             input = None;
-            if report(Event::Exit(i32::from_ne_bytes(code))).is_none() {
+            // Must be known before the id is free, so that no signal goes to another process.
+            if report(Event::Ended).is_none() {
+                return Ok(());
+            }
+            let code = running.take().map_or(0, Running::reap);
+            if report(Event::Exit(code)).is_none() {
                 return Ok(());
             }
         }
@@ -418,6 +463,7 @@ mod tests {
             match event {
                 Event::Output(Stream::Stdout, text) => stdout += text,
                 Event::Output(Stream::Stderr, text) => stderr += text,
+                Event::Ended => {}
                 Event::Exit(exit) => code = exit,
             }
             Some(())
@@ -442,6 +488,45 @@ mod tests {
             (3, "value\n/\n", "error\n")
         );
         assert_eq!(run("kill -9 $$", None).0, 137);
+    }
+
+    #[test]
+    fn the_id_is_in_use_until_the_end_is_reported() {
+        // What the command leaves behind keeps the output open after its end.
+        let args = ["/bin/sh", "-c", "sleep 0.3 & exit 5"].map(str::to_owned);
+        let process = spawn(&args, &[], "/").unwrap();
+        let pid = process.pid;
+        // SAFETY: signal 0 only checks whether the process exists.
+        let exists = || unsafe { libc::kill(pid, 0) } == 0;
+        let mut events = Vec::new();
+        collect(pid, None, process.stdout, process.stderr, false, |event| {
+            events.push(match event {
+                Event::Output(..) => ("output", exists()),
+                Event::Ended => ("ended", exists()),
+                Event::Exit(code) => {
+                    assert_eq!(code, 5);
+                    ("exit", exists())
+                }
+            });
+            Some(())
+        })
+        .unwrap();
+        assert_eq!(events, [("ended", true), ("exit", false)]);
+    }
+
+    #[test]
+    fn a_command_is_waited_for_if_nobody_listens() {
+        let args = ["/bin/sh", "-c", "echo a; sleep 0.1"].map(str::to_owned);
+        let process = spawn(&args, &[], "/").unwrap();
+        let pid = process.pid;
+        collect(pid, None, process.stdout, process.stderr, false, |_| None).unwrap();
+        // SAFETY: signal 0 only checks whether the process exists.
+        let exists = || unsafe { libc::kill(pid, 0) } == 0;
+        let start = std::time::Instant::now();
+        while exists() {
+            assert!(start.elapsed().as_secs() < 10, "still a zombie");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
     }
 
     #[test]

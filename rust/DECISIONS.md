@@ -116,6 +116,9 @@ its output with a single loop. `NativeProcess` gives it to Java as a `Process`.
 - `killIfExecuting()` was ported as it was: it marked the command as failed first,
   so it never found one to kill. Fixed afterwards in its own commit. Like
   `kill()`, it ends the command itself and not the programs that it started.
+- The id of a command is only freed after Java knows that the command ended, so a
+  signal never goes to another process that got the same id. What a command leaves
+  behind can keep it in the state "executing" for long after its end.
 
 ## ADR-012: Rust unpacks the packages and moves the text of the am socket
 Status: accepted (2026-12-26)
