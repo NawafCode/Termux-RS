@@ -8,12 +8,14 @@ import android.provider.OpenableColumns;
 import android.util.Patterns;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.termux.R;
 import com.termux.shared.android.PackageUtils;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.data.IntentUtils;
+import com.termux.shared.file.FileUtils;
 import com.termux.shared.net.uri.UriUtils;
 import com.termux.shared.interact.MessageDialogUtils;
 import com.termux.shared.net.uri.UriScheme;
@@ -159,8 +161,17 @@ public class FileReceiverActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Get the file that is saved under a name, {@code null} if it would not be directly in
+     * {@link #TERMUX_RECEIVEDIR}. Other apps suggest the name.
+     */
+    @Nullable
+    static File getReceivedFile(@NonNull String fileName) {
+        return fileName.contains("/") ? null : new File(TERMUX_RECEIVEDIR, fileName);
+    }
+
     void promptNameAndSave(final InputStream in, final String attachmentFileName) {
-        TextInputDialogUtils.textInput(this, R.string.title_file_received, attachmentFileName,
+        TextInputDialogUtils.textInput(this, R.string.title_file_received, FileUtils.getFileBasename(attachmentFileName),
             R.string.action_file_received_edit, text -> {
                 File outFile = saveStreamWithName(in, text);
                 if (outFile == null) return;
@@ -206,13 +217,18 @@ public class FileReceiverActivity extends AppCompatActivity {
             return null;
         }
 
+        final File outFile = getReceivedFile(attachmentFileName);
+        if (outFile == null) {
+            showErrorDialogAndQuit(getString(R.string.error_file_received_name_has_slash));
+            return null;
+        }
+
         if (!receiveDir.isDirectory() && !receiveDir.mkdirs()) {
             showErrorDialogAndQuit("Cannot create directory: " + receiveDir.getAbsolutePath());
             return null;
         }
 
         try {
-            final File outFile = new File(receiveDir, attachmentFileName);
             try (FileOutputStream f = new FileOutputStream(outFile)) {
                 byte[] buffer = new byte[4096];
                 int readBytes;

@@ -210,6 +210,6 @@ Decision: port only the reader of `getprop`, whose output reports use.
   copy up to 1 MB through JNI to save one `substring()`.
 - `FileReceiverActivity` reads streams of a `ContentResolver`, and recognizes
   addresses with `Patterns.WEB_URL` of Android, which changes with its version.
-- `FileReceiverActivity` still accepts `/` and `..` in the name of a received file,
-  so another app can suggest a name outside of `~/downloads`. The user sees the
-  name and must confirm it. This error is from the original.
+- `FileReceiverActivity` suggests only the last part of a name that another app
+  gives, and does not save under a name with `/`. The original saved such a file
+  outside of `~/downloads`.
