@@ -367,4 +367,38 @@ final class JNI {
     /** Destroys the GPU renderer and stops its GL thread. Idempotent. */
     public static native void rendererDestroy(long renderer);
 
+    /*
+     * Decisions of the terminal view (see native/crates/termux-jni/src/view.rs), used by
+     * {@link TerminalViewLogic}.
+     */
+
+    static native int viewSoftKey(int codePoint);
+
+    static native int viewTerminalCodePoint(int eventSource, int codePoint, boolean controlDown);
+
+    static native int viewKeyModifiers(int metaState, boolean controlDown, boolean leftAltDown, boolean shiftDown);
+
+    static native int viewCharacterMetaState(int metaState, boolean shiftDown, boolean fnDown);
+
+    static native int viewGridColumns(int viewWidth, float fontWidth);
+
+    static native int viewGridRows(int viewHeight, int lineSpacing, int lineSpacingAndAscent);
+
+    static native int viewRestoredTopRow(long emulator);
+
+    static native int viewScroll(long emulator, int topRow, int rowsDown);
+
+    static native long viewScreenUpdated(long emulator, int topRow, boolean selecting, boolean skipScrolling, int[] movedRows);
+
+    static native void viewCellAt(long emulator, boolean bidiEnabled, int topRow, float x, float y, float fontWidth, int lineSpacing, int lineSpacingAndAscent, int[] cell);
+
+    static native int viewSelectionX(long emulator, boolean bidiEnabled, int column, int row, boolean end, float fontWidth);
+
+    static native int viewSelectionColumn(long emulator, boolean bidiEnabled, float x, int row, boolean end, int previous, float fontWidth);
+
+    static native boolean viewIsRtlAt(long emulator, int column, int row);
+
+    static native void viewWordAt(long emulator, int column, int row, int[] columns);
+
+    static native void viewDragSelection(long emulator, boolean bidiEnabled, boolean end, int x, int y, float fontWidth, int lineSpacing, int lineSpacingAndAscent, int[] selection);
 }

@@ -29,3 +29,6 @@ pub mod service_logic;
 /// Texts around shell commands: variables, interpreters and results.
 #[path = "../../../../rust/shell-text-rs/src/port.rs"]
 pub mod shell_text;
+/// Decisions of the terminal view: keys, size and scrolling.
+#[path = "../../../../rust/view-logic-rs/src/port.rs"]
+pub mod view_logic;

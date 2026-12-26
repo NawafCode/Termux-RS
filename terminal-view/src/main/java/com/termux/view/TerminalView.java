@@ -42,12 +42,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import com.termux.terminal.KeyHandler;
-import com.termux.terminal.TerminalBuffer;
 import com.termux.terminal.TerminalEmulator;
 import com.termux.terminal.TerminalGpuRenderer;
-import com.termux.terminal.TerminalRow;
 import com.termux.terminal.TerminalSession;
-import com.termux.terminal.WcWidth;
+import com.termux.terminal.TerminalViewLogic;
 import com.termux.view.textselection.TextSelectionCursorController;
 
 /** View displaying and interacting with a {@link TerminalSession}. */
@@ -107,6 +105,8 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
 
     /** The top row of text to display. Ranges from -activeTranscriptRows to 0. */
     int mTopRow;
+    /** Receives how many rows new output moved the text. */
+    private final int[] mMovedRows = new int[1];
     int[] mDefaultSelectors = new int[]{-1,-1,-1,-1};
 
     float mScaleFactor = 1.f;
@@ -628,37 +628,9 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
                     if (mClient.readShiftKey())
                         codePoint = Character.toUpperCase(codePoint);
 
-                    boolean ctrlHeld = false;
-                    if (codePoint <= 31 && codePoint != 27) {
-                        if (codePoint == '\n') {
-                            // The AOSP keyboard and descendants seems to send \n as text when the enter key is pressed,
-                            // instead of a key event like most other keyboard apps. A terminal expects \r for the enter
-                            // key (although when icrnl is enabled this doesn't make a difference - run 'stty -icrnl' to
-                            // check the behaviour).
-                            codePoint = '\r';
-                        }
-
-                        // E.g. penti keyboard for ctrl input.
-                        ctrlHeld = true;
-                        switch (codePoint) {
-                            case 31:
-                                codePoint = '_';
-                                break;
-                            case 30:
-                                codePoint = '^';
-                                break;
-                            case 29:
-                                codePoint = ']';
-                                break;
-                            case 28:
-                                codePoint = '\\';
-                                break;
-                            default:
-                                codePoint += 96;
-                                break;
-                        }
-                    }
-
+                    int key = TerminalViewLogic.softKey(codePoint);
+                    boolean ctrlHeld = (key & TerminalViewLogic.SOFT_KEY_CONTROL) != 0;
+                    codePoint = key & ~TerminalViewLogic.SOFT_KEY_CONTROL;
                     inputCodePoint(KEY_EVENT_SOURCE_SOFT_KEYBOARD, codePoint, ctrlHeld, false);
                 }
             }
@@ -688,42 +660,14 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
     public void onScreenUpdated(boolean skipScrolling) {
         if (mEmulator == null) return;
 
-        int rowsInHistory = mEmulator.getScreen().getActiveTranscriptRows();
-        if (mTopRow < -rowsInHistory) setTopRow(-rowsInHistory);
-
-        if (isSelectingText() || mEmulator.isAutoScrollDisabled()) {
-            // Do not scroll when selecting text.
-            int rowShift = mEmulator.getScrollCounter();
-            if (-mTopRow + rowShift > rowsInHistory) {
-                // .. unless we're hitting the end of history transcript, in which
-                // case we abort text selection and scroll to end.
-                if (isSelectingText())
-                    stopTextSelectionMode();
-
-                if (mEmulator.isAutoScrollDisabled()) {
-                    setTopRow(-rowsInHistory);
-                    skipScrolling = true;
-                }
-            } else {
-                skipScrolling = true;
-                setTopRow(mTopRow - rowShift);
-                decrementYTextSelectionCursors(rowShift);
-            }
+        long update = TerminalViewLogic.screenUpdated(mEmulator, mTopRow, isSelectingText(), skipScrolling, mMovedRows);
+        setTopRow((int) (update >> TerminalViewLogic.UPDATE_ROW_SHIFT));
+        if ((update & TerminalViewLogic.UPDATE_STOP_SELECTION) != 0) stopTextSelectionMode();
+        if ((update & TerminalViewLogic.UPDATE_MOVE_SELECTION) != 0) decrementYTextSelectionCursors(mMovedRows[0]);
+        if ((update & TerminalViewLogic.UPDATE_SHOW_SCROLL_BAR) != 0) {
+            awakenScrollBars();
+            flashGpuScrollbar();
         }
-
-        if (!skipScrolling && mTopRow != 0) {
-            // Scroll down if not already there.
-            if (mTopRow < -3) {
-                // Awaken scroll bars only if scrolling a noticeable amount
-                // - we do not want visible scroll bars during normal typing
-                // of one row at a time.
-                awakenScrollBars();
-                flashGpuScrollbar();
-            }
-            setTopRow(0);
-        }
-
-        mEmulator.clearScrollCounter();
 
         scheduleVsyncInvalidate();
         if (mAccessibilityEnabled) setContentDescription(getText());
@@ -810,15 +754,12 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
      * @return Array with the column and row.
      */
     public int[] getColumnAndRow(MotionEvent event, boolean relativeToScroll) {
-        int column = (int) (event.getX() / getEffectiveFontWidth());
-        int row = (int) ((event.getY() - getEffectiveFontLineSpacingAndAscent()) / getEffectiveFontLineSpacing());
-        TerminalTextLayout layout = getTextLayout(row + mTopRow);
-        if (layout != null) column = layout.logicalColumn(column);
-        if (mEmulator != null) column = Math.max(0, Math.min(mEmulator.mColumns - 1, column));
+        int[] cell = TerminalViewLogic.cellAt(mEmulator, mBidiEnabled, mTopRow, event.getX(), event.getY(),
+            getEffectiveFontWidth(), getEffectiveFontLineSpacing(), getEffectiveFontLineSpacingAndAscent());
         if (relativeToScroll) {
-            row += mTopRow;
+            cell[1] += mTopRow;
         }
-        return new int[] { column, row };
+        return cell;
     }
 
     /** Send a single mouse event code to the terminal. */
@@ -842,8 +783,9 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
     /** Perform a scroll, either from dragging the screen or by scrolling a mouse wheel. */
     void doScroll(MotionEvent event, int rowsDown) {
         if (rowsDown == 0) return;
-        if (!mEmulator.isMouseTrackingActive() && !mEmulator.isAlternateBufferActive()) {
-            setTopRow(Math.min(0, Math.max(-mEmulator.getScreen().getActiveTranscriptRows(), mTopRow + rowsDown)));
+        int result = TerminalViewLogic.scroll(mEmulator, mTopRow, rowsDown);
+        if (result <= 0) {
+            setTopRow(result);
             flashGpuScrollbar();
             if (isGpuRendererActive() || !awakenScrollBars()) invalidate();
             return;
@@ -851,9 +793,9 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
         boolean up = rowsDown < 0;
         int amount = Math.abs(rowsDown);
         for (int i = 0; i < amount; i++) {
-            if (mEmulator.isMouseTrackingActive()) {
+            if (result == TerminalViewLogic.SCROLL_WITH_WHEEL) {
                 sendMouseEventCode(event, up ? TerminalEmulator.MOUSE_WHEELUP_BUTTON : TerminalEmulator.MOUSE_WHEELDOWN_BUTTON, true);
-            } else if (mEmulator.isAlternateBufferActive()) {
+            } else {
                 // Send up and down key events for scrolling, which is what some terminals do to make scroll work in
                 // e.g. less, which shifts to the alt screen without mouse handling.
                 handleKeyCode(up ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN, 0);
@@ -1063,31 +1005,15 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
         final boolean controlDown = event.isCtrlPressed() || mClient.readControlKey();
         final boolean leftAltDown = (metaState & KeyEvent.META_ALT_LEFT_ON) != 0 || mClient.readAltKey();
         final boolean shiftDown = event.isShiftPressed() || mClient.readShiftKey();
-        final boolean rightAltDownFromEvent = (metaState & KeyEvent.META_ALT_RIGHT_ON) != 0;
 
-        int keyMod = 0;
-        if (controlDown) keyMod |= KeyHandler.KEYMOD_CTRL;
-        if (event.isAltPressed() || leftAltDown) keyMod |= KeyHandler.KEYMOD_ALT;
-        if (shiftDown) keyMod |= KeyHandler.KEYMOD_SHIFT;
-        if (event.isNumLockOn()) keyMod |= KeyHandler.KEYMOD_NUM_LOCK;
+        int keyMod = TerminalViewLogic.keyModifiers(metaState, controlDown, leftAltDown, shiftDown);
         // https://github.com/termux/termux-app/issues/731
         if (!event.isFunctionPressed() && handleKeyCode(keyCode, keyMod)) {
             if (TERMINAL_VIEW_KEY_LOGGING_ENABLED) mClient.logInfo(LOG_TAG, "handleKeyCode() took key event");
             return true;
         }
 
-        // Clear Ctrl since we handle that ourselves:
-        int bitsToClear = KeyEvent.META_CTRL_MASK;
-        if (rightAltDownFromEvent) {
-            // Let right Alt/Alt Gr be used to compose characters.
-        } else {
-            // Use left alt to send to terminal (e.g. Left Alt+B to jump back a word), so remove:
-            bitsToClear |= KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
-        }
-        int effectiveMetaState = event.getMetaState() & ~bitsToClear;
-
-        if (shiftDown) effectiveMetaState |= KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
-        if (mClient.readFnKey()) effectiveMetaState |= KeyEvent.META_FUNCTION_ON;
+        int effectiveMetaState = TerminalViewLogic.characterMetaState(metaState, shiftDown, mClient.readFnKey());
 
         int result = event.getUnicodeChar(effectiveMetaState);
         if (TERMINAL_VIEW_KEY_LOGGING_ENABLED)
@@ -1133,49 +1059,8 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
 
         if (mClient.onCodePoint(codePoint, controlDown, mTermSession)) return;
 
-        if (controlDown) {
-            if (codePoint >= 'a' && codePoint <= 'z') {
-                codePoint = codePoint - 'a' + 1;
-            } else if (codePoint >= 'A' && codePoint <= 'Z') {
-                codePoint = codePoint - 'A' + 1;
-            } else if (codePoint == ' ' || codePoint == '2') {
-                codePoint = 0;
-            } else if (codePoint == '[' || codePoint == '3') {
-                codePoint = 27; // ^[ (Esc)
-            } else if (codePoint == '\\' || codePoint == '4') {
-                codePoint = 28;
-            } else if (codePoint == ']' || codePoint == '5') {
-                codePoint = 29;
-            } else if (codePoint == '^' || codePoint == '6') {
-                codePoint = 30; // control-^
-            } else if (codePoint == '_' || codePoint == '7' || codePoint == '/') {
-                // "Ctrl-/ sends 0x1f which is equivalent of Ctrl-_ since the days of VT102"
-                // - http://apple.stackexchange.com/questions/24261/how-do-i-send-c-that-is-control-slash-to-the-terminal
-                codePoint = 31;
-            } else if (codePoint == '8') {
-                codePoint = 127; // DEL
-            }
-        }
-
+        codePoint = TerminalViewLogic.terminalCodePoint(eventSource, codePoint, controlDown);
         if (codePoint > -1) {
-            // If not virtual or soft keyboard.
-            if (eventSource > KEY_EVENT_SOURCE_SOFT_KEYBOARD) {
-                // Work around bluetooth keyboards sending funny unicode characters instead
-                // of the more normal ones from ASCII that terminal programs expect - the
-                // desire to input the original characters should be low.
-                switch (codePoint) {
-                    case 0x02DC: // SMALL TILDE.
-                        codePoint = 0x007E; // TILDE (~).
-                        break;
-                    case 0x02CB: // MODIFIER LETTER GRAVE ACCENT.
-                        codePoint = 0x0060; // GRAVE ACCENT (`).
-                        break;
-                    case 0x02C6: // MODIFIER LETTER CIRCUMFLEX ACCENT.
-                        codePoint = 0x005E; // CIRCUMFLEX ACCENT (^).
-                        break;
-                }
-            }
-
             // If left alt, send escape before the code point to make e.g. Alt+B and Alt+F work in readline:
             mTermSession.writeCodePoint(altDown, codePoint);
         }
@@ -1263,8 +1148,8 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
         float fontWidth = getEffectiveFontWidth();
         int lineSpacing = getEffectiveFontLineSpacing();
         int lineSpacingAndAscent = getEffectiveFontLineSpacingAndAscent();
-        int newColumns = Math.max(4, (int) (viewWidth / fontWidth));
-        int newRows = Math.max(4, (viewHeight - lineSpacingAndAscent) / lineSpacing);
+        int newColumns = TerminalViewLogic.gridColumns(viewWidth, fontWidth);
+        int newRows = TerminalViewLogic.gridRows(viewHeight, lineSpacing, lineSpacingAndAscent);
 
         if (mEmulator == null || (newColumns != mEmulator.mColumns || newRows != mEmulator.mRows)) {
             mTermSession.updateSize(newColumns, newRows, (int) fontWidth, lineSpacing);
@@ -1278,14 +1163,7 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
             // Restore cached top row value if session/emulator was switched back from a
             // different session or after activity restart. The top row value also needs to be
             // maintained after opening/closing soft keyboard.
-            int topRow = 0;
-            if (mEmulator != null) {
-                int rowsInHistory = mEmulator.getScreen().getActiveTranscriptRows();
-                int cachedTopRow = mEmulator.getTopRow();
-                if (cachedTopRow >= -rowsInHistory) {
-                    topRow = cachedTopRow;
-                }
-            }
+            int topRow = mEmulator == null ? 0 : TerminalViewLogic.restoredTopRow(mEmulator);
             setTopRow(topRow);
 
             ensureGpuRenderer();
@@ -1332,40 +1210,29 @@ public final class TerminalView extends SurfaceView implements SurfaceHolder.Cal
         invalidate();
     }
 
-    private TerminalTextLayout getTextLayout(int row) {
-        if (!mBidiEnabled || mEmulator == null || mEmulator.isClosed()) return null;
-        TerminalBuffer screen = mEmulator.getScreen();
-        if (row < -screen.getActiveTranscriptRows() || row >= mEmulator.mRows) return null;
-        return TerminalTextLayout.forRow(screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row)), mEmulator.mColumns);
-    }
-
     public int getSelectionPointX(int column, int row, boolean end) {
-        TerminalTextLayout layout = getTextLayout(row);
-        int edge = layout == null ? column + (end ? 1 : 0) : layout.selectionEdge(column, end);
-        if (layout == null && mEmulator != null && !mEmulator.isClosed()) {
-            TerminalBuffer screen = mEmulator.getScreen();
-            if (row >= -screen.getActiveTranscriptRows() && row < mEmulator.mRows) {
-                column = Math.max(0, Math.min(mEmulator.mColumns - 1, column));
-                TerminalRow line = screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row));
-                int index = line.findStartOfColumn(column);
-                if (column > 0 && line.findStartOfColumn(column - 1) == index) column--;
-                int charWidth = index < line.getSpaceUsed() ? WcWidth.width(line.mText, index) : 1;
-                edge = column + (end ? charWidth : 0);
-            }
-        }
-        return Math.round(edge * getEffectiveFontWidth());
+        return TerminalViewLogic.selectionX(mEmulator, mBidiEnabled, column, row, end, getEffectiveFontWidth());
     }
 
     public int getSelectionColumn(float x, int row, boolean end, int previous) {
-        TerminalTextLayout layout = getTextLayout(row);
-        float fontWidth = getEffectiveFontWidth();
-        return layout == null ? Math.round(x / fontWidth) - (end ? 1 : 0)
-            : layout.selectionColumn(x / fontWidth, end, previous);
+        return TerminalViewLogic.selectionColumn(mEmulator, mBidiEnabled, x, row, end, previous, getEffectiveFontWidth());
     }
 
     public boolean isRtlAt(int column, int row) {
-        TerminalTextLayout layout = getTextLayout(row);
-        return layout != null && layout.isRtlAt(column);
+        return mBidiEnabled && TerminalViewLogic.isRtlAt(mEmulator, column, row);
+    }
+
+    /**
+     * Moves one end of the selection to a point in this view, and scrolls at the first and last row.
+     *
+     * @param selection The start column and row and the end column and row.
+     */
+    public void dragSelection(boolean end, int x, int y, int[] selection) {
+        int[] moved = {selection[0], selection[1], selection[2], selection[3], mTopRow};
+        TerminalViewLogic.dragSelection(mEmulator, mBidiEnabled, end, x, y,
+            getEffectiveFontWidth(), getEffectiveFontLineSpacing(), getEffectiveFontLineSpacingAndAscent(), moved);
+        System.arraycopy(moved, 0, selection, 0, 4);
+        setTopRow(moved[4]);
     }
 
     public int getCursorY(float y) {

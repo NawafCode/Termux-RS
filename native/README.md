@@ -36,6 +36,9 @@ thin layer over the Rust core.
 * **Commands** (`process.rs`): starts the commands of `AppShell` and reads their
   output. `ShellParityTest` compares it with the Java original.
 
+* **Terminal view** (`selection.rs` in `termux-render`, `view_logic` in
+  `termux-app`): what touches, keys and scrolling do. `TerminalView` keeps the
+  calls to Android.
 * **Bootstrap** (`bootstrap.rs` in `termux-app`): unpacks the archive that
   `libtermux-bootstrap.so` holds, without a copy in the Java heap.
   `BootstrapParityTest` compares it with the Java original.

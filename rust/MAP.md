@@ -11,7 +11,7 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 | 1 | Local sockets and bootstrap: no C or C++ left | done 2026-12-26 |
 | 2 | Pure logic with rust-anything | done 2026-12-26, see [Phase 2](#phase-2) |
 | 3 | App logic and services (`termux-app` crate) | done 2026-12-26, see [Phase 3](#phase-3) |
-| 4 | UI prototype with Slint, then a go/no-go decision | prototype done 2026-12-26, see ADR-014 for the open decision |
+| 4 | UI prototype with Slint, then a go/no-go decision | done 2026-12-26: no, Android views stay, see ADR-014 |
 | 5 | UI port behind a switch | open |
 | 6 | Cut-over and removal of unused Java | open |
 
@@ -62,6 +62,20 @@ Android keeps the preferences: the Java classes read and write
 `SharedPreferences` directly. The generic `BiMap` helpers of `SharedProperties`
 also stay, for apps that use the library.
 
+## Phase 5
+
+| Step | Content | State |
+|---|---|---|
+| 1 | `TerminalView`: input, scrolling, selection | done 2026-12-26 |
+| 2 | `ExtraKeysView`, session drawer, menus | open |
+| 3 | Settings, help, reports, receiving files | open |
+| 4 | Arabic translation, night themes, full screen, DeX | open |
+
+| Java | Crate | Module |
+|---|---|---|
+| `TerminalView` (keys, size, scrolling) | `view-logic-rs` | `view_logic` in `termux_app` |
+| `TerminalView`, `TextSelectionCursorController` (touches, selection) | none, see ADR-015 | `selection` in `termux_render` |
+
 ## Contracts that must not change
 
 - Component names, permissions and `sharedUserId` in `app/src/main/AndroidManifest.xml`.
@@ -93,5 +107,6 @@ files and their Java original (`app/src/androidTest/java/com/termux/app/original
 on equal directories, and compares errors and files.
 `ShellParityTest` does the same for commands and their result files,
 `BootstrapParityTest` for the packages, `SocketTextParityTest` for sockets and
-`DocumentsParityTest` for the files that other apps see. `workload/UrlWorkload.java` is the workload
+`DocumentsParityTest` for the files that other apps see. `ViewLogicParityTest` in
+`terminal-view` compares touches, selection and scrolling. `workload/UrlWorkload.java` is the workload
 used with `rust-anything go`.
