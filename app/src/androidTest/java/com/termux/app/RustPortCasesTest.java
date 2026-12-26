@@ -5,9 +5,12 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import android.os.Build;
+
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.termux.shared.android.AndroidUtils;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.file.FileUtils;
 import com.termux.shared.file.filesystem.FilePermission;
@@ -27,6 +30,7 @@ import com.termux.shared.shell.command.environment.ShellEnvironmentUtils;
 import com.termux.terminal.KeyHandler;
 import com.termux.terminal.TerminalViewLogic;
 
+import org.apache.commons.io.IOUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -36,6 +40,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -45,6 +50,8 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Replays what the replaced Java code answered on Android, as recorded by
@@ -382,6 +389,31 @@ public class RustPortCasesTest {
                     throw new AssertionError(function);
             }
         });
+    }
+
+    @Test
+    public void systemProperties() throws Exception {
+        replay("system-properties-rs", (function, arguments) ->
+            new JSONArray(AppJni.systemProperties(arguments.getString(0))));
+
+        // What getprop prints on this device, against the regular expression used before
+        String output;
+        try (InputStream stream = Runtime.getRuntime().exec("/system/bin/getprop").getInputStream()) {
+            output = IOUtils.toString(stream, StandardCharsets.UTF_8);
+        }
+        List<String> expected = new ArrayList<>();
+        Pattern pattern = Pattern.compile("^\\[([^]]+)]: \\[(.+)]$");
+        for (String line : output.split("\n")) {
+            Matcher matcher = pattern.matcher(line);
+            if (matcher.matches()) {
+                expected.add(matcher.group(1));
+                expected.add(matcher.group(2));
+            }
+        }
+        assertTrue(expected.size() > 100);
+        assertEquals(expected, Arrays.asList(AppJni.systemProperties(output)));
+        assertEquals(String.valueOf(Build.VERSION.SDK_INT),
+            AndroidUtils.getSystemProperties().getProperty("ro.build.version.sdk"));
     }
 
     private static String optString(JSONArray arguments, int index) throws Exception {

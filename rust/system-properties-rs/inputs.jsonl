@@ -1,0 +1,564 @@
+{"fn": "parse", "args": [""]}
+{"fn": "parse", "args": ["\n"]}
+{"fn": "parse", "args": ["[a]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\n"]}
+{"fn": "parse", "args": ["[a]: [b]\r\n[c]: [d]\r[e]: [f]"]}
+{"fn": "parse", "args": ["[a]: []"]}
+{"fn": "parse", "args": ["[]: [b]"]}
+{"fn": "parse", "args": ["[a]:[b]"]}
+{"fn": "parse", "args": ["[a]: [b] "]}
+{"fn": "parse", "args": [" [a]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]]"]}
+{"fn": "parse", "args": ["[a]: [[b]"]}
+{"fn": "parse", "args": ["[a]]: [b]"]}
+{"fn": "parse", "args": ["[a[b]: [c]"]}
+{"fn": "parse", "args": ["[a]: [b]: [c]"]}
+{"fn": "parse", "args": ["[a]: ]"]}
+{"fn": "parse", "args": ["[a]: ["]}
+{"fn": "parse", "args": ["[a]: []]"]}
+{"fn": "parse", "args": ["[a]: [ ]"]}
+{"fn": "parse", "args": ["[persist.sys.boot.reason.history]: [reboot,1700000000\nreboot,1700000001]\n[ro.debuggable]: [1]\n"]}
+{"fn": "parse", "args": ["[ro.build.version.security_patch]: [2025-01-05]\n[ro.boot.qemu]: [1]\n[ro.debuggable]: [0]\n[ro.debuggable]: [1]"]}
+{"fn": "parse", "args": ["[اسم]: [قيمة]"]}
+{"fn": "parse", "args": ["[a]: [😀]"]}
+{"fn": "parse", "args": ["[😀]: [x]"]}
+{"fn": "parse", "args": ["[a]: [b\td]"]}
+{"fn": "parse", "args": ["[a\t]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\t"]}
+{"fn": "parse", "args": ["[a]: [\t]"]}
+{"fn": "parse", "args": ["[a]: [b\u000bd]"]}
+{"fn": "parse", "args": ["[a\u000b]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\u000b"]}
+{"fn": "parse", "args": ["[a]: [\u000b]"]}
+{"fn": "parse", "args": ["[a]: [b\fd]"]}
+{"fn": "parse", "args": ["[a\f]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\f"]}
+{"fn": "parse", "args": ["[a]: [\f]"]}
+{"fn": "parse", "args": ["[a]: [bd]"]}
+{"fn": "parse", "args": ["[a]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]"]}
+{"fn": "parse", "args": ["[a]: []"]}
+{"fn": "parse", "args": ["[a]: [b d]"]}
+{"fn": "parse", "args": ["[a ]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b] "]}
+{"fn": "parse", "args": ["[a]: [ ]"]}
+{"fn": "parse", "args": ["[a]: [b d]"]}
+{"fn": "parse", "args": ["[a ]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b] "]}
+{"fn": "parse", "args": ["[a]: [ ]"]}
+{"fn": "parse", "args": ["[a]: [b d]"]}
+{"fn": "parse", "args": ["[a ]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b] "]}
+{"fn": "parse", "args": ["[a]: [ ]"]}
+{"fn": "parse", "args": ["[a]: [b\u0000d]"]}
+{"fn": "parse", "args": ["[a\u0000]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\u0000"]}
+{"fn": "parse", "args": ["[a]: [\u0000]"]}
+{"fn": "parse", "args": ["[a]: [b\u001cd]"]}
+{"fn": "parse", "args": ["[a\u001c]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\u001c"]}
+{"fn": "parse", "args": ["[a]: [\u001c]"]}
+{"fn": "parse", "args": ["[a]: [b\u001ed]"]}
+{"fn": "parse", "args": ["[a\u001e]: [b]"]}
+{"fn": "parse", "args": ["[a]: [b]\u001e"]}
+{"fn": "parse", "args": ["[a]: [\u001e]"]}
+{"fn": "parse", "args": ["a b  é[\r]: [é[: ]b\r]: [\n]\f]: ["]}
+{"fn": "parse", "args": [" ]: [\n"]}
+{"fn": "parse", "args": [": \n: ]: \f\f\r: : ["]}
+{"fn": "parse", "args": ["]: []: [: "]}
+{"fn": "parse", "args": ["ab]: [éé]: [: "]}
+{"fn": "parse", "args": ["\na[b\n: : a]"]}
+{"fn": "parse", "args": ["a\f\f[\fé b]aba\r"]}
+{"fn": "parse", "args": [": \r\r : [a[ b\n["]}
+{"fn": "parse", "args": ["b\n\f[\r[ : \f]: []]: [\rbb"]}
+{"fn": "parse", "args": ["a\r]\f ba[\n]]: [b\fb: ba "]}
+{"fn": "parse", "args": ["]aéba: ]é:   a\r:  []\f\n"]}
+{"fn": "parse", "args": ["]: [ \fb"]}
+{"fn": "parse", "args": ["\ré\n: [é[\rb]: [: "]}
+{"fn": "parse", "args": [": é\n]: \nb: [\na: \r\f: \r\r  b"]}
+{"fn": "parse", "args": ["aa\r\n: ]\n: é\rb: ]\ra"]}
+{"fn": "parse", "args": ["b]b \fé[ab éa\ra  ab"]}
+{"fn": "parse", "args": ["\f[\rabéa"]}
+{"fn": "parse", "args": ["aéébbaéb \nb:  \rbb"]}
+{"fn": "parse", "args": [": : ]: [b\ra ] é \n: \f\fé\n"]}
+{"fn": "parse", "args": ["\féa []: [: \f\r\fé"]}
+{"fn": "parse", "args": ["]: [é: é [\r]: ["]}
+{"fn": "parse", "args": ["[: ]b: \r]: ["]}
+{"fn": "parse", "args": ["\n\rb\n"]}
+{"fn": "parse", "args": ["]\f]: []: [ b[b\na\n] b[\fa]a"]}
+{"fn": "parse", "args": ["b\fab: \n\n\féb\r: : \f\n\f\r]: ["]}
+{"fn": "parse", "args": ["\f]bé[\n]"]}
+{"fn": "parse", "args": ["\f\f: bé\f\n\n\n]: [\ra"]}
+{"fn": "parse", "args": [" \n\n: \f\fa a\ra\n[ba\ra: "]}
+{"fn": "parse", "args": ["[]é\f\r]: [a[: \n[\ra]: [\r["]}
+{"fn": "parse", "args": ["\ra:  aa\r\f\r"]}
+{"fn": "parse", "args": [" ][: aa b\fa [\rbbé \f: ["]}
+{"fn": "parse", "args": ["a\r"]}
+{"fn": "parse", "args": ["é]: [[\n\n"]}
+{"fn": "parse", "args": ["\f  éé\r\n\r\né ]: [a\r]a[ \n\faé"]}
+{"fn": "parse", "args": ["a: : \r \rb: \n\f[] ]: [a"]}
+{"fn": "parse", "args": ["]é[b "]}
+{"fn": "parse", "args": ["]\n \r[]]]: [\fé] : a \r"]}
+{"fn": "parse", "args": [": \f: \n: ]\f"]}
+{"fn": "parse", "args": ["[]é\n ]a["]}
+{"fn": "parse", "args": ["\f] \n\f: [\n]bé\f\r\rbéb[:  a"]}
+{"fn": "parse", "args": ["\fééa"]}
+{"fn": "parse", "args": ["]: [a]]: [aa: ]: [b\r \n: :  [éb]\f"]}
+{"fn": "parse", "args": ["]]\f"]}
+{"fn": "parse", "args": ["]: [\n\r\rb][ \n[: \né]: [ "]}
+{"fn": "parse", "args": ["]é\r]: [:  "]}
+{"fn": "parse", "args": ["\nb]: [ab\f b\n\n:  béaé\nb[\f\f"]}
+{"fn": "parse", "args": [" : \n]][[: ]: ["]}
+{"fn": "parse", "args": ["[\r\réb[\n\ra"]}
+{"fn": "parse", "args": ["\nb\r\r]]: [: é: ]b\n\r: a]a: aé]: ["]}
+{"fn": "parse", "args": ["\r[bb"]}
+{"fn": "parse", "args": ["[ [é\r\r: ]éba\ré"]}
+{"fn": "parse", "args": [" : []: [ [\f]: [é]"]}
+{"fn": "parse", "args": ["\n béa: \rba]  \r: ]: [: é]: [[é\f\n"]}
+{"fn": "parse", "args": ["[\r[\ré\n: [["]}
+{"fn": "parse", "args": ["b] ]]: [\r]\r[é]: [é[\r\n[[a\n\ra"]}
+{"fn": "parse", "args": ["[]: [:  "]}
+{"fn": "parse", "args": ["é\n]: []: []b]]: \f] ]: [\f[\r"]}
+{"fn": "parse", "args": ["\r\n\f\né:  [a \r]: ["]}
+{"fn": "parse", "args": [": a\r]a\n"]}
+{"fn": "parse", "args": [": : ]\r]: [ ]\n\fé]: [a"]}
+{"fn": "parse", "args": ["\r ]: [["]}
+{"fn": "parse", "args": ["ab]]\nb\n["]}
+{"fn": "parse", "args": ["é: \f[\r:  é[ [ "]}
+{"fn": "parse", "args": ["a]\n: b]a: : a\réba["]}
+{"fn": "parse", "args": [" [["]}
+{"fn": "parse", "args": ["[: b\na\f"]}
+{"fn": "parse", "args": ["]: [\n"]}
+{"fn": "parse", "args": ["b]: [bb[: \f"]}
+{"fn": "parse", "args": [":  ]a\f: é : \r\n\n]bb\r]: [\r\f\n: "]}
+{"fn": "parse", "args": ["[é: \r\r\f[]: \né[]: [[[\f"]}
+{"fn": "parse", "args": ["\r b\n\r]: []: [a]: [a"]}
+{"fn": "parse", "args": ["b]: [bb]: [é[\f\r\nb: : ]: [\r\n[]: "]}
+{"fn": "parse", "args": ["] a]: [b\ré\r\f]]: [\n ["]}
+{"fn": "parse", "args": ["\f\f\f: \n"]}
+{"fn": "parse", "args": ["bé["]}
+{"fn": "parse", "args": ["a\n\r  \n\r\f é[: \nb\f[é"]}
+{"fn": "parse", "args": ["]: [aa][]b\f\f \na[a ]: [][]"]}
+{"fn": "parse", "args": ["b  \f\f]: [\r]]]: ["]}
+{"fn": "parse", "args": ["\n\n[é\n\n: é]: [é\f"]}
+{"fn": "parse", "args": ["\nb]   b]: []]: [aa"]}
+{"fn": "parse", "args": ["\f]: ]é\n: ]: [é]\f"]}
+{"fn": "parse", "args": ["éé \n\n]: [\n\r\f]: [a\na]\fb: \n["]}
+{"fn": "parse", "args": ["]a\f\f\f: "]}
+{"fn": "parse", "args": ["]: [b\f]é b ][\r: ]b]: ["]}
+{"fn": "parse", "args": ["é\n]: [ \f\r][]: [é: ]]b: b\f"]}
+{"fn": "parse", "args": ["\f\r b:  "]}
+{"fn": "parse", "args": ["\fé]b]]]: []: [bb: \ré ]]: [\n\r\n"]}
+{"fn": "parse", "args": ["]\fb"]}
+{"fn": "parse", "args": ["é[\r\nb ]"]}
+{"fn": "parse", "args": ["  a[]\rb ]: [b\n: a\ré ]\f"]}
+{"fn": "parse", "args": ["a\nb]\n"]}
+{"fn": "parse", "args": ["]: [\n]: [a"]}
+{"fn": "parse", "args": [": a]\r"]}
+{"fn": "parse", "args": [": \n]: []\rb: ][: b[[a"]}
+{"fn": "parse", "args": ["\n][]: []: [\r[\r]a\fé\r["]}
+{"fn": "parse", "args": [": \n\n"]}
+{"fn": "parse", "args": ["éé\fé\f[]: [[\n \n\n\n[: b: a]: [\n]"]}
+{"fn": "parse", "args": ["]: [\n\n]: [a: \rba[éé]: "]}
+{"fn": "parse", "args": ["]]é\n[\n: ]: [é[ \rb\f\r: \r"]}
+{"fn": "parse", "args": ["]b\f[[: \n]a: "]}
+{"fn": "parse", "args": ["b]: [: a ]a]]é\nb"]}
+{"fn": "parse", "args": ["b\r\f\r]: [\f: a[["]}
+{"fn": "parse", "args": [": ]: [\ré [[[]: [\n]: [ \f]: ["]}
+{"fn": "parse", "args": ["[]: [[ \nb[a\r\r"]}
+{"fn": "parse", "args": ["é]b\fa"]}
+{"fn": "parse", "args": ["\f\n\na: \fé]é\r[ ]: [\f\n]ab"]}
+{"fn": "parse", "args": [": \rb]\r[\f\f]: [\f\r[[ ]]"]}
+{"fn": "parse", "args": [": bbaa\r:  ]aa[é"]}
+{"fn": "parse", "args": ["\n: é]: [ a\f\r: \f: "]}
+{"fn": "parse", "args": ["[ b][\r[ \f\réé[[\f\n]\n "]}
+{"fn": "parse", "args": ["\r\f\f]: [ ] ] é\f][] \raé "]}
+{"fn": "parse", "args": ["ééa]\n"]}
+{"fn": "parse", "args": ["a\raa[bé\r\r\n: "]}
+{"fn": "parse", "args": ["ab\f]: [\r]: b]"]}
+{"fn": "parse", "args": ["\r\fé\n: ]: [: \r: é\r\fb["]}
+{"fn": "parse", "args": ["\na\f\r]: ["]}
+{"fn": "parse", "args": ["]: [é: \naba\f]]: [a\nba\ré é"]}
+{"fn": "parse", "args": ["] ]b]"]}
+{"fn": "parse", "args": ["éa\f: ["]}
+{"fn": "parse", "args": [": éb a]\nb]a]a b\n"]}
+{"fn": "parse", "args": ["]]a]: [] \n]\r\n]]: [\n"]}
+{"fn": "parse", "args": ["\fa"]}
+{"fn": "parse", "args": ["ébb]\r"]}
+{"fn": "parse", "args": ["]: ]: []\f]]éé\n\n]a"]}
+{"fn": "parse", "args": ["\r\n[]: [: \néé: ]: ["]}
+{"fn": "parse", "args": [" ]: a[é\ra\r\fé"]}
+{"fn": "parse", "args": ["aa:  éa\r\r\n \f]: \f]: [\r  ]"]}
+{"fn": "parse", "args": ["]: [: ]: [: é] \ra\f\ré:  \r]a"]}
+{"fn": "parse", "args": ["aéb [ ]]: [[b\f\f\ré\r\fa\f"]}
+{"fn": "parse", "args": ["[a: \na\nb: aé]: [ "]}
+{"fn": "parse", "args": ["[\r: a"]}
+{"fn": "parse", "args": ["éa\n\fé\rb b  \f[: "]}
+{"fn": "parse", "args": ["\ré[\r\rb[]: [[\r] ]: [: : ]: [é\n"]}
+{"fn": "parse", "args": ["\n\né]: [éa"]}
+{"fn": "parse", "args": ["]: [é]: ["]}
+{"fn": "parse", "args": ["] b\n\fa]: [ ]b\f\ré [a["]}
+{"fn": "parse", "args": ["\n[\r[]: []: []"]}
+{"fn": "parse", "args": ["\r\r\r\ra]["]}
+{"fn": "parse", "args": ["\f\r\f\f\f \f]: [[é\r]: [] b]: []b]: "]}
+{"fn": "parse", "args": ["\n[[\n[a]: [ \n\n"]}
+{"fn": "parse", "args": ["]\n ]: []: [: \n\r"]}
+{"fn": "parse", "args": ["\n[a\r]: [ "]}
+{"fn": "parse", "args": ["]]: [\n\néé  \r "]}
+{"fn": "parse", "args": ["]: [b\fa é[]: ["]}
+{"fn": "parse", "args": ["bé] \f\nb: "]}
+{"fn": "parse", "args": [": [:  \n] [ \r"]}
+{"fn": "parse", "args": [" ]\r: b[[ \fb\ra\f"]}
+{"fn": "parse", "args": ["b\f\n: \n\n\r[]: [\ra]]"]}
+{"fn": "parse", "args": ["]: []éé\fb]] b\n: bb[aéé"]}
+{"fn": "parse", "args": ["]ééé]"]}
+{"fn": "parse", "args": ["\r\r]: ["]}
+{"fn": "parse", "args": ["a: \na\f\r\f]é]: [a]\fa]\n"]}
+{"fn": "parse", "args": ["\n]: bé\n]b]: [bé]"]}
+{"fn": "parse", "args": ["b]\rb[é\r [\f]: [aaa\r"]}
+{"fn": "parse", "args": ["]\f\r\né]: [\f \n\n]"]}
+{"fn": "parse", "args": ["]\rb[ab\n"]}
+{"fn": "parse", "args": ["\f]: [\r:  a[\f]\f []]aéaa\né"]}
+{"fn": "parse", "args": ["[\n\ra:  b "]}
+{"fn": "parse", "args": ["\n\r\f\r[: b\rb\f]]\rabbé]\n\n\r"]}
+{"fn": "parse", "args": [": :   \rba: : \n"]}
+{"fn": "parse", "args": ["é\nb"]}
+{"fn": "parse", "args": ["]: [\f: \n\f\r]a\n["]}
+{"fn": "parse", "args": ["]: [é\n]: [ \r\fé"]}
+{"fn": "parse", "args": ["]a"]}
+{"fn": "parse", "args": ["bb\fb: ["]}
+{"fn": "parse", "args": ["]: [\r[a"]}
+{"fn": "parse", "args": ["]: [[]: [bb]: [b\r[[ ]]: [] a]"]}
+{"fn": "parse", "args": ["]é] \fbba\n: "]}
+{"fn": "parse", "args": ["a]\n: ]: [ \r[a\r]: ["]}
+{"fn": "parse", "args": ["   "]}
+{"fn": "parse", "args": ["\né\f]a\r[ a"]}
+{"fn": "parse", "args": ["\r: ]"]}
+{"fn": "parse", "args": ["]: [bb]: [\f"]}
+{"fn": "parse", "args": ["[  [\fb\nbbaé]: [\fa\r: é"]}
+{"fn": "parse", "args": ["\f\f]: ["]}
+{"fn": "parse", "args": ["[\fa]]: []: []: [\néé"]}
+{"fn": "parse", "args": ["]: [a : ]: [: ]\f\f\f  \f\r]: [\réa a]"]}
+{"fn": "parse", "args": [": \f\ré]é éb\f\r[a[: \f: éa"]}
+{"fn": "parse", "args": ["a\r\f\féb: ]: [\ré]: [ ]"]}
+{"fn": "parse", "args": ["[\r: a[]: [a : a\na]éba ]\f]: [["]}
+{"fn": "parse", "args": ["]: [a\n\ra]\r\n\r: \né \r[\n\f\f[]: ["]}
+{"fn": "parse", "args": ["bé: b\n\f\féé: "]}
+{"fn": "parse", "args": ["   ]: [\f\f\fé[a]: [\n\r\r"]}
+{"fn": "parse", "args": ["\r\r\r\ré\f]: []: ["]}
+{"fn": "parse", "args": ["  ]: [: ]]\ré\ré[é"]}
+{"fn": "parse", "args": ["[\r \fé : "]}
+{"fn": "parse", "args": ["[]\n\r: ]"]}
+{"fn": "parse", "args": ["b\n"]}
+{"fn": "parse", "args": ["éb ]: [: \r\réb[\fb[\r[]: []: ["]}
+{"fn": "parse", "args": ["aaa]: [é]: [\ré]\f\r\r]: [b\na]: [b\n["]}
+{"fn": "parse", "args": ["]: ]: [ba]: [b]: [a]é\r"]}
+{"fn": "parse", "args": ["]éa[: é]]\r"]}
+{"fn": "parse", "args": [": ]: [bb: [\né\n\n["]}
+{"fn": "parse", "args": ["a \n ]"]}
+{"fn": "parse", "args": ["[ba\r: "]}
+{"fn": "parse", "args": ["baa]\n\n"]}
+{"fn": "parse", "args": ["[\r\ra \r]a]]: [\n]]\f]: [é\f"]}
+{"fn": "parse", "args": ["]: [ééé\rb]: [:  [[]"]}
+{"fn": "parse", "args": ["\n\n[é\rb]: [b\ra]: []: [\r\ra]a]\f\f"]}
+{"fn": "parse", "args": [" \n[é\r[é: []: [\n"]}
+{"fn": "parse", "args": [": ]: [b]: [é]\n: ]: [\ré\r\f: \r: b\r]\r"]}
+{"fn": "parse", "args": ["]\rbéb\f ]: []aé"]}
+{"fn": "parse", "args": ["aé[ bbb: ]: [\n\nb"]}
+{"fn": "parse", "args": ["a\n\n]: [\f:  [b[]]: [ \n\f\ré ]\n]: ["]}
+{"fn": "parse", "args": ["]: [\n]\f[\nb]: [b: \nbaa"]}
+{"fn": "parse", "args": ["b: ]: [[\rb]: []é\rba]a: \fb"]}
+{"fn": "parse", "args": ["é: \r]: [\n\raé\f\f[ \f]: []\n: "]}
+{"fn": "parse", "args": [" é\f"]}
+{"fn": "parse", "args": [" a[[éb\néé] "]}
+{"fn": "parse", "args": ["é:  \féba ]: [\f"]}
+{"fn": "parse", "args": [" : : \f\ra\f\n \rb abb"]}
+{"fn": "parse", "args": ["aé\n\r"]}
+{"fn": "parse", "args": ["é]: [a]]]\f]\f\né\f]b: \r\n[\r\fb"]}
+{"fn": "parse", "args": ["é\fa] é]: [\f\f ]"]}
+{"fn": "parse", "args": [":  ]ba: é\f ]: [[\n]: \r]]: [é"]}
+{"fn": "parse", "args": [" ]a []\f]: [\f\fé]: [\f \n"]}
+{"fn": "parse", "args": ["\ra]]: [: \r\fbé\f\r[é: é\néa: é"]}
+{"fn": "parse", "args": ["\n[\n: "]}
+{"fn": "parse", "args": ["\fé\ré\r\r\n]: [bb\ré\n]"]}
+{"fn": "parse", "args": ["  "]}
+{"fn": "parse", "args": ["]: [é "]}
+{"fn": "parse", "args": ["\r: bbéé\n]ba\n]]]é]]é: "]}
+{"fn": "parse", "args": ["]: [\r\nb\n"]}
+{"fn": "parse", "args": ["\fb]: []: []ééaa["]}
+{"fn": "parse", "args": ["\f\n]: [\fb: \f\f: []: [\ré]: [[["]}
+{"fn": "parse", "args": ["a\r\r\r]\r]éb: \f["]}
+{"fn": "parse", "args": ["]é[\fb]]\r[]: [\f\r[ ]: [\nb][]"]}
+{"fn": "parse", "args": ["\rba]: [b\f\r\f]: ["]}
+{"fn": "parse", "args": ["]: [: ]: [] \f\né\r["]}
+{"fn": "parse", "args": ["\f\r]: [[]: [[ \n: : "]}
+{"fn": "parse", "args": ["a: b] ba]: [béé b"]}
+{"fn": "parse", "args": ["\n : \r]: [b[: "]}
+{"fn": "parse", "args": ["aa: ]\r]]: a ba[\r]: [é\r"]}
+{"fn": "parse", "args": ["\r: : aébé]: [ "]}
+{"fn": "parse", "args": ["[[ab\n]: [b]\f[ \r \fb "]}
+{"fn": "parse", "args": ["é\f]b\r \r\n]\f aé\f\r]: [\na"]}
+{"fn": "parse", "args": ["]bb\n"]}
+{"fn": "parse", "args": ["a]: []a: a:  ]]: []: b"]}
+{"fn": "parse", "args": ["]: é\fa \f aé\n]\na\n\r\n]: [é]: "]}
+{"fn": "parse", "args": ["\fb]: []: [a\n: \r"]}
+{"fn": "parse", "args": ["\n\n\f: a b]b: é\n]"]}
+{"fn": "parse", "args": ["\f\f\n]a: [é\r]: [[\r\r]ébb: "]}
+{"fn": "parse", "args": ["é\r[a: \r]\né"]}
+{"fn": "parse", "args": ["\fb: éa]: [é]: [: :  é"]}
+{"fn": "parse", "args": ["a\n\ré\r ]: [: "]}
+{"fn": "parse", "args": ["[: :  b\f]: [[a]: [ \n\f\f\f"]}
+{"fn": "parse", "args": [": é\r"]}
+{"fn": "parse", "args": [" : ] \rbé: ] "]}
+{"fn": "parse", "args": [" \r]: [ééb\r\r]"]}
+{"fn": "parse", "args": [":  a ]: ]]]éa\n\r]: []: [é \r\n\r]"]}
+{"fn": "parse", "args": ["\rab]: [\r[: [éab\f\f]\r"]}
+{"fn": "parse", "args": ["\n]: [\r]\fé\r]: [b\n\n]: [: bb\f]: []: ["]}
+{"fn": "parse", "args": ["é]bé\na: a  babé"]}
+{"fn": "parse", "args": ["\fb]: [é[\n: é\n\fa: [bb: : b\n]: [b\n"]}
+{"fn": "parse", "args": ["]: [\fa\r: ]: [é\né"]}
+{"fn": "parse", "args": [":  \fa\n"]}
+{"fn": "parse", "args": ["é]a\f"]}
+{"fn": "parse", "args": [": \n]: [ [ \rb: b\n["]}
+{"fn": "parse", "args": ["aa\r][: \f]"]}
+{"fn": "parse", "args": ["[[b\f "]}
+{"fn": "parse", "args": ["\réa\fb\n\n[a ]: ]: [\n"]}
+{"fn": "parse", "args": ["b []: [: \f]]: [a:  a\n a[\r: "]}
+{"fn": "parse", "args": ["a: b]: [\f]: [ "]}
+{"fn": "parse", "args": [" : ]: [é\f\f\f\r\r : ]: []: [\f:  "]}
+{"fn": "parse", "args": ["a]: [b\n: [é: \féa\r\r[éa\fa"]}
+{"fn": "parse", "args": ["aé[[ ] ]: []: []: [\ra]: [: ]: []: [b: "]}
+{"fn": "parse", "args": ["\r[b: ]é:  éb \f\n: \n"]}
+{"fn": "parse", "args": ["é\f\f[\ra]: [\n "]}
+{"fn": "parse", "args": ["]: \fé "]}
+{"fn": "parse", "args": ["]: [ : é\n]: [\n\n\r: : \ré\fb[ aa "]}
+{"fn": "parse", "args": ["\n\f][bab ]"]}
+{"fn": "parse", "args": [": b\ra]: ["]}
+{"fn": "parse", "args": ["[\n]: []: ["]}
+{"fn": "parse", "args": ["b][[] [b"]}
+{"fn": "parse", "args": ["\na][\n\fb[\f"]}
+{"fn": "parse", "args": ["[ab"]}
+{"fn": "parse", "args": ["\nb\fbb]]: ["]}
+{"fn": "parse", "args": [": é\n]: [\f]: [\rab\r\r\f\f"]}
+{"fn": "parse", "args": ["a aaa\f]: [éa]: [\n]: [\ré"]}
+{"fn": "parse", "args": ["ab\f"]}
+{"fn": "parse", "args": ["bé\r\f \n\f aé\n ab"]}
+{"fn": "parse", "args": [" \ré\rb[[: a"]}
+{"fn": "parse", "args": ["é\n]\fa]: []: : \né]: [bb : \r"]}
+{"fn": "parse", "args": ["]: [é]: [b\fé [\f[é"]}
+{"fn": "parse", "args": ["  \n\nb[\f\r[]: [é\r] é  b "]}
+{"fn": "parse", "args": [" é]: []\r: ]: [é\ré"]}
+{"fn": "parse", "args": ["\f \r"]}
+{"fn": "parse", "args": ["]: [b][]: [[: \r]\n\r]b\f]: [é]: [\fa"]}
+{"fn": "parse", "args": ["]: []: [\n\f\n: \r"]}
+{"fn": "parse", "args": ["\f]: [é ]é\né\f[ \n\n]"]}
+{"fn": "parse", "args": ["\r \fa\naab"]}
+{"fn": "parse", "args": ["\f \r]: ]\f\fb]: \f]\f[\f ]\n["]}
+{"fn": "parse", "args": ["]a\fa[ab \ra "]}
+{"fn": "parse", "args": ["]: aa\ra [: \f\r]b:  a"]}
+{"fn": "parse", "args": ["aa\n[\n: \n]\r :  [\n\n]ab]é"]}
+{"fn": "parse", "args": [" [bb"]}
+{"fn": "parse", "args": ["\n]: ]: [ab\f]: []é\f\n"]}
+{"fn": "parse", "args": ["]bb[[b]]"]}
+{"fn": "parse", "args": ["b: ]"]}
+{"fn": "parse", "args": [":  a\r]: []: [["]}
+{"fn": "parse", "args": ["\ra]"]}
+{"fn": "parse", "args": [": \f\f[: :  ]é: aa ]: [\r "]}
+{"fn": "parse", "args": [": \r\na: \n\r "]}
+{"fn": "parse", "args": ["b\f ]: [: []: [ ]: [a][a: \f"]}
+{"fn": "parse", "args": ["\f]\n[a]]: [[\n "]}
+{"fn": "parse", "args": ["\nb"]}
+{"fn": "parse", "args": ["[é\n é"]}
+{"fn": "parse", "args": ["a"]}
+{"fn": "parse", "args": ["é  : ]: [\fa"]}
+{"fn": "parse", "args": ["\ré\fb\rb a\f"]}
+{"fn": "parse", "args": ["]: [\n ]: [\r]: []: [b]: \fa[[ \fb\rb: "]}
+{"fn": "parse", "args": [":  ab\f: \f[a\f]\n: ["]}
+{"fn": "parse", "args": ["\né\r\r\n\f: \r]: [: : ]: ["]}
+{"fn": "parse", "args": ["\ra[a]\né: "]}
+{"fn": "parse", "args": [" : ]: ["]}
+{"fn": "parse", "args": ["b[: bé["]}
+{"fn": "parse", "args": [":  aa[ []: [[a[]: \rb]: [b[é"]}
+{"fn": "parse", "args": ["b\f: \n éb]\r]: [: "]}
+{"fn": "parse", "args": ["é \f: "]}
+{"fn": "parse", "args": ["a\n\f \f \r\n\nb : b]: []: [\r"]}
+{"fn": "parse", "args": ["\ra[ \f[\f[\r"]}
+{"fn": "parse", "args": ["]\fa]\r\né]]]ba a[]\ré]\r "]}
+{"fn": "parse", "args": ["]: []: []: [  ]\fb\nb: ]éaa: é"]}
+{"fn": "parse", "args": ["é: éb[\féa\fb\fbbb\r]: [\nb \f"]}
+{"fn": "parse", "args": [" [\n] ]\f\n[\r[: ]b\né: \r"]}
+{"fn": "parse", "args": [" []"]}
+{"fn": "parse", "args": ["a ]b \n\f é\f\n]éa ]]"]}
+{"fn": "parse", "args": ["[\n ]: [[\r: a\f\r]\f[]: [[ "]}
+{"fn": "parse", "args": [": \f]: [é]: []\r[a]["]}
+{"fn": "parse", "args": ["é]: []]\réé\n  ]: [: : éaé\f\f \r"]}
+{"fn": "parse", "args": ["\r \n\n"]}
+{"fn": "parse", "args": ["\f[b ]: [ "]}
+{"fn": "parse", "args": ["\r]\fb]: ["]}
+{"fn": "parse", "args": ["é\n"]}
+{"fn": "parse", "args": ["]: [b a"]}
+{"fn": "parse", "args": ["\r[[\f\r"]}
+{"fn": "parse", "args": ["\f\f\r\ra\r[[\fa]b\f\fa: "]}
+{"fn": "parse", "args": ["a [\n\n  a[\fa "]}
+{"fn": "parse", "args": [": b\fbb\r "]}
+{"fn": "parse", "args": [" ]: b\nb]: ]aééa["]}
+{"fn": "parse", "args": ["]éb\r: b]\r ]: [b : \f \fb]: ["]}
+{"fn": "parse", "args": [": []\n]:  a]a\fbé"]}
+{"fn": "parse", "args": ["]: [ éé[]: [] ]\n"]}
+{"fn": "parse", "args": ["\r\r]: [\n[  "]}
+{"fn": "parse", "args": ["\f\r\f[]\r]: [\n]: ["]}
+{"fn": "parse", "args": ["]\n\f\f"]}
+{"fn": "parse", "args": ["\r[abé\f]a]"]}
+{"fn": "parse", "args": ["\r\ré]: [\f[\f\n: [aa] a]\f\fé"]}
+{"fn": "parse", "args": [": \n\fa\f\n ]"]}
+{"fn": "parse", "args": ["] a]\f[ é: \f]a ]ba"]}
+{"fn": "parse", "args": ["[\n: ]: [\f]: [a\f[a:  ][: \r[éb "]}
+{"fn": "parse", "args": ["\n]]: [aa]: [\nb\r\n]é \f\f\fé\r\f[\n"]}
+{"fn": "parse", "args": ["a : []"]}
+{"fn": "parse", "args": ["a]: [é \na: b\f\nba]: [ ]\n["]}
+{"fn": "parse", "args": ["\n\f]"]}
+{"fn": "parse", "args": ["abb: \r]: []: [a\f"]}
+{"fn": "parse", "args": ["\n[\fbb] \féb]: [\f"]}
+{"fn": "parse", "args": ["\n a]]: [\fb é\f]: []: [: "]}
+{"fn": "parse", "args": ["é]: [\n \r]\r\r: \fé\n "]}
+{"fn": "parse", "args": ["\n: \fb]: [\f\fé : é\n a]é\f["]}
+{"fn": "parse", "args": [": b[: [b\n\f\ré\f ]bé]]: [ : "]}
+{"fn": "parse", "args": ["\n[:  b]: [é[a: "]}
+{"fn": "parse", "args": ["]: []é]é"]}
+{"fn": "parse", "args": [": bb é[b\r[\n \n[[é]b\n]b"]}
+{"fn": "parse", "args": ["éb \n\n\n]é"]}
+{"fn": "parse", "args": ["]: [\rébé []: [: a]: [é: : ]: []]: [\f]\r]"]}
+{"fn": "parse", "args": [": a[[ é\na[][[:  a[b\r: "]}
+{"fn": "parse", "args": ["\ra \n]: [ :  : ]: [\f: ]: ["]}
+{"fn": "parse", "args": [": ]\né\f\r]: ["]}
+{"fn": "parse", "args": ["] b]\rb\r[]a[aa\f\r]: []a"]}
+{"fn": "parse", "args": ["]: [\r]: []: []: [[[\r\fbéa["]}
+{"fn": "parse", "args": ["béa: \f[é: bb \r\f: "]}
+{"fn": "parse", "args": [":  : ]b: é]: [ \f]: [\f[: \r\f]"]}
+{"fn": "parse", "args": [": é ]\f "]}
+{"fn": "parse", "args": ["[]: [: ]: [a\r\f\n\f[: \n]: []: [a]]a\n"]}
+{"fn": "parse", "args": ["[\f["]}
+{"fn": "parse", "args": ["]: []éb\nb "]}
+{"fn": "parse", "args": ["é\r\n[a: \r\r]: []\né  [\r]\f]"]}
+{"fn": "parse", "args": ["\n : a  \r\fé ]]: [é\n: baé: é"]}
+{"fn": "parse", "args": [": ]]: ]: ["]}
+{"fn": "parse", "args": ["b\n\r\f: "]}
+{"fn": "parse", "args": ["]]: [a] aé]a:  []: []: "]}
+{"fn": "parse", "args": ["b\n \r[] ][\f: ]: [\n]\n \féb"]}
+{"fn": "parse", "args": ["[]: [\n]é\f]: [  é]: [[é]"]}
+{"fn": "parse", "args": ["é\fé\r"]}
+{"fn": "parse", "args": [" ]\n[]: []]é\n"]}
+{"fn": "parse", "args": ["[a\f\fb]: [ \f\r] \f\n"]}
+{"fn": "parse", "args": ["\faé\n]: []"]}
+{"fn": "parse", "args": ["éaé]aaa\n : ]: [\n"]}
+{"fn": "parse", "args": ["a\f[] ]: [\nbé\f\r]\f\n\r]: [b\n"]}
+{"fn": "parse", "args": ["a \r\f"]}
+{"fn": "parse", "args": ["b[\r: \r[: é\n]]: [a ]: []\ré: ]["]}
+{"fn": "parse", "args": ["\fa\f\r[\n"]}
+{"fn": "parse", "args": ["\f: ]: [[]: [\n"]}
+{"fn": "parse", "args": ["\f\ré\r\nb\r[:  : : ]: [[]: [\n[[b"]}
+{"fn": "parse", "args": ["aé\f[]"]}
+{"fn": "parse", "args": ["]]é\r: a \n\r"]}
+{"fn": "parse", "args": ["\réé[ \r[:  :  ]a\f\r"]}
+{"fn": "parse", "args": [": ] \rb ] a  ]: []: [] ]b"]}
+{"fn": "parse", "args": ["]\f: "]}
+{"fn": "parse", "args": ["]\n\r]]\f]]: \f\ra]: []\f[a"]}
+{"fn": "parse", "args": [": b: b"]}
+{"fn": "parse", "args": ["bbé\f\ra[]: [ \n \r\n\réb"]}
+{"fn": "parse", "args": ["ébb: a\r[b : bé éa]é]: [\r\f"]}
+{"fn": "parse", "args": ["bé\réaé]: [é"]}
+{"fn": "parse", "args": ["a \f"]}
+{"fn": "parse", "args": ["aé"]}
+{"fn": "parse", "args": ["b: ]: [b]: [\fb\n\fa\r]]aéé"]}
+{"fn": "parse", "args": ["]\r]]]]: ["]}
+{"fn": "parse", "args": ["\r]: []: : b: b\n  ]: [a: "]}
+{"fn": "parse", "args": ["a\r]: [:  \r\r\rb]: b"]}
+{"fn": "parse", "args": ["\fa  bb]: [éé]é\f"]}
+{"fn": "parse", "args": ["\ré\r]\n éa \fb "]}
+{"fn": "parse", "args": [": bb : "]}
+{"fn": "parse", "args": ["[: \n"]}
+{"fn": "parse", "args": ["\n\rb\n: ]\rb[[é[]\n"]}
+{"fn": "parse", "args": ["\ra : ]: [bb"]}
+{"fn": "parse", "args": [": ]: [ab\f\n"]}
+{"fn": "parse", "args": ["[ b \rb ]]: [\r"]}
+{"fn": "parse", "args": ["\f: [ b]: [\r] \f]]: []] \r"]}
+{"fn": "parse", "args": ["\f\n b]: [\nb"]}
+{"fn": "parse", "args": ["é: \f\f]b"]}
+{"fn": "parse", "args": ["]: [é\n]: [\f\n é"]}
+{"fn": "parse", "args": [" a]["]}
+{"fn": "parse", "args": ["\ra]: [\ré"]}
+{"fn": "parse", "args": ["\f\r]: [bbb[:  \f\r\n: "]}
+{"fn": "parse", "args": ["] ]: [\n]]a]: []\n\f\ré\n\n"]}
+{"fn": "parse", "args": [" ]: []\fé]: []: [ ab[\ra]: [ "]}
+{"fn": "parse", "args": ["\n\n\f"]}
+{"fn": "parse", "args": ["[b: \f ]\r\n\fa"]}
+{"fn": "parse", "args": ["\f "]}
+{"fn": "parse", "args": [": : :  ba: \r]"]}
+{"fn": "parse", "args": ["b b\fé"]}
+{"fn": "parse", "args": [" \r\fa\r\r [ "]}
+{"fn": "parse", "args": ["é]a a]b]["]}
+{"fn": "parse", "args": [" ab\f\r\r\f\n"]}
+{"fn": "parse", "args": [" \ré\nb[éé\f]ba"]}
+{"fn": "parse", "args": [": a]]\f\f: "]}
+{"fn": "parse", "args": ["é[a ]: [\ra"]}
+{"fn": "parse", "args": ["\f: ]: [ ] \n  \r\r]: [\f\n: \fé\fé: \fa"]}
+{"fn": "parse", "args": ["\f \né : \raaéb\ré\r"]}
+{"fn": "parse", "args": [" ]: [\fa\f\n]\f]\r[[]]"]}
+{"fn": "parse", "args": ["\n [\fba\f\f: : b: ]: [ \n]\fé é["]}
+{"fn": "parse", "args": ["]\r\r: \n a]\r"]}
+{"fn": "parse", "args": ["  \n] aa\f[\n ]: [ab\f"]}
+{"fn": "parse", "args": ["\n[[é bb\n["]}
+{"fn": "parse", "args": [" aab[]: [: \n[] bb\r]: []: [a]: ["]}
+{"fn": "parse", "args": ["\r\n"]}
+{"fn": "parse", "args": ["[[b\r]\r\fé\r\n\r\n: aa ["]}
+{"fn": "parse", "args": [" [: é]\n"]}
+{"fn": "parse", "args": ["\n]: [: b"]}
+{"fn": "parse", "args": ["b \f\nb[ a]][\r"]}
+{"fn": "parse", "args": ["b]: [ab[]aé \r a\n : ]"]}
+{"fn": "parse", "args": ["\r[[]: []: [[é: é: é\f: "]}
+{"fn": "parse", "args": [" []"]}
+{"fn": "parse", "args": [" ]\r[b\ra ]: [\n: : a[: [\n ]\f"]}
+{"fn": "parse", "args": ["\na é]: \r[\r[\ra\fbbb: "]}
+{"fn": "parse", "args": ["\ré bba\n]: [\f[]: ["]}
+{"fn": "parse", "args": ["]é: \n"]}
+{"fn": "parse", "args": ["[[ "]}
+{"fn": "parse", "args": ["a[]: [\f: ]\f: b]: ["]}
+{"fn": "parse", "args": ["[é]"]}
+{"fn": "parse", "args": [" : \n: b]\féa]é]: [: "]}
+{"fn": "parse", "args": ["b\fa: ]é\f]]: ["]}
+{"fn": "parse", "args": ["]: [é[]: [: ]\n[[b]\n"]}
+{"fn": "parse", "args": [" b\n[ ]\n]: [ "]}
+{"fn": "parse", "args": [": \f\r["]}
+{"fn": "parse", "args": ["[[[\f"]}
+{"fn": "parse", "args": ["]\f[\n: \fba]: []: [\r][]: [ : \ré"]}
+{"fn": "parse", "args": ["\n: : [ \n\f\f[\ré: b]: ["]}
+{"fn": "parse", "args": ["[: \r\n\n: "]}
+{"fn": "parse", "args": ["\r]: [  éa[\r\rb]: [:  : \nabb\r\r"]}
+{"fn": "parse", "args": ["\n[aa"]}
+{"fn": "parse", "args": ["]ééa: \f]: [é  "]}
+{"fn": "parse", "args": [" \r]: [\r ]]: [ ]: []: [ : a]: [a\r b: "]}
+{"fn": "parse", "args": ["]: []b]: [\fab ]"]}
+{"fn": "parse", "args": ["]: [\f]: [\naé\n]: [\n[\f ]\néé]\ré"]}
+{"fn": "parse", "args": ["\n\r]: []: [bé\r:  a]: [\f[\r]: [\fé\r: "]}
+{"fn": "parse", "args": ["éaaba"]}
+{"fn": "parse", "args": ["bé é\f[\fb][]: []: [[b"]}
+{"fn": "parse", "args": ["a\r\rbb\r\f[\r : b\n\fé\r]: [ "]}
+{"fn": "parse", "args": ["éa]: [\n[[a\r"]}
+{"fn": "parse", "args": ["a\fé]]\ra\n\f]: "]}
+{"fn": "parse", "args": ["a\n\r: ]"]}
+{"fn": "parse", "args": ["\n\n\n\f[\n[[[["]}
+{"fn": "parse", "args": ["\n]ab[\f]: [:  ]: [   \f]: [\f"]}
+{"fn": "parse", "args": [": b\fa]: [é\r\ré: a"]}
+{"fn": "parse", "args": ["\f]: [\r\n[[b\n\nb]]: [éb é]: [\f\f["]}
+{"fn": "parse", "args": ["aaéa]b]: [é\na]: [[\f\nb\f: : "]}
+{"fn": "parse", "args": [" ]: []: [[]: [ \f "]}
+{"fn": "parse", "args": [": \né : é[]b: b \r[ [ : \r"]}
+{"fn": "parse", "args": ["\n\n\néb\r"]}
+{"fn": "parse", "args": ["b]b\f\f]: [é"]}
+{"fn": "parse", "args": [" ]aé[\r]: [\rbb\fb"]}
+{"fn": "parse", "args": ["\f\n: ]: [\r\f: éa\r \nba\r]: [b"]}
+{"fn": "parse", "args": ["\néb\r[[]: []: [ \r]: [\r\ré\f]: []"]}
+{"fn": "parse", "args": ["é]: [ \n\fb\na[\r\f"]}
+{"fn": "parse", "args": [": ]\fé]\f]\f]: [[\n\f]"]}
+{"fn": "parse", "args": ["\f]: [ééb]: ["]}
+{"fn": "parse", "args": ["aa[  \réaé\r[\f "]}
