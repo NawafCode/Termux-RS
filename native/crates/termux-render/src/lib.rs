@@ -8,6 +8,7 @@ pub mod fonts;
 pub mod frame_builder;
 pub mod gles;
 pub mod render_thread;
+pub mod selection;
 pub mod shaders;
 pub mod shaper;
 pub mod sixel_tex;

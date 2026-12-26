@@ -1,0 +1,329 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/nawaf/Projects/Termux-RS/rust/reference",
+  "unit": "src/main/java/reference/ViewLogicReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "view-logic-rs",
+  "exports": [
+    {
+      "name": "softKey",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 10,
+      "params": [
+        {
+          "name": "codePoint",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.softKey(int codePoint)"
+    },
+    {
+      "name": "terminalCodePoint",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 39,
+      "params": [
+        {
+          "name": "eventSource",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "codePoint",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "controlDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.terminalCodePoint(int eventSource, int codePoint, boolean controlDown)"
+    },
+    {
+      "name": "keyModifiers",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 80,
+      "params": [
+        {
+          "name": "metaState",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "controlDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "leftAltDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "shiftDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.keyModifiers(int metaState, boolean controlDown, boolean leftAltDown, boolean shiftDown)"
+    },
+    {
+      "name": "characterMetaState",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 90,
+      "params": [
+        {
+          "name": "metaState",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "shiftDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "fnDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.characterMetaState(int metaState, boolean shiftDown, boolean fnDown)"
+    },
+    {
+      "name": "gridColumns",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 105,
+      "params": [
+        {
+          "name": "viewWidth",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "fontWidth",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.gridColumns(int viewWidth, float fontWidth)"
+    },
+    {
+      "name": "gridRows",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 110,
+      "params": [
+        {
+          "name": "viewHeight",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "lineSpacing",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "lineSpacingAndAscent",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.gridRows(int viewHeight, int lineSpacing, int lineSpacingAndAscent)"
+    },
+    {
+      "name": "restoredTopRow",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 115,
+      "params": [
+        {
+          "name": "cachedTopRow",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "rowsInHistory",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.restoredTopRow(int cachedTopRow, int rowsInHistory)"
+    },
+    {
+      "name": "scrolledTopRow",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 124,
+      "params": [
+        {
+          "name": "topRow",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "rowsDown",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "rowsInHistory",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ViewLogicReference.scrolledTopRow(int topRow, int rowsDown, int rowsInHistory)"
+    },
+    {
+      "name": "screenUpdate",
+      "file": "src/main/java/reference/ViewLogicReference.java",
+      "line": 132,
+      "params": [
+        {
+          "name": "topRow",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "rowsInHistory",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "scrollCounter",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "selecting",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "autoScrollDisabled",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "skipScrolling",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "reference.ViewLogicReference.screenUpdate(int topRow, int rowsInHistory, int scrollCounter, boolean selecting, boolean autoScrollDisabled, boolean skipScrolling)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

@@ -178,7 +178,10 @@ pub(crate) fn lookup_emulator(handle: i64) -> Result<Arc<Mutex<NativeEmulator>>,
 }
 
 /// Looks up an emulator and calls `f` with it while holding its lock.
-fn with_emulator<T>(handle: i64, f: impl FnOnce(&mut NativeEmulator) -> T) -> Result<T, String> {
+pub(crate) fn with_emulator<T>(
+    handle: i64,
+    f: impl FnOnce(&mut NativeEmulator) -> T,
+) -> Result<T, String> {
     let entry = lookup_emulator(handle)?;
     let mut guard = entry
         .lock()

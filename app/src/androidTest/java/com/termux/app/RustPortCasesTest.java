@@ -24,6 +24,7 @@ import com.termux.shared.settings.properties.SharedProperties;
 import com.termux.shared.shell.ArgumentTokenizer;
 import com.termux.shared.shell.command.environment.ShellEnvironmentUtils;
 import com.termux.terminal.KeyHandler;
+import com.termux.terminal.TerminalViewLogic;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -157,6 +158,30 @@ public class RustPortCasesTest {
                     return AppJni.shellCreateMode(arguments.getString(0), arguments.getString(1));
                 default:
                     throw new IllegalArgumentException(function);
+            }
+        });
+    }
+
+    @Test
+    public void viewLogic() throws Exception {
+        replay("view-logic-rs", (function, arguments) -> {
+            switch (function) {
+                case "softKey":
+                    return TerminalViewLogic.softKey(arguments.getInt(0));
+                case "terminalCodePoint":
+                    return TerminalViewLogic.terminalCodePoint(arguments.getInt(0), arguments.getInt(1), arguments.getBoolean(2));
+                case "keyModifiers":
+                    return TerminalViewLogic.keyModifiers(arguments.getInt(0), arguments.getBoolean(1),
+                        arguments.getBoolean(2), arguments.getBoolean(3));
+                case "characterMetaState":
+                    return TerminalViewLogic.characterMetaState(arguments.getInt(0), arguments.getBoolean(1), arguments.getBoolean(2));
+                case "gridColumns":
+                    return TerminalViewLogic.gridColumns(arguments.getInt(0), floatArgument(arguments.get(1)));
+                case "gridRows":
+                    return TerminalViewLogic.gridRows(arguments.getInt(0), arguments.getInt(1), arguments.getInt(2));
+                default:
+                    // Scrolling needs an emulator, see ViewLogicParityTest
+                    return SKIPPED;
             }
         });
     }

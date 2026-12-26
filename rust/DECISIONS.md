@@ -155,11 +155,32 @@ Notes on `documents`:
   an exception.
 
 ## ADR-014: User interface
-Status: proposed (2026-12-26), the owner decides
+Status: accepted (2026-12-26): Rust decides, the views of Android stay
 Context: the plan asks for a user interface in Rust if it handles Arabic input,
 right-to-left layout and TalkBack, and is as fast as the current one.
 `prototype/slint/README.md` has the results. Slint 1.19.1 is fast and shows and
 edits Arabic text, but has no right-to-left layout and no TalkBack support, and
 needs Android 7. egui does not order mixed text.
-Proposal: keep the views of Android and let Rust own their state and decisions.
+Decision: keep the views of Android and let Rust own their state and decisions.
 Look at Slint again once it has TalkBack support and right-to-left layout.
+
+## ADR-015: Rust decides what the terminal view does
+Status: accepted (2026-12-26)
+Context: `TerminalView` mixes decisions with calls to Android.
+Decision: keys, size and scrolling are in `view_logic`, touches and text selection
+in `termux_render::selection`, which reads the screen directly. Java calls both
+through `TerminalViewLogic`.
+- Java keeps what is a class of Android: `GestureDetector`, `Scroller`,
+  `InputConnection`, dead keys (`KeyCharacterMap`), autofill, the popups of the
+  selection handles and the toolbar. It also keeps upper case for the shift key,
+  because Android has its own version of Unicode.
+- The numbers of the selection stay in `TextSelectionCursorController`, whose
+  methods are public.
+- A scroll asks once whether the program handles the mouse, not for every row.
+- Touches use the same layout of Arabic text as the GPU renderer. The comparison
+  with Java found two errors in it, now fixed: spaces at the end of a row after an
+  explicit direction mark were moved, and marks without any effect made a layout.
+- `Bidi.requiresBidi()` of Android misses scripts outside of the basic plane
+  (Adlam) and U+2067, so the Canvas renderer shows a row with only those from left
+  to right. The GPU renderer and the selection order them. If the Canvas renderer
+  draws such a row, touches do not match it.

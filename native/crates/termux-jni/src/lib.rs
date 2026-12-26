@@ -26,6 +26,7 @@ mod settings;
 mod shell;
 mod text_utils;
 mod urls;
+mod view;
 
 use std::ffi::c_void;
 use std::os::fd::{IntoRawFd, RawFd};

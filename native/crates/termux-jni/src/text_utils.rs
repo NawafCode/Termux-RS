@@ -16,7 +16,8 @@ use termux_core::{arguments, conversions, emulator, file_permissions, key_codes,
 use crate::{read_java_string, throw_runtime};
 
 /// Exceptions a port can name at the start of its error, as `Name: message`.
-const EXCEPTIONS: [&str; 3] = [
+const EXCEPTIONS: [&str; 4] = [
+    "ArithmeticException",
     "IllegalArgumentException",
     "NullPointerException",
     "StringIndexOutOfBoundsException",
