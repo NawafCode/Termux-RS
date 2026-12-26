@@ -126,6 +126,9 @@ pub extern "system" fn Java_com_termux_shared_jni_ShellJni_collect<'local>(
 
 fn report(env: &mut JNIEnv, process: &JObject, event: Event) -> jni::errors::Result<()> {
     match event {
+        Event::Ended => {
+            env.call_method(process, "onEnded", "()V", &[])?;
+        }
         Event::Exit(code) => {
             env.call_method(process, "onExit", "(I)V", &[JValue::Int(code)])?;
         }
