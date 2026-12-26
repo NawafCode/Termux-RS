@@ -1,5 +1,5 @@
-//! Copies and deletes files like the Java libraries the app used before:
-//! `java.nio.file.Files`, Guava's `MoreFiles` and Commons IO.
+//! Copies files like the Java libraries the app used before: `java.nio.file.Files` and
+//! Commons IO.
 
 use std::ffi::CString;
 use std::fs::{self, File, OpenOptions};
@@ -179,64 +179,4 @@ fn copy_time(source: &Path, destination: &Path) {
     let times = [access, modification];
     // SAFETY: the path is a valid C string and `times` has the two entries the call reads.
     unsafe { libc::utimensat(libc::AT_FDCWD, path.as_ptr(), times.as_ptr(), 0) };
-}
-
-/// Deletes a file, or a directory with everything in it. Links are not followed.
-pub fn delete(path: &Path) -> Result<(), Exception> {
-    let parent = match path.parent() {
-        None => {
-            return Err(Exception::new(
-                "java.nio.file.FileSystemException",
-                format!("{}: can't delete recursively", path.display()),
-            ))
-        }
-        Some(parent) if parent.as_os_str().is_empty() => Path::new("."),
-        Some(parent) => parent,
-    };
-    // Guava opens the parent first, which fails if the app may not read it.
-    fs::read_dir(parent).map_err(|error| Exception::nio(parent, &error))?;
-    deletion_result(path, delete_tree(path))
-}
-
-/// Deletes everything in a directory.
-pub fn delete_contents(path: &Path) -> Result<(), Exception> {
-    let files = entries(path).map_err(|error| Exception::nio(path, &error))?;
-    deletion_result(
-        path,
-        files.iter().flat_map(|file| delete_tree(file)).collect(),
-    )
-}
-
-fn deletion_result(path: &Path, failures: Vec<Exception>) -> Result<(), Exception> {
-    if failures.is_empty() {
-        return Ok(());
-    }
-    Err(Exception::undeleted(path, failures))
-}
-
-/// Deletes as much as possible and returns what failed.
-///
-/// Guava deletes relative to an open directory, so the errors show only the name of a file.
-fn delete_tree(path: &Path) -> Vec<Exception> {
-    let name = path.file_name().map_or(path, Path::new);
-    let is_directory = fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_dir());
-    let result = if is_directory {
-        match entries(path) {
-            Ok(files) => {
-                let failures: Vec<_> = files.iter().flat_map(|file| delete_tree(file)).collect();
-                if !failures.is_empty() {
-                    return failures;
-                }
-            }
-            Err(error) => return vec![Exception::nio(name, &error)],
-        }
-        fs::remove_dir(path)
-    } else {
-        fs::remove_file(path)
-    };
-    result
-        .err()
-        .map(|error| Exception::nio(name, &error))
-        .into_iter()
-        .collect()
 }
