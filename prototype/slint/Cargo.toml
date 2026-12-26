@@ -1,0 +1,29 @@
+# A trial of Slint as the user interface of the app. See README.md.
+[package]
+name = "termux-slint-prototype"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+# Not part of the workspace in native/, so that the app never builds Slint.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+glow = "0.18"
+libc = "0.2"
+slint = { version = "1.19.1", default-features = false, features = ["compat-1-2", "std", "accessibility", "backend-android-activity-06"] }
+termux-core = { path = "../../native/crates/termux-core" }
+termux-render = { path = "../../native/crates/termux-render" }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"

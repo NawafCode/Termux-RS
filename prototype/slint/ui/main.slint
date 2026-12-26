@@ -1,0 +1,165 @@
+import { Button, ComboBox, LineEdit, ScrollView, Slider, Switch } from "std-widgets.slint";
+
+// Slint has no layout direction. Every row has to be mirrored by hand like this.
+component SettingRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <bool> mirrored;
+    spacing: 12px;
+    padding: 8px;
+    alignment: stretch;
+    if !root.mirrored: Text { text: root.label; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; }
+    @children
+    if root.mirrored: Text { text: root.label; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; horizontal-alignment: right; }
+}
+
+component ExtraKey inherits Rectangle {
+    in property <string> label;
+    in property <string> description: label;
+    in property <bool> active;
+    callback clicked;
+    accessible-role: button;
+    accessible-label: root.description;
+    accessible-action-default => { root.clicked(); }
+    background: area.pressed ? #555 : root.active ? #2a6 : #222;
+    Text { text: root.label; color: white; font-size: 15px; }
+    area := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component MainWindow inherits Window {
+    in-out property <int> page;
+    in-out property <bool> control-down;
+    in-out property <bool> mirrored: true;
+    in property <image> terminal;
+    in property <string> screen-text;
+    // Two spaces, so that a backspace of the keyboard has something to delete.
+    in-out property <string> pending-text: "  ";
+    out property <length> terminal-width: screen.width;
+    out property <length> terminal-height: screen.height;
+
+    callback terminal-resized();
+    callback text-edited(string);
+    callback key(string) -> bool;
+    callback extra-key(string);
+    callback scrolled(int);
+    callback setting(string, string);
+
+    title: "Slint";
+    background: #000;
+    forward-focus: input;
+
+    VerticalLayout {
+        x: 0; y: 0;
+        width: root.width;
+        height: root.height;
+        padding-top: root.safe-area-insets.top;
+        padding-bottom: max(root.safe-area-insets.bottom, root.virtual-keyboard-size.height);
+
+        HorizontalLayout {
+            height: 48px;
+            ExtraKey { label: "الإعدادات"; active: root.page == 1; clicked => { root.page = 1; } }
+            ExtraKey { label: "الطرفية"; active: root.page == 0; clicked => { root.page = 0; input.focus(); } }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            screen := Rectangle {
+                visible: root.page == 0;
+                clip: true;
+                accessible-role: text;
+                accessible-label: "شاشة الطرفية";
+                accessible-value: root.screen-text;
+                changed width => { root.terminal-resized(); }
+                changed height => { root.terminal-resized(); }
+
+                // Whole pixels, or the text of the terminal gets blurred
+                Image {
+                    source: root.terminal;
+                    x: 0; y: 0;
+                    width: floor(parent.width / 1phx) * 1phx;
+                    height: floor(parent.height / 1phx) * 1phx;
+                    image-fit: fill;
+                    image-rendering: pixelated;
+                }
+                input := TextInput {
+                    x: 0; y: parent.height - 1px;
+                    width: 1px; height: 1px;
+                    opacity: 0;
+                    // Keyboards must not correct commands
+                    input-method-hints: { capitalization: none, auto-correct: false, auto-complete: false };
+                    text <=> root.pending-text;
+                    init => { self.set-selection-offsets(2, 2); }
+                    edited => { root.text-edited(self.text); self.set-selection-offsets(2, 2); }
+                    key-pressed(event) => { root.key(event.text) ? accept : reject }
+                }
+                TouchArea {
+                    property <length> last;
+                    pointer-event(e) => { if e.kind == PointerEventKind.down { self.last = self.mouse-y; } }
+                    moved => {
+                        if abs((self.mouse-y - self.last) / 1px) >= 16 {
+                            root.scrolled(round((self.mouse-y - self.last) / 16px));
+                            self.last = self.mouse-y;
+                        }
+                    }
+                    clicked => { input.focus(); }
+                }
+            }
+
+            if root.page == 1: Rectangle {
+                background: white;
+                ScrollView {
+                    VerticalLayout {
+                        alignment: start;
+                        padding: 12px;
+                        Text { text: "إعدادات الطرفية"; font-size: 24px; horizontal-alignment: right; }
+                        SettingRow {
+                            label: "عكس الصفوف يدويًا";
+                            mirrored: root.mirrored;
+                            Switch { accessible-label: "عكس الصفوف يدويًا"; checked <=> root.mirrored; }
+                        }
+                        SettingRow {
+                            label: "إبقاء الشاشة مضاءة";
+                            mirrored: root.mirrored;
+                            Switch { accessible-label: "إبقاء الشاشة مضاءة"; toggled => { root.setting("screen", self.checked ? "on" : "off"); } }
+                        }
+                        SettingRow {
+                            label: "حجم الخط";
+                            mirrored: root.mirrored;
+                            Slider { accessible-label: "حجم الخط"; minimum: 8; maximum: 40; value: 16; min-width: 150px; released(v) => { root.setting("size", round(v)); } }
+                        }
+                        SettingRow {
+                            label: "السمة";
+                            mirrored: root.mirrored;
+                            ComboBox { accessible-label: "السمة"; model: ["داكنة", "فاتحة", "حسب النظام"]; selected(v) => { root.setting("theme", v); } }
+                        }
+                        Text { text: "اسم الجلسة"; font-size: 16px; horizontal-alignment: right; }
+                        LineEdit {
+                            accessible-label: "اسم الجلسة";
+                            placeholder-text: "اكتب اسمًا";
+                            edited(text) => { root.setting("name", text); }
+                        }
+                        Text {
+                            text: "تفتح أداة Termux ملف termux.properties (الإصدار 0.118) ثم تقرأ 25 قيمة منه.";
+                            wrap: word-wrap;
+                            font-size: 16px;
+                            horizontal-alignment: right;
+                        }
+                        Text { text: "بدون محاذاة: مرحبًا بكم في Termux!"; font-size: 16px; }
+                    }
+                }
+            }
+        }
+
+        if root.page == 0: HorizontalLayout {
+            height: 44px;
+            ExtraKey { label: "ESC"; description: "Escape"; clicked => { root.extra-key("ESC"); } }
+            ExtraKey { label: "TAB"; description: "Tab"; clicked => { root.extra-key("TAB"); } }
+            ExtraKey { label: "CTRL"; description: "Control"; active: root.control-down; clicked => { root.control-down = !root.control-down; } }
+            ExtraKey { label: "-"; clicked => { root.extra-key("-"); } }
+            ExtraKey { label: "/"; clicked => { root.extra-key("/"); } }
+            ExtraKey { label: "←"; description: "Left"; clicked => { root.extra-key("LEFT"); } }
+            ExtraKey { label: "↑"; description: "Up"; clicked => { root.extra-key("UP"); } }
+            ExtraKey { label: "↓"; description: "Down"; clicked => { root.extra-key("DOWN"); } }
+            ExtraKey { label: "→"; description: "Right"; clicked => { root.extra-key("RIGHT"); } }
+        }
+    }
+}

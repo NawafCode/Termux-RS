@@ -153,3 +153,13 @@ Notes on `documents`:
 - Ported as it is: a query with capital letters finds nothing, because only the
   names are converted, and a directory that cannot be read ends the search with
   an exception.
+
+## ADR-014: User interface
+Status: proposed (2026-12-26), the owner decides
+Context: the plan asks for a user interface in Rust if it handles Arabic input,
+right-to-left layout and TalkBack, and is as fast as the current one.
+`prototype/slint/README.md` has the results. Slint 1.19.1 is fast and shows and
+edits Arabic text, but has no right-to-left layout and no TalkBack support, and
+needs Android 7. egui does not order mixed text.
+Proposal: keep the views of Android and let Rust own their state and decisions.
+Look at Slint again once it has TalkBack support and right-to-left layout.
