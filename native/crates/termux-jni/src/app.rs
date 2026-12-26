@@ -7,7 +7,7 @@ use jni::sys::{jboolean, jint, jobjectArray, jstring};
 use jni::JNIEnv;
 
 use termux_app::documents::{self, Document};
-use termux_app::service_logic;
+use termux_app::{service_logic, system_properties};
 
 use crate::text_utils::{guarded, new_string, new_string_array, text_argument};
 
@@ -164,5 +164,17 @@ pub extern "system" fn Java_com_termux_shared_jni_AppJni_createDocument<'local>(
         env.set_object_array_element(jni::objects::JObjectArray::from(path), 0, text)
             .map_err(|error| error.to_string())?;
         Ok(created.into())
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_systemProperties<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    output: JString<'local>,
+) -> jobjectArray {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let properties = system_properties::parse(text_argument(env, &output)?)?;
+        new_string_array(env, &properties)
     })
 }

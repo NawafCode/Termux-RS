@@ -198,3 +198,18 @@ Decision: the decisions are in `interface_logic`, which Java calls through
 - The context menu stays in Java: it only connects texts with calls to Android.
 - `setLongPressRepeatDelay()` still checks the old value instead of the new one.
   This error is from the original.
+
+## ADR-017: Settings, help, reports and received files stay in Java
+Status: accepted (2026-12-26)
+Context: these screens connect views, intents and preferences of Android. Their
+texts, file operations and commands already run in Rust since phase 3.
+Decision: port only the reader of `getprop`, whose output reports use.
+- The settings only connect keys of `PreferenceDataStore` with `SharedPreferences`.
+- The help is a `WebView` with one comparison of addresses.
+- A report is a Java `Serializable` with public fields. Cutting its text would
+  copy up to 1 MB through JNI to save one `substring()`.
+- `FileReceiverActivity` reads streams of a `ContentResolver`, and recognizes
+  addresses with `Patterns.WEB_URL` of Android, which changes with its version.
+- `FileReceiverActivity` still accepts `/` and `..` in the name of a received file,
+  so another app can suggest a name outside of `~/downloads`. The user sees the
+  name and must confirm it. This error is from the original.

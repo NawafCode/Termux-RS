@@ -11,19 +11,19 @@ import androidx.annotation.NonNull;
 import com.google.common.base.Joiner;
 import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
+import com.termux.shared.jni.AppJni;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.markdown.MarkdownUtils;
 
-import java.io.BufferedReader;
+import org.apache.commons.io.IOUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.nio.charset.Charset;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Properties;
 import java.util.TimeZone;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class AndroidUtils {
 
@@ -167,17 +167,9 @@ public class AndroidUtils {
 
 
 
+    /** Get the properties that {@code getprop} lists. Values with several lines are left out. */
     public static Properties getSystemProperties() {
         Properties systemProperties = new Properties();
-
-        // getprop commands returns values in the format `[key]: [value]`
-        // Regex matches string starting with a literal `[`,
-        // followed by one or more characters that do not match a closing square bracket as the key,
-        // followed by a literal `]: [`,
-        // followed by one or more characters as the value,
-        // followed by string ending with literal `]`
-        // multiline values will be ignored
-        Pattern propertiesPattern = Pattern.compile("^\\[([^]]+)]: \\[(.+)]$");
 
         try {
             Process process = new ProcessBuilder()
@@ -185,22 +177,15 @@ public class AndroidUtils {
                 .redirectErrorStream(true)
                 .start();
 
-            InputStream inputStream = process.getInputStream();
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
-            String line, key, value;
-
-            while ((line = bufferedReader.readLine()) != null) {
-                Matcher matcher = propertiesPattern.matcher(line);
-                if (matcher.matches()) {
-                    key = matcher.group(1);
-                    value = matcher.group(2);
-                    if (key != null && value != null && !key.isEmpty() && !value.isEmpty())
-                        systemProperties.put(key, value);
-                }
+            String output;
+            try (InputStream inputStream = process.getInputStream()) {
+                output = IOUtils.toString(inputStream, Charset.defaultCharset());
             }
-
-            bufferedReader.close();
             process.destroy();
+
+            String[] properties = AppJni.systemProperties(output);
+            for (int i = 0; i < properties.length; i += 2)
+                systemProperties.put(properties[i], properties[i + 1]);
 
         } catch (IOException e) {
             Logger.logStackTraceWithMessage("Failed to get run \"/system/bin/getprop\" to get system properties.", e);

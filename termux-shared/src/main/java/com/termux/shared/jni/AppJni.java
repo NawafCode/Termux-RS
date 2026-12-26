@@ -65,6 +65,10 @@ public final class AppJni {
      */
     public static native boolean createDocument(@NonNull String parent, @NonNull String name, boolean isDirectory, @NonNull String[] path);
 
+    /** Get each key and its value from the output of {@code getprop}, without values with several lines. */
+    @NonNull
+    public static native String[] systemProperties(@NonNull String output);
+
     // Called by the native code
 
     @Keep
