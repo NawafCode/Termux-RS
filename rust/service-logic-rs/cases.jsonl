@@ -1,0 +1,684 @@
+{"fn":"notificationText","args":[2,42,false],"ok":"2 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[1,-100,false],"ok":"1 session","post":true}
+{"fn":"notificationText","args":[2,-1,false],"ok":"2 sessions","post":true}
+{"fn":"notificationText","args":[-1,-2147483648,true],"ok":"-1 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[2,1,true],"ok":"2 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[255,0,true],"ok":"255 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,-100,true],"ok":"7 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[255,-100,false],"ok":"255 sessions","post":true}
+{"fn":"notificationText","args":[42,7,false],"ok":"42 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[42,0,true],"ok":"42 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,-100,true],"ok":"-100 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,2147483647,true],"ok":"-100 sessions, 2147483647 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[100,0,true],"ok":"100 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,100,true],"ok":"7 sessions, 100 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[255,2147483647,false],"ok":"255 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[-1,7,true],"ok":"-1 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,255,true],"ok":"-1 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[100,-100,false],"ok":"100 sessions","post":true}
+{"fn":"notificationText","args":[-100,255,false],"ok":"-100 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[-2147483648,1,true],"ok":"-2147483648 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[100,-100,true],"ok":"100 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,-2147483648,true],"ok":"0 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,255,true],"ok":"7 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,42,true],"ok":"-1 sessions, 42 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-2147483648,0,false],"ok":"-2147483648 sessions","post":true}
+{"fn":"notificationText","args":[2147483647,-2147483648,true],"ok":"2147483647 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,-1,true],"ok":"1 session (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,2,false],"ok":"42 sessions, 2 tasks","post":true}
+{"fn":"notificationText","args":[255,7,false],"ok":"255 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[42,7,true],"ok":"42 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,42,false],"ok":"-1 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[255,7,true],"ok":"255 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[2147483647,0,false],"ok":"2147483647 sessions","post":true}
+{"fn":"notificationText","args":[-100,0,false],"ok":"-100 sessions","post":true}
+{"fn":"notificationText","args":[100,0,false],"ok":"100 sessions","post":true}
+{"fn":"notificationText","args":[2147483647,-1,true],"ok":"2147483647 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[100,1,true],"ok":"100 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,100,false],"ok":"7 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[2147483647,7,true],"ok":"2147483647 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-2147483648,-2147483648,true],"ok":"-2147483648 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,42,true],"ok":"-100 sessions, 42 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,0,true],"ok":"-1 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,42,false],"ok":"42 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[2,42,true],"ok":"2 sessions, 42 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,1,false],"ok":"0 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[0,2,false],"ok":"0 sessions, 2 tasks","post":true}
+{"fn":"notificationText","args":[255,1,true],"ok":"255 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[-2147483648,-1,false],"ok":"-2147483648 sessions","post":true}
+{"fn":"notificationText","args":[1,2,false],"ok":"1 session, 2 tasks","post":true}
+{"fn":"notificationText","args":[2,7,false],"ok":"2 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[2147483647,2,true],"ok":"2147483647 sessions, 2 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,100,false],"ok":"0 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[-100,100,false],"ok":"-100 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[255,2147483647,true],"ok":"255 sessions, 2147483647 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[2,-100,false],"ok":"2 sessions","post":true}
+{"fn":"notificationText","args":[-2147483648,1,false],"ok":"-2147483648 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[-1,255,false],"ok":"-1 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[0,2147483647,false],"ok":"0 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[-100,-100,false],"ok":"-100 sessions","post":true}
+{"fn":"notificationText","args":[0,-1,true],"ok":"0 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,1,false],"ok":"7 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[2,100,true],"ok":"2 sessions, 100 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,42,false],"ok":"-100 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[0,2,true],"ok":"0 sessions, 2 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,0,true],"ok":"0 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[2147483647,-2147483648,false],"ok":"2147483647 sessions","post":true}
+{"fn":"notificationText","args":[255,100,false],"ok":"255 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[42,2147483647,false],"ok":"42 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[255,255,true],"ok":"255 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,1,true],"ok":"42 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,-1,true],"ok":"-100 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,2,false],"ok":"-100 sessions, 2 tasks","post":true}
+{"fn":"notificationText","args":[2,2,false],"ok":"2 sessions, 2 tasks","post":true}
+{"fn":"notificationText","args":[2,-2147483648,true],"ok":"2 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,100,false],"ok":"42 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[100,7,false],"ok":"100 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[-100,2147483647,false],"ok":"-100 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[2,-2147483648,false],"ok":"2 sessions","post":true}
+{"fn":"notificationText","args":[-2147483648,-100,false],"ok":"-2147483648 sessions","post":true}
+{"fn":"notificationText","args":[-2147483648,-2147483648,false],"ok":"-2147483648 sessions","post":true}
+{"fn":"notificationText","args":[42,255,false],"ok":"42 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[2,1,false],"ok":"2 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[2147483647,100,true],"ok":"2147483647 sessions, 100 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,2147483647,true],"ok":"1 session, 2147483647 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-2147483648,-1,true],"ok":"-2147483648 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,0,true],"ok":"-100 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,7,true],"ok":"0 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,-1,false],"ok":"-100 sessions","post":true}
+{"fn":"notificationText","args":[-2147483648,42,false],"ok":"-2147483648 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[2147483647,1,true],"ok":"2147483647 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,42,false],"ok":"7 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[100,-1,false],"ok":"100 sessions","post":true}
+{"fn":"notificationText","args":[42,100,true],"ok":"42 sessions, 100 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,-1,true],"ok":"42 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,2,true],"ok":"1 session, 2 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,0,false],"ok":"7 sessions","post":true}
+{"fn":"notificationText","args":[1,255,false],"ok":"1 session, 255 tasks","post":true}
+{"fn":"notificationText","args":[2,0,true],"ok":"2 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,2,true],"ok":"42 sessions, 2 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,7,false],"ok":"7 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[-1,2,false],"ok":"-1 sessions, 2 tasks","post":true}
+{"fn":"notificationText","args":[100,255,false],"ok":"100 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[2,7,true],"ok":"2 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,7,false],"ok":"-100 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[2147483647,-1,false],"ok":"2147483647 sessions","post":true}
+{"fn":"notificationText","args":[-2147483648,100,true],"ok":"-2147483648 sessions, 100 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[255,100,true],"ok":"255 sessions, 100 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,1,false],"ok":"1 session, 1 task","post":true}
+{"fn":"notificationText","args":[-1,2,true],"ok":"-1 sessions, 2 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,7,true],"ok":"-100 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,-2147483648,true],"ok":"1 session (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,42,false],"ok":"1 session, 42 tasks","post":true}
+{"fn":"notificationText","args":[-100,-2147483648,false],"ok":"-100 sessions","post":true}
+{"fn":"notificationText","args":[42,-100,false],"ok":"42 sessions","post":true}
+{"fn":"notificationText","args":[2147483647,0,true],"ok":"2147483647 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,-1,false],"ok":"1 session","post":true}
+{"fn":"notificationText","args":[0,0,false],"ok":"0 sessions","post":true}
+{"fn":"notificationText","args":[2,-1,true],"ok":"2 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,0,false],"ok":"42 sessions","post":true}
+{"fn":"notificationText","args":[-100,2,true],"ok":"-100 sessions, 2 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[100,100,false],"ok":"100 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[255,-100,true],"ok":"255 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,-2147483648,true],"ok":"7 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,1,true],"ok":"7 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,-1,false],"ok":"42 sessions","post":true}
+{"fn":"notificationText","args":[100,42,false],"ok":"100 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[0,7,false],"ok":"0 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[7,2147483647,true],"ok":"7 sessions, 2147483647 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-100,1,true],"ok":"-100 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[255,0,false],"ok":"255 sessions","post":true}
+{"fn":"notificationText","args":[2147483647,2147483647,false],"ok":"2147483647 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[2147483647,2147483647,true],"ok":"2147483647 sessions, 2147483647 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,7,true],"ok":"1 session, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[2147483647,1,false],"ok":"2147483647 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[100,1,false],"ok":"100 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[-2147483648,100,false],"ok":"-2147483648 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[255,-2147483648,false],"ok":"255 sessions","post":true}
+{"fn":"notificationText","args":[2147483647,7,false],"ok":"2147483647 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[255,1,false],"ok":"255 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[1,0,true],"ok":"1 session (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,-100,true],"ok":"0 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,-2147483648,false],"ok":"-1 sessions","post":true}
+{"fn":"notificationText","args":[7,255,false],"ok":"7 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[100,42,true],"ok":"100 sessions, 42 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-2147483648,2147483647,true],"ok":"-2147483648 sessions, 2147483647 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,-1,false],"ok":"-1 sessions","post":true}
+{"fn":"notificationText","args":[-1,7,false],"ok":"-1 sessions, 7 tasks","post":true}
+{"fn":"notificationText","args":[-2147483648,7,true],"ok":"-2147483648 sessions, 7 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,1,true],"ok":"-1 sessions, 1 task (wake lock held)","post":true}
+{"fn":"notificationText","args":[42,-2147483648,true],"ok":"42 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[2147483647,255,false],"ok":"2147483647 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[42,1,false],"ok":"42 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[100,2147483647,false],"ok":"100 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[-2147483648,2147483647,false],"ok":"-2147483648 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[0,255,false],"ok":"0 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[-2147483648,255,false],"ok":"-2147483648 sessions, 255 tasks","post":true}
+{"fn":"notificationText","args":[2,255,true],"ok":"2 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-2147483648,0,true],"ok":"-2147483648 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[0,-2147483648,false],"ok":"0 sessions","post":true}
+{"fn":"notificationText","args":[-100,-2147483648,true],"ok":"-100 sessions (wake lock held)","post":true}
+{"fn":"notificationText","args":[7,2147483647,false],"ok":"7 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[100,255,true],"ok":"100 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[1,2147483647,false],"ok":"1 session, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[-100,1,false],"ok":"-100 sessions, 1 task","post":true}
+{"fn":"notificationText","args":[-100,255,true],"ok":"-100 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-1,100,false],"ok":"-1 sessions, 100 tasks","post":true}
+{"fn":"notificationText","args":[2,2147483647,false],"ok":"2 sessions, 2147483647 tasks","post":true}
+{"fn":"notificationText","args":[-2147483648,255,true],"ok":"-2147483648 sessions, 255 tasks (wake lock held)","post":true}
+{"fn":"notificationText","args":[-7,42,false],"ok":"-7 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[0,42,false],"ok":"0 sessions, 42 tasks","post":true}
+{"fn":"notificationText","args":[2,-7,false],"ok":"2 sessions","post":true}
+{"fn":"notificationText","args":[2,0,false],"ok":"2 sessions","post":true}
+{"fn":"sessionAction","args":[255,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,-2147483648],"ok":3,"post":true}
+{"fn":"sessionAction","args":[-2147483648,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,2],"ok":7,"post":true}
+{"fn":"sessionAction","args":[42,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,100],"ok":7,"post":true}
+{"fn":"sessionAction","args":[-2147483648,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,-100],"ok":7,"post":true}
+{"fn":"sessionAction","args":[0,0],"ok":7,"post":true}
+{"fn":"sessionAction","args":[255,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,1],"ok":3,"post":true}
+{"fn":"sessionAction","args":[1,42],"ok":4,"post":true}
+{"fn":"sessionAction","args":[2147483647,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,2],"ok":4,"post":true}
+{"fn":"sessionAction","args":[42,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,100],"ok":4,"post":true}
+{"fn":"sessionAction","args":[7,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,255],"ok":7,"post":true}
+{"fn":"sessionAction","args":[-100,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,1],"ok":5,"post":true}
+{"fn":"sessionAction","args":[-1,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,2147483647],"ok":4,"post":true}
+{"fn":"sessionAction","args":[42,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,-100],"ok":4,"post":true}
+{"fn":"sessionAction","args":[2147483647,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,7],"ok":7,"post":true}
+{"fn":"sessionAction","args":[1,-2147483648],"ok":4,"post":true}
+{"fn":"sessionAction","args":[7,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[42,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,-2147483648],"ok":7,"post":true}
+{"fn":"sessionAction","args":[2147483647,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[42,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,-1],"ok":3,"post":true}
+{"fn":"sessionAction","args":[-1,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[42,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,2147483647],"ok":3,"post":true}
+{"fn":"sessionAction","args":[0,2147483647],"ok":7,"post":true}
+{"fn":"sessionAction","args":[42,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,7],"ok":4,"post":true}
+{"fn":"sessionAction","args":[42,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,0],"ok":3,"post":true}
+{"fn":"sessionAction","args":[2147483647,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,-1],"ok":4,"post":true}
+{"fn":"sessionAction","args":[1,255],"ok":4,"post":true}
+{"fn":"sessionAction","args":[-2147483648,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,-100],"ok":3,"post":true}
+{"fn":"sessionAction","args":[0,42],"ok":7,"post":true}
+{"fn":"sessionAction","args":[2,255],"ok":3,"post":true}
+{"fn":"sessionAction","args":[0,-1],"ok":7,"post":true}
+{"fn":"sessionAction","args":[2,2],"ok":3,"post":true}
+{"fn":"sessionAction","args":[100,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,2],"ok":15,"post":true}
+{"fn":"sessionAction","args":[1,0],"ok":4,"post":true}
+{"fn":"sessionAction","args":[7,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-100,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,2147483647],"ok":15,"post":true}
+{"fn":"sessionAction","args":[42,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-1,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[42,-1],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2147483647,7],"ok":15,"post":true}
+{"fn":"sessionAction","args":[7,100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,7],"ok":3,"post":true}
+{"fn":"sessionAction","args":[100,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,100],"ok":3,"post":true}
+{"fn":"sessionAction","args":[7,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,-100],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-2147483648,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,0],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[100,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[0,1],"ok":7,"post":true}
+{"fn":"sessionAction","args":[42,42],"ok":15,"post":true}
+{"fn":"sessionAction","args":[2,42],"ok":3,"post":true}
+{"fn":"sessionAction","args":[-100,-2147483648],"ok":15,"post":true}
+{"fn":"sessionAction","args":[-7,255],"ok":15,"post":true}
+{"fn":"sessionAction","args":[255,-7],"ok":15,"post":true}
+{"fn":"shellCreateMode","args":[".leading","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELLO","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣ","ΣΊΣΥΦΟΣ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  ","tab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items","key_name-1"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣsrc/a/b.ts","ΣΥΦ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["/B.T","src/a/b.ts"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\ude00","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","ab"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ünïcödé","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ns:key.path","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ts\ud83d\ude00","src/a/b.ts\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a","a"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","a\ud83d\ude00b\ud83d\ude00ca.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[" \ud83d\udc4d","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  ","./x/**/*.json"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["d","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["straße{name} has {count} items","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a.b.chello",".leading"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a:b:c","helloΣΊΣΥΦΟΣ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["abc","{name} has {count} items"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom","a\ud83d\ude00b\ud83d\ude00ca..b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["Hello World","a:b:c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["trailing.","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELL","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":","./x/**/*.json"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hellokey_name-1","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\ude00","src/a/b.ts"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["日本語のテキスト","ト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":ns:key.path","line1\nline2"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ünïcödéa..b","ns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["日本語のテキスト","a..b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix","Hello World"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","abc"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello","  padded  "],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ünïcödé","cöd"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["./x/**/*.json","﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  ","ab"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello","key_name-1"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ","key_name-1"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello world","o"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["日本語のテキスト","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  ",":tab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a\ud83d\ude00b\ud83d\ude00c","ab"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ト","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\ude00","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a.b.c","ab"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a:b:c","ns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["line1\nline2","./x/**/*.json"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix","a:b:c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["key_name-1","1"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items","nam"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELLO","a\ud83d\ude00b\ud83d\ude00c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ","hello"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ns:key.path","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","epara"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  ",""],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a:b:c","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ","  padded  "],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["line1\nline2İstanbul","2İs"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["key_name-1","trailing."],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["e","tab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["atab\tseparated","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["","hello"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["straße","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix","İstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts","trailing."],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["trailing.hello world","{name} has {count} items\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a..bemoji \ud83d\udc4d\ud83c\udffd mix","ji \ud83d\udc4d\ud83c\udffd"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ab","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["thab","ns:key.pathab"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["B:","a:b:c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["Hello World","İstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["Hello Worldünïcödé","d"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  ","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ.leading",":"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix","hello"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a:b:c","a.b.chello world"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.tsa:b:c",":"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["h","ns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a.b.c","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["nt","{name} has {count} items"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["Hello World","{name} has {count} items"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":","line1\nline2﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts","tab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["TANB","İstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} itemsé","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["trailing.é","trailing../x/**/*.json"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["l","trailing."],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["o","hello"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","ΣΊΣΥΦΟΣ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ünïcödésrc/a/b.ts","S"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a\ud83d\ude00b\ud83d\ude00c","ΣΊΣΥΦΟΣ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts","straßeünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello wor","hello world"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\ude00","hello worldhello world"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["日本語のテキスト.leading","./x/**/*.json"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a:b:ca\ud83d\ude00b\ud83d\ude00c","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["helloa\ud83d\ude00b\ud83d\ude00c","hello﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a",""],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom",".leadinga\ud83d\ude00b\ud83d\ude00c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["Hello World","a.b.c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["line","line1\nline2"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELLO","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a.b.c","a.b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mixab","abc"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello world","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["./x/**/*.json","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["line1\nline2","a\ud83d\ude00b\ud83d\ude00c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix","a..ba..b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello","﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","a"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","a:b:cİstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a..b","a\ud83d\ude00b\ud83d\ude00c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["İstanbul","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix","oji \ud83d\udc4d\ud83c\udffd"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","  padded  "],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts","a"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["key_name-1","\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","HELLO"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ab",""],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items\ud83d\ude00","tab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ab","a..b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["straße","e"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["","abc"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a.b.c","line1\nline2"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items","Hello World"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ns:key.path","ns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ab","tab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a\ud83d\ude00b\ud83d\ude00c{name} has {count} items","ab"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","./x/**/*.json"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ab./x/**/*.json","  padded  İstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELLO","ELL"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts","line1\nline2"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["hello world","a"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":","ns:key.pathabc"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","É"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","Hello Worldtab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["helloİstanbul","./x/**/*.jsonİstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["Hello World","ns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ:",""],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","́"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["key_name-1","src/a/b.tssrc/a/b.ts"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items","ns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["line1\nline2","a:b:c\ud83d\ude00"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom","line1\nline2"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["raili","trailing."],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["aße","src/a/b.tsstraße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["trailing.","n"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["  padded  İstanbul","abstraße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".pathstr","ns:key.pathstraße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["İstanbu","İstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts",".t"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["İstanbul","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix  padded  ","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[":",":"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["İstanbul","src/a/b.ts"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a\ud83d\ude00b\ud83d\ude00c","c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a.b.ca","a:b:c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["key_name-1a..b","line1\nline2"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["İstanbul",".leading"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["./x/**/*.json","﻿bomns:key.path"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a","./x/**/*.json{name} has {count} items"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["src/a/b.ts",".leading"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELLO","O"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["emoji \ud83d\udc4d\ud83c\udffd mix.leading","﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["b\ud83d\ude00c","a\ud83d\ude00b\ud83d\ude00c"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tab\tseparated","ünïcödé"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a:b:c","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["HELLO","abc:"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ","a..b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a..ba:b:c","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["日本語のテキストtrailing.","Hello World"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["aünïcödé","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["abcstraße","日本語のテキスト"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["tedtab\tsepar","tab\tseparatedtab\tseparated"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣns:key.path","Σns:key.pat"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leadingtrailing.","ΣΊΣΥΦΟΣ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ab","{name} has {count} items"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\ude00","﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a","trailing."],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["{name} has {count} items","ns:key.pathemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["héllo wörld","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\udc4d\ud83c\udffd thumbs","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["日本語","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["é","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["İstanbul","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["straße","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ılık ırmak","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a b","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["ΣΊΣΥΦΟΣ","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a\ud83d\ude00b","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["﻿bom","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a²b x½ y①","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["aⅠb Ⅻ","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["a\ud801\udc00b \ud835\udc00bc","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":["कि ٣٤","./x/**/*.json﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","héllo wörld"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","\ud83d\udc4d\ud83c\udffd thumbs"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","日本語"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading",""],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","é"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","İstanbul"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","straße"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","ılık ırmak"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","a b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","a\ud83d\ude00b"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","﻿bom"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","a²b x½ y①"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","aⅠb Ⅻ"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","a\ud801\udc00b \ud835\udc00bc"],"ok":3,"post":true}
+{"fn":"shellCreateMode","args":[".leading","कि ٣٤"],"ok":3,"post":true}
+{"fn":"notificationText","args":[-1,-1,true],"ok":"-1 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":1,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,-1,false],"ok":"-1 sessions","post":true,"from":{"source":"inputs","line":2,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,0,true],"ok":"-1 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":3,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,0,false],"ok":"-1 sessions","post":true,"from":{"source":"inputs","line":4,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,1,true],"ok":"-1 sessions, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":5,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,1,false],"ok":"-1 sessions, 1 task","post":true,"from":{"source":"inputs","line":6,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,2,true],"ok":"-1 sessions, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":7,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,2,false],"ok":"-1 sessions, 2 tasks","post":true,"from":{"source":"inputs","line":8,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,7,true],"ok":"-1 sessions, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":9,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,7,false],"ok":"-1 sessions, 7 tasks","post":true,"from":{"source":"inputs","line":10,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,2147483647,true],"ok":"-1 sessions, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":11,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[-1,2147483647,false],"ok":"-1 sessions, 2147483647 tasks","post":true,"from":{"source":"inputs","line":12,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,-1,true],"ok":"0 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":13,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,-1,false],"ok":"0 sessions","post":true,"from":{"source":"inputs","line":14,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,0,true],"ok":"0 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":15,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,0,false],"ok":"0 sessions","post":true,"from":{"source":"inputs","line":16,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,1,true],"ok":"0 sessions, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":17,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,1,false],"ok":"0 sessions, 1 task","post":true,"from":{"source":"inputs","line":18,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,2,true],"ok":"0 sessions, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":19,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,2,false],"ok":"0 sessions, 2 tasks","post":true,"from":{"source":"inputs","line":20,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,7,true],"ok":"0 sessions, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":21,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,7,false],"ok":"0 sessions, 7 tasks","post":true,"from":{"source":"inputs","line":22,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,2147483647,true],"ok":"0 sessions, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":23,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[0,2147483647,false],"ok":"0 sessions, 2147483647 tasks","post":true,"from":{"source":"inputs","line":24,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,-1,true],"ok":"1 session (wake lock held)","post":true,"from":{"source":"inputs","line":25,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,-1,false],"ok":"1 session","post":true,"from":{"source":"inputs","line":26,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,0,true],"ok":"1 session (wake lock held)","post":true,"from":{"source":"inputs","line":27,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,0,false],"ok":"1 session","post":true,"from":{"source":"inputs","line":28,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,1,true],"ok":"1 session, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":29,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,1,false],"ok":"1 session, 1 task","post":true,"from":{"source":"inputs","line":30,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,2,true],"ok":"1 session, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":31,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,2,false],"ok":"1 session, 2 tasks","post":true,"from":{"source":"inputs","line":32,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,7,true],"ok":"1 session, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":33,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,7,false],"ok":"1 session, 7 tasks","post":true,"from":{"source":"inputs","line":34,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,2147483647,true],"ok":"1 session, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":35,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[1,2147483647,false],"ok":"1 session, 2147483647 tasks","post":true,"from":{"source":"inputs","line":36,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,-1,true],"ok":"2 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":37,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,-1,false],"ok":"2 sessions","post":true,"from":{"source":"inputs","line":38,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,0,true],"ok":"2 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":39,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,0,false],"ok":"2 sessions","post":true,"from":{"source":"inputs","line":40,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,1,true],"ok":"2 sessions, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":41,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,1,false],"ok":"2 sessions, 1 task","post":true,"from":{"source":"inputs","line":42,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,2,true],"ok":"2 sessions, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":43,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,2,false],"ok":"2 sessions, 2 tasks","post":true,"from":{"source":"inputs","line":44,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,7,true],"ok":"2 sessions, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":45,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,7,false],"ok":"2 sessions, 7 tasks","post":true,"from":{"source":"inputs","line":46,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,2147483647,true],"ok":"2 sessions, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":47,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2,2147483647,false],"ok":"2 sessions, 2147483647 tasks","post":true,"from":{"source":"inputs","line":48,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,-1,true],"ok":"3 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":49,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,-1,false],"ok":"3 sessions","post":true,"from":{"source":"inputs","line":50,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,0,true],"ok":"3 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":51,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,0,false],"ok":"3 sessions","post":true,"from":{"source":"inputs","line":52,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,1,true],"ok":"3 sessions, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":53,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,1,false],"ok":"3 sessions, 1 task","post":true,"from":{"source":"inputs","line":54,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,2,true],"ok":"3 sessions, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":55,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,2,false],"ok":"3 sessions, 2 tasks","post":true,"from":{"source":"inputs","line":56,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,7,true],"ok":"3 sessions, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":57,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,7,false],"ok":"3 sessions, 7 tasks","post":true,"from":{"source":"inputs","line":58,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,2147483647,true],"ok":"3 sessions, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":59,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[3,2147483647,false],"ok":"3 sessions, 2147483647 tasks","post":true,"from":{"source":"inputs","line":60,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,-1,true],"ok":"11 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":61,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,-1,false],"ok":"11 sessions","post":true,"from":{"source":"inputs","line":62,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,0,true],"ok":"11 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":63,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,0,false],"ok":"11 sessions","post":true,"from":{"source":"inputs","line":64,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,1,true],"ok":"11 sessions, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":65,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,1,false],"ok":"11 sessions, 1 task","post":true,"from":{"source":"inputs","line":66,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,2,true],"ok":"11 sessions, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":67,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,2,false],"ok":"11 sessions, 2 tasks","post":true,"from":{"source":"inputs","line":68,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,7,true],"ok":"11 sessions, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":69,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,7,false],"ok":"11 sessions, 7 tasks","post":true,"from":{"source":"inputs","line":70,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,2147483647,true],"ok":"11 sessions, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":71,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[11,2147483647,false],"ok":"11 sessions, 2147483647 tasks","post":true,"from":{"source":"inputs","line":72,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,-1,true],"ok":"2147483647 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":73,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,-1,false],"ok":"2147483647 sessions","post":true,"from":{"source":"inputs","line":74,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,0,true],"ok":"2147483647 sessions (wake lock held)","post":true,"from":{"source":"inputs","line":75,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,0,false],"ok":"2147483647 sessions","post":true,"from":{"source":"inputs","line":76,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,1,true],"ok":"2147483647 sessions, 1 task (wake lock held)","post":true,"from":{"source":"inputs","line":77,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,1,false],"ok":"2147483647 sessions, 1 task","post":true,"from":{"source":"inputs","line":78,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,2,true],"ok":"2147483647 sessions, 2 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":79,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,2,false],"ok":"2147483647 sessions, 2 tasks","post":true,"from":{"source":"inputs","line":80,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,7,true],"ok":"2147483647 sessions, 7 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":81,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,7,false],"ok":"2147483647 sessions, 7 tasks","post":true,"from":{"source":"inputs","line":82,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,2147483647,true],"ok":"2147483647 sessions, 2147483647 tasks (wake lock held)","post":true,"from":{"source":"inputs","line":83,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"notificationText","args":[2147483647,2147483647,false],"ok":"2147483647 sessions, 2147483647 tasks","post":true,"from":{"source":"inputs","line":84,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-2147483648,-1],"ok":15,"post":true,"from":{"source":"inputs","line":85,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-2147483648,0],"ok":15,"post":true,"from":{"source":"inputs","line":86,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-2147483648,1],"ok":15,"post":true,"from":{"source":"inputs","line":87,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-2147483648,2],"ok":15,"post":true,"from":{"source":"inputs","line":88,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-2147483648,50],"ok":15,"post":true,"from":{"source":"inputs","line":89,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-1,-1],"ok":15,"post":true,"from":{"source":"inputs","line":90,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-1,0],"ok":15,"post":true,"from":{"source":"inputs","line":91,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-1,1],"ok":15,"post":true,"from":{"source":"inputs","line":92,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-1,2],"ok":15,"post":true,"from":{"source":"inputs","line":93,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[-1,50],"ok":15,"post":true,"from":{"source":"inputs","line":94,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[0,-1],"ok":7,"post":true,"from":{"source":"inputs","line":95,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[0,0],"ok":7,"post":true,"from":{"source":"inputs","line":96,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[0,1],"ok":7,"post":true,"from":{"source":"inputs","line":97,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[0,2],"ok":7,"post":true,"from":{"source":"inputs","line":98,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[0,50],"ok":7,"post":true,"from":{"source":"inputs","line":99,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[1,-1],"ok":4,"post":true,"from":{"source":"inputs","line":100,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[1,0],"ok":4,"post":true,"from":{"source":"inputs","line":101,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[1,1],"ok":5,"post":true,"from":{"source":"inputs","line":102,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[1,2],"ok":4,"post":true,"from":{"source":"inputs","line":103,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[1,50],"ok":4,"post":true,"from":{"source":"inputs","line":104,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2,-1],"ok":3,"post":true,"from":{"source":"inputs","line":105,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2,0],"ok":3,"post":true,"from":{"source":"inputs","line":106,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2,1],"ok":3,"post":true,"from":{"source":"inputs","line":107,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2,2],"ok":3,"post":true,"from":{"source":"inputs","line":108,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2,50],"ok":3,"post":true,"from":{"source":"inputs","line":109,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[3,-1],"ok":0,"post":true,"from":{"source":"inputs","line":110,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[3,0],"ok":0,"post":true,"from":{"source":"inputs","line":111,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[3,1],"ok":1,"post":true,"from":{"source":"inputs","line":112,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[3,2],"ok":0,"post":true,"from":{"source":"inputs","line":113,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[3,50],"ok":0,"post":true,"from":{"source":"inputs","line":114,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[4,-1],"ok":15,"post":true,"from":{"source":"inputs","line":115,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[4,0],"ok":15,"post":true,"from":{"source":"inputs","line":116,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[4,1],"ok":15,"post":true,"from":{"source":"inputs","line":117,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[4,2],"ok":15,"post":true,"from":{"source":"inputs","line":118,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[4,50],"ok":15,"post":true,"from":{"source":"inputs","line":119,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2147483647,-1],"ok":15,"post":true,"from":{"source":"inputs","line":120,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2147483647,0],"ok":15,"post":true,"from":{"source":"inputs","line":121,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2147483647,1],"ok":15,"post":true,"from":{"source":"inputs","line":122,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2147483647,2],"ok":15,"post":true,"from":{"source":"inputs","line":123,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"sessionAction","args":[2147483647,50],"ok":15,"post":true,"from":{"source":"inputs","line":124,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["always",""],"ok":0,"post":true,"from":{"source":"inputs","line":125,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["always"," "],"ok":0,"post":true,"from":{"source":"inputs","line":126,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["always","a"],"ok":0,"post":true,"from":{"source":"inputs","line":127,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["always","نص"],"ok":0,"post":true,"from":{"source":"inputs","line":128,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name",""],"ok":2,"post":true,"from":{"source":"inputs","line":129,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name"," "],"ok":1,"post":true,"from":{"source":"inputs","line":130,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name","a"],"ok":1,"post":true,"from":{"source":"inputs","line":131,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name","نص"],"ok":1,"post":true,"from":{"source":"inputs","line":132,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["",""],"ok":3,"post":true,"from":{"source":"inputs","line":133,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":[""," "],"ok":3,"post":true,"from":{"source":"inputs","line":134,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["","a"],"ok":3,"post":true,"from":{"source":"inputs","line":135,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["","نص"],"ok":3,"post":true,"from":{"source":"inputs","line":136,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["Always",""],"ok":3,"post":true,"from":{"source":"inputs","line":137,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["Always"," "],"ok":3,"post":true,"from":{"source":"inputs","line":138,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["Always","a"],"ok":3,"post":true,"from":{"source":"inputs","line":139,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["Always","نص"],"ok":3,"post":true,"from":{"source":"inputs","line":140,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":[" always",""],"ok":3,"post":true,"from":{"source":"inputs","line":141,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":[" always"," "],"ok":3,"post":true,"from":{"source":"inputs","line":142,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":[" always","a"],"ok":3,"post":true,"from":{"source":"inputs","line":143,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":[" always","نص"],"ok":3,"post":true,"from":{"source":"inputs","line":144,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name ",""],"ok":3,"post":true,"from":{"source":"inputs","line":145,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name "," "],"ok":3,"post":true,"from":{"source":"inputs","line":146,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name ","a"],"ok":3,"post":true,"from":{"source":"inputs","line":147,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["no-shell-with-name ","نص"],"ok":3,"post":true,"from":{"source":"inputs","line":148,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["other",""],"ok":3,"post":true,"from":{"source":"inputs","line":149,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["other"," "],"ok":3,"post":true,"from":{"source":"inputs","line":150,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["other","a"],"ok":3,"post":true,"from":{"source":"inputs","line":151,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["other","نص"],"ok":3,"post":true,"from":{"source":"inputs","line":152,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["دائما",""],"ok":3,"post":true,"from":{"source":"inputs","line":153,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["دائما"," "],"ok":3,"post":true,"from":{"source":"inputs","line":154,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["دائما","a"],"ok":3,"post":true,"from":{"source":"inputs","line":155,"file":"rust/service-logic-rs/inputs.jsonl"}}
+{"fn":"shellCreateMode","args":["دائما","نص"],"ok":3,"post":true,"from":{"source":"inputs","line":156,"file":"rust/service-logic-rs/inputs.jsonl"}}

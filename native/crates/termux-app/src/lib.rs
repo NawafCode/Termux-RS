@@ -4,6 +4,7 @@
 //! needs from the system is passed in by `termux-jni`.
 
 pub mod bootstrap;
+pub mod documents;
 pub mod files;
 pub mod results;
 pub mod settings;
@@ -22,6 +23,9 @@ pub mod preferences;
 /// The format of `termux.properties` and the meaning of its keys.
 #[path = "../../../../rust/properties-rs/src/port.rs"]
 pub mod properties;
+/// Decisions of the service that runs sessions and tasks.
+#[path = "../../../../rust/service-logic-rs/src/port.rs"]
+pub mod service_logic;
 /// Texts around shell commands: variables, interpreters and results.
 #[path = "../../../../rust/shell-text-rs/src/port.rs"]
 pub mod shell_text;

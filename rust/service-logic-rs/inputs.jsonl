@@ -1,0 +1,156 @@
+{"fn": "notificationText", "args": [-1, -1, true]}
+{"fn": "notificationText", "args": [-1, -1, false]}
+{"fn": "notificationText", "args": [-1, 0, true]}
+{"fn": "notificationText", "args": [-1, 0, false]}
+{"fn": "notificationText", "args": [-1, 1, true]}
+{"fn": "notificationText", "args": [-1, 1, false]}
+{"fn": "notificationText", "args": [-1, 2, true]}
+{"fn": "notificationText", "args": [-1, 2, false]}
+{"fn": "notificationText", "args": [-1, 7, true]}
+{"fn": "notificationText", "args": [-1, 7, false]}
+{"fn": "notificationText", "args": [-1, 2147483647, true]}
+{"fn": "notificationText", "args": [-1, 2147483647, false]}
+{"fn": "notificationText", "args": [0, -1, true]}
+{"fn": "notificationText", "args": [0, -1, false]}
+{"fn": "notificationText", "args": [0, 0, true]}
+{"fn": "notificationText", "args": [0, 0, false]}
+{"fn": "notificationText", "args": [0, 1, true]}
+{"fn": "notificationText", "args": [0, 1, false]}
+{"fn": "notificationText", "args": [0, 2, true]}
+{"fn": "notificationText", "args": [0, 2, false]}
+{"fn": "notificationText", "args": [0, 7, true]}
+{"fn": "notificationText", "args": [0, 7, false]}
+{"fn": "notificationText", "args": [0, 2147483647, true]}
+{"fn": "notificationText", "args": [0, 2147483647, false]}
+{"fn": "notificationText", "args": [1, -1, true]}
+{"fn": "notificationText", "args": [1, -1, false]}
+{"fn": "notificationText", "args": [1, 0, true]}
+{"fn": "notificationText", "args": [1, 0, false]}
+{"fn": "notificationText", "args": [1, 1, true]}
+{"fn": "notificationText", "args": [1, 1, false]}
+{"fn": "notificationText", "args": [1, 2, true]}
+{"fn": "notificationText", "args": [1, 2, false]}
+{"fn": "notificationText", "args": [1, 7, true]}
+{"fn": "notificationText", "args": [1, 7, false]}
+{"fn": "notificationText", "args": [1, 2147483647, true]}
+{"fn": "notificationText", "args": [1, 2147483647, false]}
+{"fn": "notificationText", "args": [2, -1, true]}
+{"fn": "notificationText", "args": [2, -1, false]}
+{"fn": "notificationText", "args": [2, 0, true]}
+{"fn": "notificationText", "args": [2, 0, false]}
+{"fn": "notificationText", "args": [2, 1, true]}
+{"fn": "notificationText", "args": [2, 1, false]}
+{"fn": "notificationText", "args": [2, 2, true]}
+{"fn": "notificationText", "args": [2, 2, false]}
+{"fn": "notificationText", "args": [2, 7, true]}
+{"fn": "notificationText", "args": [2, 7, false]}
+{"fn": "notificationText", "args": [2, 2147483647, true]}
+{"fn": "notificationText", "args": [2, 2147483647, false]}
+{"fn": "notificationText", "args": [3, -1, true]}
+{"fn": "notificationText", "args": [3, -1, false]}
+{"fn": "notificationText", "args": [3, 0, true]}
+{"fn": "notificationText", "args": [3, 0, false]}
+{"fn": "notificationText", "args": [3, 1, true]}
+{"fn": "notificationText", "args": [3, 1, false]}
+{"fn": "notificationText", "args": [3, 2, true]}
+{"fn": "notificationText", "args": [3, 2, false]}
+{"fn": "notificationText", "args": [3, 7, true]}
+{"fn": "notificationText", "args": [3, 7, false]}
+{"fn": "notificationText", "args": [3, 2147483647, true]}
+{"fn": "notificationText", "args": [3, 2147483647, false]}
+{"fn": "notificationText", "args": [11, -1, true]}
+{"fn": "notificationText", "args": [11, -1, false]}
+{"fn": "notificationText", "args": [11, 0, true]}
+{"fn": "notificationText", "args": [11, 0, false]}
+{"fn": "notificationText", "args": [11, 1, true]}
+{"fn": "notificationText", "args": [11, 1, false]}
+{"fn": "notificationText", "args": [11, 2, true]}
+{"fn": "notificationText", "args": [11, 2, false]}
+{"fn": "notificationText", "args": [11, 7, true]}
+{"fn": "notificationText", "args": [11, 7, false]}
+{"fn": "notificationText", "args": [11, 2147483647, true]}
+{"fn": "notificationText", "args": [11, 2147483647, false]}
+{"fn": "notificationText", "args": [2147483647, -1, true]}
+{"fn": "notificationText", "args": [2147483647, -1, false]}
+{"fn": "notificationText", "args": [2147483647, 0, true]}
+{"fn": "notificationText", "args": [2147483647, 0, false]}
+{"fn": "notificationText", "args": [2147483647, 1, true]}
+{"fn": "notificationText", "args": [2147483647, 1, false]}
+{"fn": "notificationText", "args": [2147483647, 2, true]}
+{"fn": "notificationText", "args": [2147483647, 2, false]}
+{"fn": "notificationText", "args": [2147483647, 7, true]}
+{"fn": "notificationText", "args": [2147483647, 7, false]}
+{"fn": "notificationText", "args": [2147483647, 2147483647, true]}
+{"fn": "notificationText", "args": [2147483647, 2147483647, false]}
+{"fn": "sessionAction", "args": [-2147483648, -1]}
+{"fn": "sessionAction", "args": [-2147483648, 0]}
+{"fn": "sessionAction", "args": [-2147483648, 1]}
+{"fn": "sessionAction", "args": [-2147483648, 2]}
+{"fn": "sessionAction", "args": [-2147483648, 50]}
+{"fn": "sessionAction", "args": [-1, -1]}
+{"fn": "sessionAction", "args": [-1, 0]}
+{"fn": "sessionAction", "args": [-1, 1]}
+{"fn": "sessionAction", "args": [-1, 2]}
+{"fn": "sessionAction", "args": [-1, 50]}
+{"fn": "sessionAction", "args": [0, -1]}
+{"fn": "sessionAction", "args": [0, 0]}
+{"fn": "sessionAction", "args": [0, 1]}
+{"fn": "sessionAction", "args": [0, 2]}
+{"fn": "sessionAction", "args": [0, 50]}
+{"fn": "sessionAction", "args": [1, -1]}
+{"fn": "sessionAction", "args": [1, 0]}
+{"fn": "sessionAction", "args": [1, 1]}
+{"fn": "sessionAction", "args": [1, 2]}
+{"fn": "sessionAction", "args": [1, 50]}
+{"fn": "sessionAction", "args": [2, -1]}
+{"fn": "sessionAction", "args": [2, 0]}
+{"fn": "sessionAction", "args": [2, 1]}
+{"fn": "sessionAction", "args": [2, 2]}
+{"fn": "sessionAction", "args": [2, 50]}
+{"fn": "sessionAction", "args": [3, -1]}
+{"fn": "sessionAction", "args": [3, 0]}
+{"fn": "sessionAction", "args": [3, 1]}
+{"fn": "sessionAction", "args": [3, 2]}
+{"fn": "sessionAction", "args": [3, 50]}
+{"fn": "sessionAction", "args": [4, -1]}
+{"fn": "sessionAction", "args": [4, 0]}
+{"fn": "sessionAction", "args": [4, 1]}
+{"fn": "sessionAction", "args": [4, 2]}
+{"fn": "sessionAction", "args": [4, 50]}
+{"fn": "sessionAction", "args": [2147483647, -1]}
+{"fn": "sessionAction", "args": [2147483647, 0]}
+{"fn": "sessionAction", "args": [2147483647, 1]}
+{"fn": "sessionAction", "args": [2147483647, 2]}
+{"fn": "sessionAction", "args": [2147483647, 50]}
+{"fn": "shellCreateMode", "args": ["always", ""]}
+{"fn": "shellCreateMode", "args": ["always", " "]}
+{"fn": "shellCreateMode", "args": ["always", "a"]}
+{"fn": "shellCreateMode", "args": ["always", "نص"]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name", ""]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name", " "]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name", "a"]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name", "نص"]}
+{"fn": "shellCreateMode", "args": ["", ""]}
+{"fn": "shellCreateMode", "args": ["", " "]}
+{"fn": "shellCreateMode", "args": ["", "a"]}
+{"fn": "shellCreateMode", "args": ["", "نص"]}
+{"fn": "shellCreateMode", "args": ["Always", ""]}
+{"fn": "shellCreateMode", "args": ["Always", " "]}
+{"fn": "shellCreateMode", "args": ["Always", "a"]}
+{"fn": "shellCreateMode", "args": ["Always", "نص"]}
+{"fn": "shellCreateMode", "args": [" always", ""]}
+{"fn": "shellCreateMode", "args": [" always", " "]}
+{"fn": "shellCreateMode", "args": [" always", "a"]}
+{"fn": "shellCreateMode", "args": [" always", "نص"]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name ", ""]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name ", " "]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name ", "a"]}
+{"fn": "shellCreateMode", "args": ["no-shell-with-name ", "نص"]}
+{"fn": "shellCreateMode", "args": ["other", ""]}
+{"fn": "shellCreateMode", "args": ["other", " "]}
+{"fn": "shellCreateMode", "args": ["other", "a"]}
+{"fn": "shellCreateMode", "args": ["other", "نص"]}
+{"fn": "shellCreateMode", "args": ["دائما", ""]}
+{"fn": "shellCreateMode", "args": ["دائما", " "]}
+{"fn": "shellCreateMode", "args": ["دائما", "a"]}
+{"fn": "shellCreateMode", "args": ["دائما", "نص"]}

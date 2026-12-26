@@ -10,7 +10,7 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 | 0 | Baseline and contracts | done 2026-12-26 |
 | 1 | Local sockets and bootstrap: no C or C++ left | done 2026-12-26 |
 | 2 | Pure logic with rust-anything | done 2026-12-26, see [Phase 2](#phase-2) |
-| 3 | App logic and services (`termux-app` crate) | in progress, see [Phase 3](#phase-3) |
+| 3 | App logic and services (`termux-app` crate) | done 2026-12-26, see [Phase 3](#phase-3) |
 | 4 | UI prototype with Slint, then a go/no-go decision | open |
 | 5 | UI port behind a switch | open |
 | 6 | Cut-over and removal of unused Java | open |
@@ -41,7 +41,7 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 | 2 | `FileUtils` and `file/filesystem` | done 2026-12-26 |
 | 3 | Shell environment, `AppShell`, `ResultSender` | done 2026-12-26 |
 | 4 | `am` sockets, `TermuxInstaller` | done 2026-12-26 |
-| 5 | Services, receivers, `TermuxDocumentsProvider` | open |
+| 5 | Services, receivers, `TermuxDocumentsProvider` | done 2026-12-26, see ADR-013 for what stays |
 
 | Java | Crate | Module in `termux_app` |
 |---|---|---|
@@ -55,6 +55,8 @@ Still in Java, for the reasons in ADR-007: the rest of `DataUtils`,
 | `ResultSender` (result files), `FileUtils.writeTextToFile` for UTF-8 | none, see ADR-011 | `results`, `files` |
 | `TermuxInstaller` (unpacking the packages) | none, see ADR-012 | `bootstrap` |
 | `LocalClientSocket` (reading and sending text) | none, see ADR-012 | `local_socket` in `termux_core` |
+| `TermuxService` (notification text, session actions, when to create a shell) | `service-logic-rs` | `service_logic` |
+| `TermuxDocumentsProvider` (listing, searching and creating files) | none, see ADR-013 | `documents` |
 
 Android keeps the preferences: the Java classes read and write
 `SharedPreferences` directly. The generic `BiMap` helpers of `SharedProperties`
@@ -90,5 +92,6 @@ through the public Java classes. `FileUtilsParityTest` runs the operations on
 files and their Java original (`app/src/androidTest/java/com/termux/app/original`)
 on equal directories, and compares errors and files.
 `ShellParityTest` does the same for commands and their result files,
-`BootstrapParityTest` for the packages and `SocketTextParityTest` for sockets. `workload/UrlWorkload.java` is the workload
+`BootstrapParityTest` for the packages, `SocketTextParityTest` for sockets and
+`DocumentsParityTest` for the files that other apps see. `workload/UrlWorkload.java` is the workload
 used with `rust-anything go`.

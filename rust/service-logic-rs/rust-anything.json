@@ -1,0 +1,105 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/ServiceLogicReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "service-logic-rs",
+  "exports": [
+    {
+      "name": "notificationText",
+      "file": "src/main/java/reference/ServiceLogicReference.java",
+      "line": 7,
+      "params": [
+        {
+          "name": "sessionCount",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "taskCount",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "wakeLockHeld",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.ServiceLogicReference.notificationText(int sessionCount, int taskCount, boolean wakeLockHeld)"
+    },
+    {
+      "name": "sessionAction",
+      "file": "src/main/java/reference/ServiceLogicReference.java",
+      "line": 20,
+      "params": [
+        {
+          "name": "sessionAction",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "sessionCount",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ServiceLogicReference.sessionAction(int sessionAction, int sessionCount)"
+    },
+    {
+      "name": "shellCreateMode",
+      "file": "src/main/java/reference/ServiceLogicReference.java",
+      "line": 53,
+      "params": [
+        {
+          "name": "shellCreateMode",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "shellName",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.ServiceLogicReference.shellCreateMode(String shellCreateMode, String shellName)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

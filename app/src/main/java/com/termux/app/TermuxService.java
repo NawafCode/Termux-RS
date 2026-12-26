@@ -24,6 +24,7 @@ import com.termux.app.terminal.TermuxTerminalSessionActivityClient;
 import com.termux.app.terminal.TermuxTerminalSessionServiceClient;
 import com.termux.shared.termux.plugins.TermuxPluginUtils;
 import com.termux.shared.data.IntentUtils;
+import com.termux.shared.jni.AppJni;
 import com.termux.shared.net.uri.UriUtils;
 import com.termux.shared.errors.Errno;
 import com.termux.shared.shell.ShellUtils;
@@ -718,20 +719,20 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
 
 
     private ShellCreateMode processShellCreateMode(@NonNull ExecutionCommand executionCommand) {
-        if (ShellCreateMode.ALWAYS.equalsMode(executionCommand.shellCreateMode))
-            return ShellCreateMode.ALWAYS; // Default
-        else if (ShellCreateMode.NO_SHELL_WITH_NAME.equalsMode(executionCommand.shellCreateMode))
-            if (DataUtils.isNullOrEmpty(executionCommand.shellName)) {
+        int mode = AppJni.shellCreateMode(DataUtils.getDefaultIfNull(executionCommand.shellCreateMode, ""),
+            DataUtils.getDefaultIfNull(executionCommand.shellName, ""));
+        switch (mode) {
+            case AppJni.CREATE_ALWAYS:
+                return ShellCreateMode.ALWAYS; // Default
+            case AppJni.CREATE_IF_NAME_IS_NEW:
+                return ShellCreateMode.NO_SHELL_WITH_NAME;
+            default:
+                int message = mode == AppJni.CREATE_ERROR_NAME_UNSET ?
+                    R.string.error_termux_service_execution_command_shell_name_unset :
+                    R.string.error_termux_service_unsupported_execution_command_shell_create_mode;
                 TermuxPluginUtils.setAndProcessPluginExecutionCommandError(this, LOG_TAG, executionCommand, false,
-                    getString(R.string.error_termux_service_execution_command_shell_name_unset, executionCommand.shellCreateMode));
+                    getString(message, executionCommand.shellCreateMode));
                 return null;
-            } else {
-               return ShellCreateMode.NO_SHELL_WITH_NAME;
-            }
-        else {
-            TermuxPluginUtils.setAndProcessPluginExecutionCommandError(this, LOG_TAG, executionCommand, false,
-                getString(R.string.error_termux_service_unsupported_execution_command_shell_create_mode, executionCommand.shellCreateMode));
-            return null;
         }
     }
 
@@ -739,32 +740,18 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
     private void handleSessionAction(int sessionAction, TerminalSession newTerminalSession) {
         Logger.logDebug(LOG_TAG, "Processing sessionAction \"" + sessionAction + "\" for session \"" + newTerminalSession.mSessionName + "\"");
 
-        switch (sessionAction) {
-            case TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_SWITCH_TO_NEW_SESSION_AND_OPEN_ACTIVITY:
-                setCurrentStoredTerminalSession(newTerminalSession);
-                if (mTermuxTerminalSessionActivityClient != null)
-                    mTermuxTerminalSessionActivityClient.setCurrentSession(newTerminalSession);
-                startTermuxActivity();
-                break;
-            case TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_KEEP_CURRENT_SESSION_AND_OPEN_ACTIVITY:
-                if (getTermuxSessionsSize() == 1)
-                    setCurrentStoredTerminalSession(newTerminalSession);
-                startTermuxActivity();
-                break;
-            case TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_SWITCH_TO_NEW_SESSION_AND_DONT_OPEN_ACTIVITY:
-                setCurrentStoredTerminalSession(newTerminalSession);
-                if (mTermuxTerminalSessionActivityClient != null)
-                    mTermuxTerminalSessionActivityClient.setCurrentSession(newTerminalSession);
-                break;
-            case TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_KEEP_CURRENT_SESSION_AND_DONT_OPEN_ACTIVITY:
-                if (getTermuxSessionsSize() == 1)
-                    setCurrentStoredTerminalSession(newTerminalSession);
-                break;
-            default:
-                Logger.logError(LOG_TAG, "Invalid sessionAction: \"" + sessionAction + "\". Force using default sessionAction.");
-                handleSessionAction(TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_SWITCH_TO_NEW_SESSION_AND_OPEN_ACTIVITY, newTerminalSession);
-                break;
+        int steps = AppJni.sessionAction(sessionAction, getTermuxSessionsSize());
+        if ((steps & AppJni.SESSION_ACTION_INVALID) != 0) {
+            Logger.logError(LOG_TAG, "Invalid sessionAction: \"" + sessionAction + "\". Force using default sessionAction.");
+            sessionAction = TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_SWITCH_TO_NEW_SESSION_AND_OPEN_ACTIVITY;
+            Logger.logDebug(LOG_TAG, "Processing sessionAction \"" + sessionAction + "\" for session \"" + newTerminalSession.mSessionName + "\"");
         }
+        if ((steps & AppJni.SESSION_STORE_AS_CURRENT) != 0)
+            setCurrentStoredTerminalSession(newTerminalSession);
+        if ((steps & AppJni.SESSION_SWITCH) != 0 && mTermuxTerminalSessionActivityClient != null)
+            mTermuxTerminalSessionActivityClient.setCurrentSession(newTerminalSession);
+        if ((steps & AppJni.SESSION_OPEN_ACTIVITY) != 0)
+            startTermuxActivity();
     }
 
     /** Launch the {@link }TermuxActivity} to bring it to foreground. */
@@ -845,14 +832,8 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         // Set notification text
         int sessionCount = getTermuxSessionsSize();
         int taskCount = mShellManager.mTermuxTasks.size();
-        String notificationText = sessionCount + " session" + (sessionCount == 1 ? "" : "s");
-        if (taskCount > 0) {
-            notificationText += ", " + taskCount + " task" + (taskCount == 1 ? "" : "s");
-        }
-
         final boolean wakeLockHeld = mWakeLock != null;
-        if (wakeLockHeld) notificationText += " (wake lock held)";
-
+        String notificationText = AppJni.notificationText(sessionCount, taskCount, wakeLockHeld);
 
         // Set notification priority
         // If holding a wake or wifi lock consider the notification of high priority since it's using power,
