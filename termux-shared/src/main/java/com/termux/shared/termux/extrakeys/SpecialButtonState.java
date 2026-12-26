@@ -1,6 +1,7 @@
 package com.termux.shared.termux.extrakeys;
 
 import com.google.android.material.button.MaterialButton;
+import com.termux.shared.jni.InterfaceJni;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +47,21 @@ public class SpecialButtonState {
     /** Set {@link #isLocked}. */
     public void setIsLocked(boolean value) {
         isLocked = value;
+    }
+
+    /** Get the values as one of the states in {@link InterfaceJni}. */
+    int getState() {
+        return (isCreated ? InterfaceJni.BUTTON_CREATED : 0)
+            | (isActive ? InterfaceJni.BUTTON_ACTIVE : 0)
+            | (isLocked ? InterfaceJni.BUTTON_LOCKED : 0);
+    }
+
+    /** Set {@link #isLocked} and {@link #isActive}. */
+    void setState(int state) {
+        boolean locked = (state & InterfaceJni.BUTTON_LOCKED) != 0;
+        boolean active = (state & InterfaceJni.BUTTON_ACTIVE) != 0;
+        if (locked != isLocked) setIsLocked(locked);
+        if (active != isActive) setIsActive(active);
     }
 
 }

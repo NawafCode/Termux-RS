@@ -19,6 +19,7 @@ import android.widget.Toast;
 
 import com.termux.R;
 import com.termux.app.TermuxActivity;
+import com.termux.shared.jni.InterfaceJni;
 import com.termux.shared.file.FileUtils;
 import com.termux.shared.interact.MessageDialogUtils;
 import com.termux.shared.interact.ShareUtils;
@@ -174,9 +175,9 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
 
     @Override
     public float onScale(float scale) {
-        if (scale < 0.9f || scale > 1.1f) {
-            boolean increase = scale > 1.f;
-            changeFontSize(increase);
+        int step = InterfaceJni.fontSizeStep(scale);
+        if (step != 0) {
+            changeFontSize(step > 0);
             return 1.0f;
         }
         return scale;
@@ -249,37 +250,48 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
         } else if (!mActivity.getProperties().areHardwareKeyboardShortcutsDisabled() &&
             e.isCtrlPressed() && e.isAltPressed()) {
             // Get the unmodified code point:
-            int unicodeChar = e.getUnicodeChar(0);
-
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || unicodeChar == 'n'/* next */) {
-                mTermuxTerminalSessionActivityClient.switchToSession(true);
-            } else if (keyCode == KeyEvent.KEYCODE_DPAD_UP || unicodeChar == 'p' /* previous */) {
-                mTermuxTerminalSessionActivityClient.switchToSession(false);
-            } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                mActivity.getDrawer().openDrawer(Gravity.START);
-            } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-                mActivity.getDrawer().closeDrawers();
-            } else if (unicodeChar == 'k'/* keyboard */) {
-                onToggleSoftKeyboardRequest();
-            } else if (unicodeChar == 'm'/* menu */) {
-                mActivity.getTerminalView().showContextMenu();
-            } else if (unicodeChar == 'r'/* rename */) {
-                mTermuxTerminalSessionActivityClient.renameSession(currentSession);
-            } else if (unicodeChar == 'c'/* create */) {
-                mTermuxTerminalSessionActivityClient.addNewSession(false, null);
-            } else if (unicodeChar == 'u' /* urls */) {
-                showUrlSelection();
-            } else if (unicodeChar == 'v') {
-                doPaste();
-            } else if (unicodeChar == '+' || e.getUnicodeChar(KeyEvent.META_SHIFT_ON) == '+') {
-                // We also check for the shifted char here since shift may be required to produce '+',
-                // see https://github.com/termux/termux-api/issues/2
-                changeFontSize(true);
-            } else if (unicodeChar == '-') {
-                changeFontSize(false);
-            } else if (unicodeChar >= '1' && unicodeChar <= '9') {
-                int index = unicodeChar - '1';
-                mTermuxTerminalSessionActivityClient.switchToSession(index);
+            int shortcut = InterfaceJni.keyboardShortcut(keyCode, e.getUnicodeChar(0), e.getUnicodeChar(KeyEvent.META_SHIFT_ON));
+            switch (shortcut) {
+                case 0:
+                    break;
+                case InterfaceJni.SHORTCUT_NEXT_SESSION:
+                    mTermuxTerminalSessionActivityClient.switchToSession(true);
+                    break;
+                case InterfaceJni.SHORTCUT_PREVIOUS_SESSION:
+                    mTermuxTerminalSessionActivityClient.switchToSession(false);
+                    break;
+                case InterfaceJni.SHORTCUT_OPEN_DRAWER:
+                    mActivity.getDrawer().openDrawer(Gravity.START);
+                    break;
+                case InterfaceJni.SHORTCUT_CLOSE_DRAWER:
+                    mActivity.getDrawer().closeDrawers();
+                    break;
+                case InterfaceJni.SHORTCUT_TOGGLE_KEYBOARD:
+                    onToggleSoftKeyboardRequest();
+                    break;
+                case InterfaceJni.SHORTCUT_MENU:
+                    mActivity.getTerminalView().showContextMenu();
+                    break;
+                case InterfaceJni.SHORTCUT_RENAME_SESSION:
+                    mTermuxTerminalSessionActivityClient.renameSession(currentSession);
+                    break;
+                case InterfaceJni.SHORTCUT_NEW_SESSION:
+                    mTermuxTerminalSessionActivityClient.addNewSession(false, null);
+                    break;
+                case InterfaceJni.SHORTCUT_SELECT_URL:
+                    showUrlSelection();
+                    break;
+                case InterfaceJni.SHORTCUT_PASTE:
+                    doPaste();
+                    break;
+                case InterfaceJni.SHORTCUT_LARGER_TEXT:
+                    changeFontSize(true);
+                    break;
+                case InterfaceJni.SHORTCUT_SMALLER_TEXT:
+                    changeFontSize(false);
+                    break;
+                default:
+                    mTermuxTerminalSessionActivityClient.switchToSession(shortcut - InterfaceJni.SHORTCUT_SESSION);
             }
             return true;
         }
@@ -305,19 +317,18 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     /** Handle dedicated volume buttons as virtual keys if applicable. */
     private boolean handleVirtualKeys(int keyCode, KeyEvent event, boolean down) {
         InputDevice inputDevice = event.getDevice();
-        if (mActivity.getProperties().areVirtualVolumeKeysDisabled()) {
-            return false;
-        } else if (inputDevice != null && inputDevice.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC) {
-            // Do not steal dedicated buttons from a full external keyboard.
-            return false;
-        } else if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-            mVirtualControlKeyDown = down;
-            return true;
-        } else if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-            mVirtualFnKeyDown = down;
-            return true;
+        // Do not steal dedicated buttons from a full external keyboard.
+        boolean fromKeyboard = inputDevice != null && inputDevice.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+        switch (InterfaceJni.volumeKey(mActivity.getProperties().areVirtualVolumeKeysDisabled(), fromKeyboard, keyCode)) {
+            case InterfaceJni.VOLUME_KEY_CTRL:
+                mVirtualControlKeyDown = down;
+                return true;
+            case InterfaceJni.VOLUME_KEY_FN:
+                mVirtualFnKeyDown = down;
+                return true;
+            default:
+                return false;
         }
-        return false;
     }
 
 
@@ -362,103 +373,27 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     @Override
     public boolean onCodePoint(final int codePoint, boolean ctrlDown, TerminalSession session) {
         if (mVirtualFnKeyDown) {
-            int resultingKeyCode = -1;
-            int resultingCodePoint = -1;
-            boolean altDown = false;
-            int lowerCase = Character.toLowerCase(codePoint);
-            switch (lowerCase) {
-                // Arrow keys.
-                case 'w':
-                    resultingKeyCode = KeyEvent.KEYCODE_DPAD_UP;
+            int result = InterfaceJni.fnKey(codePoint);
+            int value = result & InterfaceJni.FN_VALUE;
+            switch (result >> InterfaceJni.FN_KIND_SHIFT) {
+                case InterfaceJni.FN_KEY_CODE:
+                    TerminalEmulator term = session.getEmulator();
+                    session.write(KeyHandler.getCode(value, 0, term.isCursorKeysApplicationMode(), term.isKeypadApplicationMode()));
                     break;
-                case 'a':
-                    resultingKeyCode = KeyEvent.KEYCODE_DPAD_LEFT;
+                case InterfaceJni.FN_CHARACTER:
+                    session.writeCodePoint(false, value);
                     break;
-                case 's':
-                    resultingKeyCode = KeyEvent.KEYCODE_DPAD_DOWN;
+                case InterfaceJni.FN_ALT_CHARACTER:
+                    session.writeCodePoint(true, value);
                     break;
-                case 'd':
-                    resultingKeyCode = KeyEvent.KEYCODE_DPAD_RIGHT;
-                    break;
-
-                // Page up and down.
-                case 'p':
-                    resultingKeyCode = KeyEvent.KEYCODE_PAGE_UP;
-                    break;
-                case 'n':
-                    resultingKeyCode = KeyEvent.KEYCODE_PAGE_DOWN;
-                    break;
-
-                // Some special keys:
-                case 't':
-                    resultingKeyCode = KeyEvent.KEYCODE_TAB;
-                    break;
-                case 'i':
-                    resultingKeyCode = KeyEvent.KEYCODE_INSERT;
-                    break;
-                case 'h':
-                    resultingCodePoint = '~';
-                    break;
-
-                // Special characters to input.
-                case 'u':
-                    resultingCodePoint = '_';
-                    break;
-                case 'l':
-                    resultingCodePoint = '|';
-                    break;
-
-                // Function keys.
-                case '1':
-                case '2':
-                case '3':
-                case '4':
-                case '5':
-                case '6':
-                case '7':
-                case '8':
-                case '9':
-                    resultingKeyCode = (codePoint - '1') + KeyEvent.KEYCODE_F1;
-                    break;
-                case '0':
-                    resultingKeyCode = KeyEvent.KEYCODE_F10;
-                    break;
-
-                // Other special keys.
-                case 'e':
-                    resultingCodePoint = /*Escape*/ 27;
-                    break;
-                case '.':
-                    resultingCodePoint = /*^.*/ 28;
-                    break;
-
-                case 'b': // alt+b, jumping backward in readline.
-                case 'f': // alf+f, jumping forward in readline.
-                case 'x': // alt+x, common in emacs.
-                    resultingCodePoint = lowerCase;
-                    altDown = true;
-                    break;
-
-                // Volume control.
-                case 'v':
-                    resultingCodePoint = -1;
+                case InterfaceJni.FN_SHOW_VOLUME:
                     AudioManager audio = (AudioManager) mActivity.getSystemService(Context.AUDIO_SERVICE);
                     audio.adjustSuggestedStreamVolume(AudioManager.ADJUST_SAME, AudioManager.USE_DEFAULT_STREAM_TYPE, AudioManager.FLAG_SHOW_UI);
                     break;
-
-                // Writing mode:
-                case 'q':
-                case 'k':
+                case InterfaceJni.FN_TOGGLE_TOOLBAR:
                     mActivity.toggleTerminalToolbar();
-                    mVirtualFnKeyDown=false; // force disable fn key down to restore keyboard input into terminal view, fixes termux/termux-app#1420
+                    mVirtualFnKeyDown = false; // force disable fn key down to restore keyboard input into terminal view, fixes termux/termux-app#1420
                     break;
-            }
-
-            if (resultingKeyCode != -1) {
-                TerminalEmulator term = session.getEmulator();
-                session.write(KeyHandler.getCode(resultingKeyCode, 0, term.isCursorKeysApplicationMode(), term.isKeypadApplicationMode()));
-            } else if (resultingCodePoint != -1) {
-                session.writeCodePoint(altDown, resultingCodePoint);
             }
             return true;
         } else if (ctrlDown) {
@@ -530,14 +465,18 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
      * drawer or extra keys, or with ctrl+alt+k hardware keyboard shortcut.
      */
     public void onToggleSoftKeyboardRequest() {
-        // If soft keyboard toggle behaviour is enable/disabled
-        if (mActivity.getProperties().shouldEnableDisableSoftKeyboardOnToggle()) {
-            // If soft keyboard is visible
-            if (!KeyboardUtils.areDisableSoftKeyboardFlagsSet(mActivity)) {
+        int action = InterfaceJni.softKeyboardToggle(mActivity.getProperties().shouldEnableDisableSoftKeyboardOnToggle(),
+            KeyboardUtils.areDisableSoftKeyboardFlagsSet(mActivity), mActivity.getPreferences().isSoftKeyboardEnabled(),
+            mShowSoftKeyboardWithDelayOnce);
+        switch (action) {
+            // If soft keyboard toggle behaviour is enable/disable, the preference changes as well
+            case InterfaceJni.KEYBOARD_DISABLE:
                 Logger.logVerbose(LOG_TAG, "Disabling soft keyboard on toggle");
                 mActivity.getPreferences().setSoftKeyboardEnabled(false);
                 KeyboardUtils.disableSoftKeyboard(mActivity, mActivity.getTerminalView());
-            } else {
+                break;
+            case InterfaceJni.KEYBOARD_ENABLE:
+            case InterfaceJni.KEYBOARD_ENABLE_WITH_DELAY:
                 // Show with a delay, otherwise pressing keyboard toggle won't show the keyboard after
                 // switching back from another app if keyboard was previously disabled by user.
                 // Also request focus, since it wouldn't have been requested at startup by
@@ -545,25 +484,25 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
                 Logger.logVerbose(LOG_TAG, "Enabling soft keyboard on toggle");
                 mActivity.getPreferences().setSoftKeyboardEnabled(true);
                 KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
-                if(mShowSoftKeyboardWithDelayOnce) {
+                if (action == InterfaceJni.KEYBOARD_ENABLE_WITH_DELAY) {
                     mShowSoftKeyboardWithDelayOnce = false;
                     mActivity.getTerminalView().postDelayed(getShowSoftKeyboardRunnable(), 500);
                     mActivity.getTerminalView().requestFocus();
-                } else
+                } else {
                     KeyboardUtils.showSoftKeyboard(mActivity, mActivity.getTerminalView());
-            }
-        }
-        // If soft keyboard toggle behaviour is show/hide
-        else {
-            // If soft keyboard is disabled by user for Termux
-            if (!mActivity.getPreferences().isSoftKeyboardEnabled()) {
+                }
+                break;
+            // If soft keyboard toggle behaviour is show/hide. If soft keyboard is disabled by the
+            // user, then do not show it.
+            case InterfaceJni.KEYBOARD_KEEP_DISABLED:
                 Logger.logVerbose(LOG_TAG, "Maintaining disabled soft keyboard on toggle");
                 KeyboardUtils.disableSoftKeyboard(mActivity, mActivity.getTerminalView());
-            } else {
+                break;
+            case InterfaceJni.KEYBOARD_TOGGLE:
                 Logger.logVerbose(LOG_TAG, "Showing/Hiding soft keyboard on toggle");
                 KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
                 KeyboardUtils.toggleSoftKeyboard(mActivity);
-            }
+                break;
         }
     }
 

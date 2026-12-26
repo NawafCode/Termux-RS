@@ -67,7 +67,7 @@ also stay, for apps that use the library.
 | Step | Content | State |
 |---|---|---|
 | 1 | `TerminalView`: input, scrolling, selection | done 2026-12-26 |
-| 2 | `ExtraKeysView`, session drawer, menus | open |
+| 2 | `ExtraKeysView`, session drawer, menus | done 2026-12-26 |
 | 3 | Settings, help, reports, receiving files | open |
 | 4 | Arabic translation, night themes, full screen, DeX | open |
 
@@ -75,6 +75,7 @@ also stay, for apps that use the library.
 |---|---|---|
 | `TerminalView` (keys, size, scrolling) | `view-logic-rs` | `view_logic` in `termux_app` |
 | `TerminalView`, `TextSelectionCursorController` (touches, selection) | none, see ADR-015 | `selection` in `termux_render` |
+| `ExtraKeysView`, `TerminalExtraKeys`, `TermuxTerminalViewClient`, `TermuxTerminalSessionActivityClient`, `TermuxSessionsListViewController` (decisions) | `interface-logic-rs` | `interface_logic` in `termux_app` |
 
 ## Contracts that must not change
 
@@ -108,5 +109,6 @@ on equal directories, and compares errors and files.
 `ShellParityTest` does the same for commands and their result files,
 `BootstrapParityTest` for the packages, `SocketTextParityTest` for sockets and
 `DocumentsParityTest` for the files that other apps see. `ViewLogicParityTest` in
-`terminal-view` compares touches, selection and scrolling. `workload/UrlWorkload.java` is the workload
+`terminal-view` compares touches, selection and scrolling, and
+`ExtraKeysParityTest` touches on the extra keys. `workload/UrlWorkload.java` is the workload
 used with `rust-anything go`.

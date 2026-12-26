@@ -1,0 +1,672 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/nawaf/Projects/Termux-RS/rust/reference",
+  "unit": "src/main/java/reference/InterfaceLogicReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "interface-logic-rs",
+  "exports": [
+    {
+      "name": "longPressTimeout",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 13,
+      "params": [
+        {
+          "name": "longPressDuration",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.longPressTimeout(int longPressDuration)"
+    },
+    {
+      "name": "longPressRepeatDelay",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 22,
+      "params": [
+        {
+          "name": "mLongPressRepeatDelay",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "longPressRepeatDelay",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.longPressRepeatDelay(int mLongPressRepeatDelay, int longPressRepeatDelay)"
+    },
+    {
+      "name": "extraKeyTouch",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 35,
+      "params": [
+        {
+          "name": "action",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "y",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        },
+        {
+          "name": "hasPopup",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "popupShown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "mLongPressCount",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.extraKeyTouch(int action, float y, boolean hasPopup, boolean popupShown, int mLongPressCount)"
+    },
+    {
+      "name": "tapSpecialButton",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 80,
+      "params": [
+        {
+          "name": "state",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.tapSpecialButton(int state)"
+    },
+    {
+      "name": "holdSpecialButton",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 90,
+      "params": [
+        {
+          "name": "state",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.holdSpecialButton(int state)"
+    },
+    {
+      "name": "readSpecialButton",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 99,
+      "params": [
+        {
+          "name": "state",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "autoSetInActive",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.readSpecialButton(int state, boolean autoSetInActive)"
+    },
+    {
+      "name": "macroKeys",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 114,
+      "params": [
+        {
+          "name": "macro",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String[]",
+      "prototype": "reference.InterfaceLogicReference.macroKeys(String macro)"
+    },
+    {
+      "name": "extraKeyMetaState",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 140,
+      "params": [
+        {
+          "name": "ctrlDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "altDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "shiftDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "fnDown",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.extraKeyMetaState(boolean ctrlDown, boolean altDown, boolean shiftDown, boolean fnDown)"
+    },
+    {
+      "name": "toolbarHeight",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 150,
+      "params": [
+        {
+          "name": "defaultHeight",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        },
+        {
+          "name": "rows",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "scaleFactor",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.toolbarHeight(float defaultHeight, int rows, float scaleFactor)"
+    },
+    {
+      "name": "sessionLabel",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 155,
+      "params": [
+        {
+          "name": "position",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "sessionTitle",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.InterfaceLogicReference.sessionLabel(int position, String name, String sessionTitle)"
+    },
+    {
+      "name": "sessionLabelBoldLength",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 163,
+      "params": [
+        {
+          "name": "position",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.sessionLabelBoldLength(int position, String name)"
+    },
+    {
+      "name": "sessionLabelStyle",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 169,
+      "params": [
+        {
+          "name": "sessionRunning",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "exitStatus",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.sessionLabelStyle(boolean sessionRunning, int exitStatus)"
+    },
+    {
+      "name": "sessionToast",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 177,
+      "params": [
+        {
+          "name": "indexOfSession",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "hasName",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "title",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.InterfaceLogicReference.sessionToast(int indexOfSession, boolean hasName, String name, String title)"
+    },
+    {
+      "name": "nextSession",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 190,
+      "params": [
+        {
+          "name": "index",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "size",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "forward",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.nextSession(int index, int size, boolean forward)"
+    },
+    {
+      "name": "sessionAfterRemoval",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 200,
+      "params": [
+        {
+          "name": "index",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "size",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.sessionAfterRemoval(int index, int size)"
+    },
+    {
+      "name": "closesWhenFinished",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 212,
+      "params": [
+        {
+          "name": "isTelevision",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "sessions",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "exitStatus",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "hasPendingResult",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "reference.InterfaceLogicReference.closesWhenFinished(boolean isTelevision, int sessions, int exitStatus, boolean hasPendingResult)"
+    },
+    {
+      "name": "keyboardShortcut",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 230,
+      "params": [
+        {
+          "name": "keyCode",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "unicodeChar",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "unicodeCharWithShift",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.keyboardShortcut(int keyCode, int unicodeChar, int unicodeCharWithShift)"
+    },
+    {
+      "name": "volumeKey",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 263,
+      "params": [
+        {
+          "name": "disabled",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "fromKeyboard",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "keyCode",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.volumeKey(boolean disabled, boolean fromKeyboard, int keyCode)"
+    },
+    {
+      "name": "fnKey",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 281,
+      "params": [
+        {
+          "name": "codePoint",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.fnKey(int codePoint)"
+    },
+    {
+      "name": "fontSizeStep",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 361,
+      "params": [
+        {
+          "name": "scale",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.fontSizeStep(float scale)"
+    },
+    {
+      "name": "softKeyboardToggle",
+      "file": "src/main/java/reference/InterfaceLogicReference.java",
+      "line": 373,
+      "params": [
+        {
+          "name": "toggleDisables",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "isDisabled",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "isEnabledInSettings",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "showWithDelay",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "reference.InterfaceLogicReference.softKeyboardToggle(boolean toggleDisables, boolean isDisabled, boolean isEnabledInSettings, boolean showWithDelay)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}
