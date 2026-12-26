@@ -8,6 +8,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.ByteArrayInputStream;
+import java.nio.ByteBuffer;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.zip.ZipEntry;
@@ -22,7 +23,10 @@ public class BootstrapZipTest {
     public void embeddedZipIsComplete() throws Exception {
         Set<String> names = new HashSet<>();
         byte[] buffer = new byte[8192];
-        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(TermuxInstaller.loadZipBytes()))) {
+        ByteBuffer archive = TermuxInstaller.loadZip();
+        byte[] zipBytes = new byte[archive.remaining()];
+        archive.get(zipBytes);
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 names.add(entry.getName());

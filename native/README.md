@@ -36,6 +36,10 @@ thin layer over the Rust core.
 * **Commands** (`process.rs`): starts the commands of `AppShell` and reads their
   output. `ShellParityTest` compares it with the Java original.
 
+* **Bootstrap** (`bootstrap.rs` in `termux-app`): unpacks the archive that
+  `libtermux-bootstrap.so` holds, without a copy in the Java heap.
+  `BootstrapParityTest` compares it with the Java original.
+
 Generated files (`wcwidth` tables, color schemes) are produced by the scripts
 in [`tools/`](tools/) from the Java sources; do not edit them by hand.
 

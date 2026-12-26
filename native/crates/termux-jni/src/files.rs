@@ -2,10 +2,11 @@
 
 use std::ptr;
 
-use jni::objects::{JClass, JObject, JObjectArray, JString, JValue};
+use jni::objects::{JByteBuffer, JClass, JObject, JObjectArray, JString, JValue};
 use jni::sys::{jboolean, jint, jlong, jobjectArray, jsize, jstring};
 use jni::JNIEnv;
 
+use termux_app::bootstrap::{self, Failure};
 use termux_app::file_names;
 use termux_app::files::{self, paths, Copy, Exception, FileError, Files, Host, Log, Permissions};
 use termux_app::results::{self, CommandResult};
@@ -105,6 +106,10 @@ fn error_to_java(env: &mut JNIEnv, error: &FileError) -> jni::errors::Result<job
             all.flat_map(|Exception { class, message, .. }| [Some(*class), Some(message.as_str())]),
         );
     }
+    texts_to_java(env, texts)
+}
+
+fn texts_to_java(env: &mut JNIEnv, texts: Vec<Option<&str>>) -> jni::errors::Result<jobjectArray> {
     let array = env.new_object_array(texts.len() as jsize, "java/lang/String", JObject::null())?;
     for (index, text) in texts.into_iter().enumerate() {
         if let Some(text) = text {
@@ -702,5 +707,38 @@ pub extern "system" fn Java_com_termux_shared_jni_FilesJni_writeResultFiles<'loc
         Ok(move |files: &mut Files| {
             result.write_files(files, &directory, &suffix, &timestamp, keep_time != 0)
         })
+    })
+}
+
+/// Returns null, the error of a directory as the other operations do, or only the class
+/// and message of an exception.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_FilesJni_extractBootstrap<'local>(
+    mut env: JNIEnv<'local>,
+    class: JClass<'local>,
+    archive: JByteBuffer<'local>,
+    directory: JString<'local>,
+) -> jobjectArray {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let directory = text_argument(env, &directory)?;
+        let text = |error: jni::errors::Error| error.to_string();
+        let address = env.get_direct_buffer_address(&archive).map_err(text)?;
+        let length = env.get_direct_buffer_capacity(&archive).map_err(text)?;
+        // SAFETY: the buffer describes this memory. `archive` keeps it alive during the
+        // call, and nothing writes to it.
+        let archive = unsafe { std::slice::from_raw_parts(address, length) };
+        let mut host = JavaHost {
+            env,
+            class: &class,
+            directory_filter: None,
+        };
+        match bootstrap::extract(&mut Files::new(&mut host), archive, &directory) {
+            Ok(()) => Ok(ptr::null_mut()),
+            Err(Failure::Directory(error)) => error_to_java(env, &error).map_err(text),
+            Err(Failure::Other(exception)) => {
+                texts_to_java(env, vec![Some(exception.class), Some(&exception.message)])
+                    .map_err(text)
+            }
+        }
     })
 }

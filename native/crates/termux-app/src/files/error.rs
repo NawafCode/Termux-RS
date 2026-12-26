@@ -51,6 +51,11 @@ impl Exception {
         )
     }
 
+    /// The exception of `java.io` for a file that cannot be written to.
+    pub fn write(error: &io::Error) -> Self {
+        Self::io(format!("write failed: {}", errno_text(error)))
+    }
+
     /// The exception of `android.system.Os` for a failed system call.
     pub fn errno(call: &str, error: &io::Error) -> Self {
         Self::new(

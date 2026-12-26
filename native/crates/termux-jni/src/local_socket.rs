@@ -7,7 +7,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
 use jni::errors::Error;
-use jni::objects::{JByteArray, JClass, JObject, JString, JValue};
+use jni::objects::{JByteArray, JClass, JObject, JObjectArray, JString, JValue};
 use jni::sys::{jint, jlong, jobject};
 use jni::JNIEnv;
 
@@ -157,6 +157,26 @@ pub extern "system" fn Java_com_termux_shared_net_socket_local_LocalSocketManage
         env.set_byte_array_region(&data, 0, &received)?;
         result?;
         Ok(filled as jint)
+    })
+}
+
+/// Stores the text in the first element of `text`, also after a failure.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_net_socket_local_LocalSocketManager_readTextNative(
+    mut env: JNIEnv,
+    _class: JClass,
+    title: JString,
+    fd: jint,
+    text: JObjectArray,
+    deadline: jlong,
+) -> jobject {
+    respond(&mut env, &title, |env| {
+        let mut received = String::new();
+        let result = local_socket::read_text(fd, deadline, &mut received);
+        let received = env.new_string(received)?;
+        env.set_object_array_element(&text, 0, received)?;
+        result?;
+        Ok(0)
     })
 }
 

@@ -646,12 +646,8 @@ impl<'a> Files<'a> {
             .truncate(!append)
             .open(&path)
             .map_err(|failure| failed(Exception::open(&path, &failure)))?;
-        file.write_all(text.as_bytes()).map_err(|failure| {
-            failed(Exception::io(format!(
-                "write failed: {}",
-                error::errno_text(&failure)
-            )))
-        })
+        file.write_all(text.as_bytes())
+            .map_err(|failure| failed(Exception::write(&failure)))
     }
 
     fn apply_permissions(&mut self, label: &str, path: &str, permissions: Permissions) {
