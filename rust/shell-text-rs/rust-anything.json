@@ -1,0 +1,252 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../reference",
+  "unit": "src/main/java/reference/ShellTextReference.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "shell-text-rs",
+  "exports": [
+    {
+      "name": "isVariableName",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 7,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "reference.ShellTextReference.isVariableName(String name)"
+    },
+    {
+      "name": "dotEnvLine",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 12,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "value",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "escaped",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.ShellTextReference.dotEnvLine(String name, String value, boolean escaped)"
+    },
+    {
+      "name": "interpreterName",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 24,
+      "params": [
+        {
+          "name": "header",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "int[]"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.ShellTextReference.interpreterName(int[] header)"
+    },
+    {
+      "name": "truncate",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 63,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "maxLength",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "fromEnd",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "onNewline",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "addPrefix",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int[]",
+      "prototype": "reference.ShellTextReference.truncate(String text, int maxLength, boolean fromEnd, boolean onNewline, boolean addPrefix)"
+    },
+    {
+      "name": "failedResult",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 96,
+      "params": [
+        {
+          "name": "err",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "errmsg",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "stdout",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "stderr",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "exitCode",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.ShellTextReference.failedResult(String err, String errmsg, String stdout, String stderr, String exitCode)"
+    },
+    {
+      "name": "fullResult",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 102,
+      "params": [
+        {
+          "name": "stdout",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "stderr",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "exitCode",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.ShellTextReference.fullResult(String stdout, String stderr, String exitCode)"
+    },
+    {
+      "name": "stdoutResult",
+      "file": "src/main/java/reference/ShellTextReference.java",
+      "line": 107,
+      "params": [
+        {
+          "name": "stdout",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "exitCode",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "reference.ShellTextReference.stdoutResult(String stdout, String exitCode)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "bindings"
+}

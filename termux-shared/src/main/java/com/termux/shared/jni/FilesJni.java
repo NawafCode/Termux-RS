@@ -98,6 +98,32 @@ public final class FilesJni {
     @Nullable
     public static native String[] prepareFileToWrite(@NonNull String label, @NonNull String path);
 
+    /**
+     * Write text as UTF-8.
+     *
+     * @param label The label with a space at the end, or an empty text.
+     */
+    @Nullable
+    public static native String[] writeText(@NonNull String label, @NonNull String path, @NonNull String text, boolean append);
+
+    /**
+     * Get the default text for a single file with the result of a command.
+     *
+     * @param texts The stdout, stderr, exit code and error messages. Those that are not set are empty.
+     */
+    @NonNull
+    public static native String resultText(@NonNull String[] texts, int errCode, boolean failed);
+
+    /** Write the result of a command to one file, which appears when it is complete. */
+    @Nullable
+    public static native String[] writeResultFile(@NonNull String directory, @NonNull String name, @NonNull String text,
+                                                   @NonNull String timestamp, boolean keepTime);
+
+    /** Write every part of the result of a command to its own file, the one with the error code last. */
+    @Nullable
+    public static native String[] writeResultFiles(@NonNull String directory, @NonNull String suffix, @NonNull String[] texts,
+                                                    int errCode, @NonNull String timestamp, boolean keepTime);
+
     /** Always returns {@code null}. */
     @Nullable
     public static native String[] setPermissions(@Nullable String label, @Nullable String path, @Nullable String permissions, boolean missingOnly);

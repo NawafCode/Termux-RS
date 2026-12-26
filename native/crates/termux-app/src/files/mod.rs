@@ -9,15 +9,15 @@ mod operations;
 pub mod paths;
 mod transfer;
 
-use std::fs;
-use std::io;
+use std::fs::{self, File};
+use std::io::{self, Read};
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 pub use error::{Exception, FileError};
 pub use operations::{Copy, Files, Permissions};
 
-use crate::file_names;
+use crate::{file_names, shell_text};
 
 /// Whether `path` is a directory, or a link to one, that this process may read.
 pub fn is_readable_directory(path: &str) -> bool {
@@ -29,6 +29,18 @@ pub fn is_readable_directory(path: &str) -> bool {
 fn normalize_path(path: &str) -> String {
     // The port returns a `Result` only for rust-anything.
     file_names::normalize_path(path.to_owned()).unwrap_or_default()
+}
+
+/// The name of the program that has to run the file at `path`, or `None` if the file
+/// runs by itself or cannot be read.
+pub fn interpreter(path: &str) -> Option<String> {
+    let mut header = [0; shell_text::HEADER_LENGTH];
+    // One call, as in Java. A script is a regular file, so this reads all there is.
+    let length = File::open(paths::file_path(path))
+        .ok()?
+        .read(&mut header)
+        .ok()?;
+    shell_text::interpreter(&header[..length])
 }
 
 /// What the app does for operations on files.

@@ -10,7 +10,6 @@ import androidx.annotation.Nullable;
 
 import com.google.common.base.Joiner;
 import com.termux.shared.R;
-import com.termux.shared.data.DataUtils;
 import com.termux.shared.shell.command.ExecutionCommand;
 import com.termux.shared.shell.command.environment.ShellEnvironmentUtils;
 import com.termux.shared.shell.command.result.ResultData;
@@ -19,12 +18,10 @@ import com.termux.shared.logger.Logger;
 import com.termux.shared.shell.command.ExecutionCommand.ExecutionState;
 import com.termux.shared.shell.command.environment.IShellEnvironment;
 import com.termux.shared.shell.ShellUtils;
-import com.termux.shared.shell.StreamGobbler;
+import com.termux.shared.shell.NativeProcess;
 
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -36,13 +33,13 @@ import java.util.List;
  */
 public final class AppShell {
 
-    private final Process mProcess;
+    private final NativeProcess mProcess;
     private final ExecutionCommand mExecutionCommand;
     private final AppShellClient mAppShellClient;
 
     private static final String LOG_TAG = "AppShell";
 
-    private AppShell(@NonNull final Process process, @NonNull final ExecutionCommand executionCommand,
+    private AppShell(@NonNull final NativeProcess process, @NonNull final ExecutionCommand executionCommand,
                      final AppShellClient appShellClient) {
         this.mProcess = process;
         this.mExecutionCommand = executionCommand;
@@ -126,9 +123,9 @@ public final class AppShell {
             Joiner.on("\n").join(environmentArray));
 
         // Exec the process
-        final Process process;
+        final NativeProcess process;
         try {
-            process = Runtime.getRuntime().exec(commandArray, environmentArray, new File(executionCommand.workingDirectory));
+            process = NativeProcess.start(commandArray, environmentArray, new File(executionCommand.workingDirectory));
         } catch (IOException e) {
             executionCommand.setStateFailed(Errno.ERRNO_FAILED.getCode(), currentPackageContext.getString(R.string.error_failed_to_execute_app_shell_command, executionCommand.getCommandIdAndLabelLogString()), e);
             AppShell.processAppShellResult(null, executionCommand);
@@ -137,93 +134,30 @@ public final class AppShell {
 
         final AppShell appShell = new AppShell(process, executionCommand, appShellClient);
         if (isSynchronous) {
-            try {
-                appShell.executeInner(currentPackageContext);
-            } catch (IllegalThreadStateException | InterruptedException e) {
-                // TODO: Should either of these be handled or returned?
-            }
+            appShell.executeInner();
         } else {
-            new Thread() {
-                @Override
-                public void run() {
-                    try {
-                        appShell.executeInner(currentPackageContext);
-                    } catch (IllegalThreadStateException | InterruptedException e) {
-                        // TODO: Should either of these be handled or returned?
-                    }
-                }
-            }.start();
+            new Thread(appShell::executeInner).start();
         }
 
         return appShell;
     }
 
     /**
-     * Sets up stdout and stderr readers for the {@link #mProcess} and waits for the process to end.
+     * Reads stdout and stderr of the {@link #mProcess} and waits for the process to end.
      *
      * If the processes finishes, then sets {@link ResultData#stdout}, {@link ResultData#stderr}
      * and {@link ResultData#exitCode} for the {@link #mExecutionCommand} of the {@code appShell}
      * and then calls {@link #processAppShellResult(AppShell, ExecutionCommand) to process the result}.
-     *
-     * @param context The {@link Context} for operations.
      */
-    private void executeInner(@NonNull final Context context) throws IllegalThreadStateException, InterruptedException {
-        mExecutionCommand.mPid = ShellUtils.getPid(mProcess);
+    private void executeInner() {
+        mExecutionCommand.mPid = mProcess.getPid();
 
         Logger.logDebug(LOG_TAG, "Running \"" + mExecutionCommand.getCommandIdAndLabelLogString() + "\" AppShell with pid " + mExecutionCommand.mPid);
 
         mExecutionCommand.resultData.exitCode = null;
 
-        // setup stdin, and stdout and stderr gobblers
-        DataOutputStream STDIN = new DataOutputStream(mProcess.getOutputStream());
-        StreamGobbler STDOUT = new StreamGobbler(mExecutionCommand.mPid + "-stdout", mProcess.getInputStream(), mExecutionCommand.resultData.stdout, mExecutionCommand.backgroundCustomLogLevel);
-        StreamGobbler STDERR = new StreamGobbler(mExecutionCommand.mPid + "-stderr", mProcess.getErrorStream(), mExecutionCommand.resultData.stderr, mExecutionCommand.backgroundCustomLogLevel);
-
-        // start gobbling
-        STDOUT.start();
-        STDERR.start();
-
-        if (!DataUtils.isNullOrEmpty(mExecutionCommand.stdin)) {
-            try {
-                STDIN.write((mExecutionCommand.stdin + "\n").getBytes(StandardCharsets.UTF_8));
-                STDIN.flush();
-                STDIN.close();
-                //STDIN.write("exit\n".getBytes(StandardCharsets.UTF_8));
-                //STDIN.flush();
-            } catch(IOException e) {
-                if (e.getMessage() != null && (e.getMessage().contains("EPIPE") || e.getMessage().contains("Stream closed"))) {
-                    // Method most horrid to catch broken pipe, in which case we
-                    // do nothing. The command is not a shell, the shell closed
-                    // STDIN, the script already contained the exit command, etc.
-                    // these cases we want the output instead of returning null.
-                } else {
-                    // other issues we don't know how to handle, leads to
-                    // returning null
-                    mExecutionCommand.setStateFailed(Errno.ERRNO_FAILED.getCode(), context.getString(R.string.error_exception_received_while_executing_app_shell_command, mExecutionCommand.getCommandIdAndLabelLogString(), e.getMessage()), e);
-                    mExecutionCommand.resultData.exitCode = 1;
-                    AppShell.processAppShellResult(this, null);
-                    kill();
-                    return;
-                }
-            }
-        }
-
-        // wait for our process to finish, while we gobble away in the background
-        int exitCode = mProcess.waitFor();
-
-        // make sure our threads are done gobbling
-        // and the process is destroyed - while the latter shouldn't be
-        // needed in theory, and may even produce warnings, in "normal" Java
-        // they are required for guaranteed cleanup of resources, so lets be
-        // safe and do this on Android as well
-        try {
-            STDIN.close();
-        } catch (IOException e) {
-            // might be closed already
-        }
-        STDOUT.join();
-        STDERR.join();
-        mProcess.destroy();
+        int exitCode = mProcess.collect(mExecutionCommand.stdin, mExecutionCommand.resultData.stdout,
+            mExecutionCommand.resultData.stderr, mExecutionCommand.backgroundCustomLogLevel);
 
         // Process result
         if (exitCode == 0)
@@ -278,7 +212,7 @@ public final class AppShell {
      * Kill this {@link AppShell} by sending a {@link OsConstants#SIGILL} to its {@link #mProcess}.
      */
     public void kill() {
-        int pid = ShellUtils.getPid(mProcess);
+        int pid = mProcess.getPid();
         try {
             // Send SIGKILL to process
             Os.kill(pid, OsConstants.SIGKILL);

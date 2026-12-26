@@ -148,6 +148,10 @@ pub const CREATING_FAILED_WITH_EXCEPTION: Errno = file(
     "Creating %1$s at path \"%2$s\" failed.\nException: %3$s",
 );
 pub const CANNOT_OVERWRITE_NON_SYMLINK: Errno = file(202, "Cannot overwrite %1$s while creating symlink at \"%2$s\" to \"%3$s\" since destination file type \"%4$s\" is not a symlink.");
+pub const WRITING_TEXT_FAILED: Errno = file(
+    351,
+    "Writing text to %1$s at path \"%2$s\" failed.\nException: %3$s",
+);
 pub const CREATING_SYMLINK_FAILED: Errno = file(
     203,
     "Creating %1$s at path \"%2$s\" to \"%3$s\" failed.\nException: %4$s",

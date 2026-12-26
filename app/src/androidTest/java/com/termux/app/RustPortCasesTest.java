@@ -15,11 +15,13 @@ import com.termux.shared.file.filesystem.FilePermissions;
 import com.termux.shared.file.filesystem.FileTypes;
 import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.jni.SettingsJni;
+import com.termux.shared.jni.ShellJni;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.markdown.MarkdownUtils;
 import com.termux.shared.net.url.UrlUtils;
 import com.termux.shared.settings.properties.SharedProperties;
 import com.termux.shared.shell.ArgumentTokenizer;
+import com.termux.shared.shell.command.environment.ShellEnvironmentUtils;
 import com.termux.terminal.KeyHandler;
 
 import org.json.JSONArray;
@@ -125,6 +127,21 @@ public class RustPortCasesTest {
         });
         assertNull(FileUtils.normalizePath(null));
         assertNull(FileUtils.sanitizeFileName(null, true, true));
+    }
+
+    @Test
+    public void shellText() throws Exception {
+        replay("shell-text-rs", (function, arguments) -> {
+            switch (function) {
+                case "isVariableName":
+                    return ShellEnvironmentUtils.isValidEnvironmentVariableName(arguments.getString(0));
+                case "dotEnvLine":
+                    return ShellJni.dotEnvLine(arguments.getString(0), arguments.getString(1), arguments.getBoolean(2));
+                default:
+                    // Only part of a larger native function
+                    return SKIPPED;
+            }
+        });
     }
 
     private static int toMode(Set<FilePermission> permissions) {

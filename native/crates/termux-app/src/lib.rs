@@ -4,6 +4,7 @@
 //! needs from the system is passed in by `termux-jni`.
 
 pub mod files;
+pub mod results;
 pub mod settings;
 
 // Ported from Java and verified with rust-anything, see `rust/MAP.md`.
@@ -20,3 +21,6 @@ pub mod preferences;
 /// The format of `termux.properties` and the meaning of its keys.
 #[path = "../../../../rust/properties-rs/src/port.rs"]
 pub mod properties;
+/// Texts around shell commands: variables, interpreters and results.
+#[path = "../../../../rust/shell-text-rs/src/port.rs"]
+pub mod shell_text;

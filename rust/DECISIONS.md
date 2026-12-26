@@ -98,3 +98,21 @@ compared on real files.
 - Android 5 to 7: regular files are copied as before (with the time, without the
   mode). The text of an error while deleting is the one of Android 8 and later.
   Neither was tested on such a version.
+
+## ADR-011: Rust runs commands, Java keeps their description
+Status: accepted (2026-12-26)
+Context: `AppShell` used `Runtime.exec()` and two threads that read its output.
+Decision: `termux_core::process` starts the command, writes its input and reads
+its output with a single loop. `NativeProcess` gives it to Java as a `Process`.
+- `ExecutionCommand`, `ResultConfig` and `ResultData` stay in Java: their public
+  fields are the API of the plugin apps, and their texts are one line entries
+  (ADR-009). So do pending intents, formats of the caller (`String.format()`),
+  and what the environment takes from Android packages and preferences.
+- A program keeps the signal mask of the thread that starts it, as before.
+- `AppShell.getProcess()` has no output streams any more, only the input. The
+  output was always read by `AppShell` itself.
+- Interrupting a thread that runs a command does not end the wait. Before, the
+  command went on without anyone waiting for it.
+- `StreamGobbler` stays for apps that use the library.
+- `killIfExecuting()` does not stop the command, neither here nor before: it
+  marks the command as failed first and then only kills one that is executing.

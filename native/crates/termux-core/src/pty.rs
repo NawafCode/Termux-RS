@@ -300,7 +300,7 @@ fn slave_name(fd: RawFd) -> io::Result<CString> {
 
 /// Replaces the environment of the current process without allocating.
 #[cfg(target_os = "macos")]
-unsafe fn set_environment(env: *mut *mut c_char) {
+pub(crate) unsafe fn set_environment(env: *mut *mut c_char) {
     let environ = libc::_NSGetEnviron();
     if !environ.is_null() {
         *environ = env;
@@ -309,7 +309,7 @@ unsafe fn set_environment(env: *mut *mut c_char) {
 
 /// Replaces the environment of the current process without allocating.
 #[cfg(all(unix, not(target_os = "macos")))]
-unsafe fn set_environment(env: *mut *mut c_char) {
+pub(crate) unsafe fn set_environment(env: *mut *mut c_char) {
     extern "C" {
         static mut environ: *mut *mut c_char;
     }
@@ -485,7 +485,7 @@ unsafe fn find_env_value(env: *const *mut c_char, name: &[u8]) -> *const c_char 
 
 /// Reads the current errno without allocating, so it is safe to call in the
 /// post-fork child where the Rust allocator may be in an inconsistent state.
-fn last_os_error() -> i32 {
+pub(crate) fn last_os_error() -> i32 {
     std::io::Error::last_os_error().raw_os_error().unwrap_or(0)
 }
 
@@ -584,7 +584,7 @@ fn build_env(environment: &[String]) -> io::Result<Vec<CString>> {
 }
 
 /// Lists the file descriptors currently open in this process.
-fn collect_open_fds() -> io::Result<Vec<RawFd>> {
+pub(crate) fn collect_open_fds() -> io::Result<Vec<RawFd>> {
     let mut fds = Vec::new();
 
     for entry in std::fs::read_dir("/proc/self/fd")? {
