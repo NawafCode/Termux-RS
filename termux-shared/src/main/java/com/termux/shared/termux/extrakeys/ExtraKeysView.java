@@ -33,6 +33,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
 import com.termux.shared.R;
+import com.termux.shared.jni.InterfaceJni;
 import com.termux.shared.termux.terminal.io.TerminalExtraKeys;
 import com.termux.shared.theme.ThemeUtils;
 
@@ -340,11 +341,7 @@ public final class ExtraKeysView extends GridLayout {
 
     /** Set {@link #mLongPressTimeout}. */
     public void setLongPressTimeout(int longPressDuration) {
-        if (longPressDuration >= MIN_LONG_PRESS_DURATION && longPressDuration <= MAX_LONG_PRESS_DURATION) {
-            mLongPressTimeout = longPressDuration;
-        } else {
-            mLongPressTimeout = FALLBACK_LONG_PRESS_DURATION;
-        }
+        mLongPressTimeout = InterfaceJni.longPressTimeout(longPressDuration);
     }
 
     /** Get {@link #mLongPressRepeatDelay}. */
@@ -354,11 +351,7 @@ public final class ExtraKeysView extends GridLayout {
 
     /** Set {@link #mLongPressRepeatDelay}. */
     public void setLongPressRepeatDelay(int longPressRepeatDelay) {
-        if (mLongPressRepeatDelay >= MIN_LONG_PRESS__REPEAT_DELAY && mLongPressRepeatDelay <= MAX_LONG_PRESS__REPEAT_DELAY) {
-            mLongPressRepeatDelay = longPressRepeatDelay;
-        } else {
-            mLongPressRepeatDelay = DEFAULT_LONG_PRESS_REPEAT_DELAY;
-        }
+        mLongPressRepeatDelay = InterfaceJni.longPressRepeatDelay(mLongPressRepeatDelay, longPressRepeatDelay);
     }
 
 
@@ -420,53 +413,21 @@ public final class ExtraKeysView extends GridLayout {
                 });
 
                 button.setOnTouchListener((view, event) -> {
-                    switch (event.getAction()) {
-                        case MotionEvent.ACTION_DOWN:
-                            view.setBackgroundColor(mButtonActiveBackgroundColor);
-                            // Start long press scheduled executors which will be stopped in next MotionEvent
-                            startScheduledExecutors(view, buttonInfo, button);
-                            return true;
+                    // Stopped first, so that no key repeats after its count was read.
+                    if (event.getAction() == MotionEvent.ACTION_UP) stopScheduledExecutors();
 
-                        case MotionEvent.ACTION_MOVE:
-                            if (buttonInfo.getPopup() != null) {
-                                // Show popup on swipe up
-                                if (mPopupWindow == null && event.getY() < 0) {
-                                    stopScheduledExecutors();
-                                    view.setBackgroundColor(mButtonBackgroundColor);
-                                    showPopup(view, buttonInfo.getPopup());
-                                }
-                                if (mPopupWindow != null && event.getY() > 0) {
-                                    view.setBackgroundColor(mButtonActiveBackgroundColor);
-                                    dismissPopup();
-                                }
-                            }
-                            return true;
+                    int touch = InterfaceJni.extraKeyTouch(event.getAction(), event.getY(),
+                        buttonInfo.getPopup() != null, mPopupWindow != null, mLongPressCount);
 
-                        case MotionEvent.ACTION_CANCEL:
-                            view.setBackgroundColor(mButtonBackgroundColor);
-                            stopScheduledExecutors();
-                            return true;
-
-                        case MotionEvent.ACTION_UP:
-                            view.setBackgroundColor(mButtonBackgroundColor);
-                            stopScheduledExecutors();
-                            // If ACTION_UP up was not from a repetitive key or was with a key with a popup button
-                            if (mLongPressCount == 0 || mPopupWindow != null) {
-                                // Trigger popup button click if swipe up complete
-                                if (mPopupWindow != null) {
-                                    dismissPopup();
-                                    if (buttonInfo.getPopup() != null) {
-                                        onAnyExtraKeyButtonClick(view, buttonInfo.getPopup(), button);
-                                    }
-                                } else {
-                                    view.performClick();
-                                }
-                            }
-                            return true;
-
-                        default:
-                            return true;
-                    }
+                    if ((touch & InterfaceJni.TOUCH_STOP_TIMERS) != 0) stopScheduledExecutors();
+                    if ((touch & InterfaceJni.TOUCH_HIGHLIGHT) != 0) view.setBackgroundColor(mButtonActiveBackgroundColor);
+                    if ((touch & InterfaceJni.TOUCH_REMOVE_HIGHLIGHT) != 0) view.setBackgroundColor(mButtonBackgroundColor);
+                    if ((touch & InterfaceJni.TOUCH_START_TIMERS) != 0) startScheduledExecutors(view, buttonInfo, button);
+                    if ((touch & InterfaceJni.TOUCH_SHOW_POPUP) != 0) showPopup(view, buttonInfo.getPopup());
+                    if ((touch & InterfaceJni.TOUCH_CLOSE_POPUP) != 0) dismissPopup();
+                    if ((touch & InterfaceJni.TOUCH_PRESS_POPUP_KEY) != 0) onAnyExtraKeyButtonClick(view, buttonInfo.getPopup(), button);
+                    if ((touch & InterfaceJni.TOUCH_PRESS_KEY) != 0) view.performClick();
+                    return true;
                 });
 
                 LayoutParams param = new GridLayout.LayoutParams();
@@ -523,9 +484,7 @@ public final class ExtraKeysView extends GridLayout {
             if (state == null) return;
 
             // Toggle active state and disable lock state if new state is not active
-            state.setIsActive(!state.isActive);
-            if (!state.isActive)
-                state.setIsLocked(false);
+            state.setState(InterfaceJni.tapSpecialButton(state.getState()));
         } else {
             onExtraKeyButtonClick(view, buttonInfo, button);
         }
@@ -578,8 +537,7 @@ public final class ExtraKeysView extends GridLayout {
 
         public void run() {
             // Toggle active and lock state
-            mState.setIsLocked(!mState.isActive);
-            mState.setIsActive(!mState.isActive);
+            mState.setState(InterfaceJni.holdSpecialButton(mState.getState()));
             mLongPressCount++;
         }
     }
@@ -644,14 +602,10 @@ public final class ExtraKeysView extends GridLayout {
         SpecialButtonState state = mSpecialButtons.get(specialButton);
         if (state == null) return null;
 
-        if (!state.isCreated || !state.isActive)
-            return false;
-
         // Disable active state only if not locked
-        if (autoSetInActive && !state.isLocked)
-            state.setIsActive(false);
-
-        return true;
+        int newState = InterfaceJni.readSpecialButton(state.getState(), autoSetInActive);
+        state.setState(newState);
+        return (newState & InterfaceJni.BUTTON_PRESSED) != 0;
     }
 
     public MaterialButton createSpecialButton(String buttonKey, boolean needUpdate) {

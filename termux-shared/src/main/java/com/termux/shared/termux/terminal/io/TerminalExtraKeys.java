@@ -7,9 +7,9 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import com.google.android.material.button.MaterialButton;
+import com.termux.shared.jni.InterfaceJni;
 import com.termux.shared.termux.extrakeys.ExtraKeyButton;
 import com.termux.shared.termux.extrakeys.ExtraKeysView;
-import com.termux.shared.termux.extrakeys.SpecialButton;
 import com.termux.terminal.TerminalSession;
 import com.termux.view.TerminalView;
 
@@ -27,24 +27,11 @@ public class TerminalExtraKeys implements ExtraKeysView.IExtraKeysView {
     @Override
     public void onExtraKeyButtonClick(View view, ExtraKeyButton buttonInfo, MaterialButton button) {
         if (buttonInfo.isMacro()) {
-            String[] keys = buttonInfo.getKey().split(" ");
-            boolean ctrlDown = false;
-            boolean altDown = false;
-            boolean shiftDown = false;
-            boolean fnDown = false;
-            for (String key : keys) {
-                if (SpecialButton.CTRL.getKey().equals(key)) {
-                    ctrlDown = true;
-                } else if (SpecialButton.ALT.getKey().equals(key)) {
-                    altDown = true;
-                } else if (SpecialButton.SHIFT.getKey().equals(key)) {
-                    shiftDown = true;
-                } else if (SpecialButton.FN.getKey().equals(key)) {
-                    fnDown = true;
-                } else {
-                    onTerminalExtraKeyButtonClick(view, key, ctrlDown, altDown, shiftDown, fnDown);
-                    ctrlDown = false; altDown = false; shiftDown = false; fnDown = false;
-                }
+            for (String key : InterfaceJni.macroKeys(buttonInfo.getKey())) {
+                int modifiers = Character.digit(key.charAt(0), 16);
+                onTerminalExtraKeyButtonClick(view, key.substring(1),
+                    (modifiers & InterfaceJni.MODIFIER_CTRL) != 0, (modifiers & InterfaceJni.MODIFIER_ALT) != 0,
+                    (modifiers & InterfaceJni.MODIFIER_SHIFT) != 0, (modifiers & InterfaceJni.MODIFIER_FN) != 0);
             }
         } else {
             onTerminalExtraKeyButtonClick(view, buttonInfo.getKey(), false, false, false, false);
@@ -55,11 +42,7 @@ public class TerminalExtraKeys implements ExtraKeysView.IExtraKeysView {
         if (PRIMARY_KEY_CODES_FOR_STRINGS.containsKey(key)) {
             Integer keyCode = PRIMARY_KEY_CODES_FOR_STRINGS.get(key);
             if (keyCode == null) return;
-            int metaState = 0;
-            if (ctrlDown) metaState |= KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
-            if (altDown) metaState |= KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
-            if (shiftDown) metaState |= KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
-            if (fnDown) metaState |= KeyEvent.META_FUNCTION_ON;
+            int metaState = InterfaceJni.extraKeyMetaState(ctrlDown, altDown, shiftDown, fnDown);
 
             KeyEvent keyEvent = new KeyEvent(0, 0, KeyEvent.ACTION_UP, keyCode, 0, metaState);
             mTerminalView.onKeyDown(keyCode, keyEvent);

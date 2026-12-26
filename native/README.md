@@ -48,7 +48,8 @@ in [`tools/`](tools/) from the Java sources; do not edit them by hand.
 
 * **Ports checked by rust-anything** (`urls`, `key_codes`, `arguments`,
   `file_permissions`, `url_text`, `conversions`, and in `termux-app`
-  `properties`, `preferences`, `messages`, `file_names`, `shell_text` and `service_logic`): compiled from
+  `properties`, `preferences`, `messages`, `file_names`, `shell_text`,
+  `service_logic`, `view_logic` and `interface_logic`): compiled from
   `rust/<unit>/src/port.rs`, which is verified against the Java original. See
   [`rust/MAP.md`](../rust/MAP.md).
 

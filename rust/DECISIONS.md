@@ -184,3 +184,17 @@ through `TerminalViewLogic`.
   (Adlam) and U+2067, so the Canvas renderer shows a row with only those from left
   to right. The GPU renderer and the selection order them. If the Canvas renderer
   draws such a row, touches do not match it.
+
+## ADR-016: Rust decides what extra keys, shortcuts and the session list do
+Status: accepted (2026-12-26)
+Context: these classes mix decisions with calls to views, dialogs and the service.
+Decision: the decisions are in `interface_logic`, which Java calls through
+`InterfaceJni`. Java does what the returned numbers say.
+- The layout of the extra keys (`ExtraKeysInfo`, `ExtraKeyButton`) stays in Java. It
+  is read with `org.json` of Android, whose error messages the user sees, and
+  the names and aliases of keys are public maps that callers can pass.
+- The shortcuts of `termux.properties` stay in Java. They compare characters in
+  lower case, for which Android has its own version of Unicode.
+- The context menu stays in Java: it only connects texts with calls to Android.
+- `setLongPressRepeatDelay()` still checks the old value instead of the new one.
+  This error is from the original.

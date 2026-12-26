@@ -10,13 +10,13 @@ import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
-import android.text.TextUtils;
 import android.widget.ListView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.termux.R;
+import com.termux.shared.jni.InterfaceJni;
 import com.termux.shared.interact.ShareUtils;
 import com.termux.shared.termux.shell.command.runner.terminal.TermuxSession;
 import com.termux.shared.termux.interact.TextInputDialogUtils;
@@ -165,18 +165,14 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
                 mActivity.showToast(toToastTitle(finishedSession) + " - exited", true);
         }
 
-        if (mActivity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
-            // On Android TV devices we need to use older behaviour because we may
-            // not be able to have multiple launcher icons.
-            if (service.getTermuxSessionsSize() > 1 || isPluginExecutionCommandWithPendingResult) {
-                removeFinishedSession(finishedSession);
-            }
-        } else {
-            // Once we have a separate launcher icon for the failsafe session, it
-            // should be safe to auto-close session on exit code '0' or '130'.
-            if (finishedSession.getExitStatus() == 0 || finishedSession.getExitStatus() == 130 || isPluginExecutionCommandWithPendingResult) {
-                removeFinishedSession(finishedSession);
-            }
+        // On Android TV devices we need to use older behaviour because we may
+        // not be able to have multiple launcher icons.
+        // Once we have a separate launcher icon for the failsafe session, it
+        // should be safe to auto-close session on exit code '0' or '130'.
+        boolean isTelevision = mActivity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+        if (InterfaceJni.closesWhenFinished(isTelevision, service.getTermuxSessionsSize(),
+            finishedSession.getExitStatus(), isPluginExecutionCommandWithPendingResult)) {
+            removeFinishedSession(finishedSession);
         }
     }
 
@@ -320,11 +316,7 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
         TerminalSession currentTerminalSession = mActivity.getCurrentSession();
         int index = service.getIndexOfSession(currentTerminalSession);
         int size = service.getTermuxSessionsSize();
-        if (forward) {
-            if (++index >= size) index = 0;
-        } else {
-            if (--index < 0) index = size - 1;
-        }
+        index = InterfaceJni.nextSession(index, size, forward);
 
         TermuxSession termuxSession = service.getTermuxSession(index);
         if (termuxSession != null)
@@ -437,14 +429,11 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
 
         int index = service.removeTermuxSession(finishedSession);
 
-        int size = service.getTermuxSessionsSize();
-        if (size == 0) {
+        index = InterfaceJni.sessionAfterRemoval(index, service.getTermuxSessionsSize());
+        if (index == InterfaceJni.NO_SESSION) {
             // There are no sessions to show, so finish the activity.
             mActivity.finishActivityIfNotFinishing();
         } else {
-            if (index >= size) {
-                index = size - 1;
-            }
             TermuxSession termuxSession = service.getTermuxSession(index);
             if (termuxSession != null)
                 setCurrentSession(termuxSession.getTerminalSession());
@@ -477,17 +466,9 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
 
         final int indexOfSession = service.getIndexOfSession(session);
         if (indexOfSession < 0) return null;
-        StringBuilder toastTitle = new StringBuilder("[" + (indexOfSession + 1) + "]");
-        if (!TextUtils.isEmpty(session.mSessionName)) {
-            toastTitle.append(" ").append(session.mSessionName);
-        }
+        String name = session.mSessionName;
         String title = session.getTitle();
-        if (!TextUtils.isEmpty(title)) {
-            // Space to "[${NR}] or newline after session name:
-            toastTitle.append(session.mSessionName == null ? " " : "\n");
-            toastTitle.append(title);
-        }
-        return toastTitle.toString();
+        return InterfaceJni.sessionToast(indexOfSession, name != null, name == null ? "" : name, title == null ? "" : title);
     }
 
 

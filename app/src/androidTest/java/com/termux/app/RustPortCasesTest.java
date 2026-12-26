@@ -15,6 +15,7 @@ import com.termux.shared.file.filesystem.FilePermissions;
 import com.termux.shared.file.filesystem.FileTypes;
 import com.termux.shared.jni.MessagesJni;
 import com.termux.shared.jni.AppJni;
+import com.termux.shared.jni.InterfaceJni;
 import com.termux.shared.jni.SettingsJni;
 import com.termux.shared.jni.ShellJni;
 import com.termux.shared.logger.Logger;
@@ -38,6 +39,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Properties;
@@ -182,6 +184,58 @@ public class RustPortCasesTest {
                 default:
                     // Scrolling needs an emulator, see ViewLogicParityTest
                     return SKIPPED;
+            }
+        });
+    }
+
+    @Test
+    public void interfaceLogic() throws Exception {
+        replay("interface-logic-rs", (function, arguments) -> {
+            switch (function) {
+                case "longPressTimeout":
+                    return InterfaceJni.longPressTimeout(arguments.getInt(0));
+                case "longPressRepeatDelay":
+                    return InterfaceJni.longPressRepeatDelay(arguments.getInt(0), arguments.getInt(1));
+                case "extraKeyTouch":
+                    return InterfaceJni.extraKeyTouch(arguments.getInt(0), floatArgument(arguments.get(1)), arguments.getBoolean(2), arguments.getBoolean(3), arguments.getInt(4));
+                case "tapSpecialButton":
+                    return InterfaceJni.tapSpecialButton(arguments.getInt(0));
+                case "holdSpecialButton":
+                    return InterfaceJni.holdSpecialButton(arguments.getInt(0));
+                case "readSpecialButton":
+                    return InterfaceJni.readSpecialButton(arguments.getInt(0), arguments.getBoolean(1));
+                case "macroKeys":
+                    return new JSONArray(Arrays.asList(InterfaceJni.macroKeys(arguments.getString(0))));
+                case "extraKeyMetaState":
+                    return InterfaceJni.extraKeyMetaState(arguments.getBoolean(0), arguments.getBoolean(1), arguments.getBoolean(2), arguments.getBoolean(3));
+                case "toolbarHeight":
+                    return InterfaceJni.toolbarHeight(floatArgument(arguments.get(0)), arguments.getInt(1), floatArgument(arguments.get(2)));
+                case "sessionLabel":
+                    return InterfaceJni.sessionLabel(arguments.getInt(0), arguments.getString(1), arguments.getString(2));
+                case "sessionLabelBoldLength":
+                    return InterfaceJni.sessionLabelBoldLength(arguments.getInt(0), arguments.getString(1));
+                case "sessionLabelStyle":
+                    return InterfaceJni.sessionLabelStyle(arguments.getBoolean(0), arguments.getInt(1));
+                case "sessionToast":
+                    return InterfaceJni.sessionToast(arguments.getInt(0), arguments.getBoolean(1), arguments.getString(2), arguments.getString(3));
+                case "nextSession":
+                    return InterfaceJni.nextSession(arguments.getInt(0), arguments.getInt(1), arguments.getBoolean(2));
+                case "sessionAfterRemoval":
+                    return InterfaceJni.sessionAfterRemoval(arguments.getInt(0), arguments.getInt(1));
+                case "closesWhenFinished":
+                    return InterfaceJni.closesWhenFinished(arguments.getBoolean(0), arguments.getInt(1), arguments.getInt(2), arguments.getBoolean(3));
+                case "keyboardShortcut":
+                    return InterfaceJni.keyboardShortcut(arguments.getInt(0), arguments.getInt(1), arguments.getInt(2));
+                case "volumeKey":
+                    return InterfaceJni.volumeKey(arguments.getBoolean(0), arguments.getBoolean(1), arguments.getInt(2));
+                case "fnKey":
+                    return InterfaceJni.fnKey(arguments.getInt(0));
+                case "fontSizeStep":
+                    return InterfaceJni.fontSizeStep(floatArgument(arguments.get(0)));
+                case "softKeyboardToggle":
+                    return InterfaceJni.softKeyboardToggle(arguments.getBoolean(0), arguments.getBoolean(1), arguments.getBoolean(2), arguments.getBoolean(3));
+                default:
+                    throw new IllegalArgumentException(function);
             }
         });
     }
