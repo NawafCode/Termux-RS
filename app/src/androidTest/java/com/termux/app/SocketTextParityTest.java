@@ -225,7 +225,10 @@ public class SocketTextParityTest {
             assertTrue(am(file, "no-such-command").contains("unknown command 'no-such-command'"));
             assertTrue(am(file, "").startsWith("0\0"));
             // Needs the permission to display over other apps, which the test does not have
-            assertTrue(am(file, "startservice -n com.termux/.none").startsWith("1\0\0"));
+            String failure = am(file, "startservice -n com.termux/.none");
+            assertTrue(failure.startsWith("1\0\0"));
+            // Only one result
+            assertEquals(3, failure.split("\0", -1).length);
         } finally {
             manager.stop();
         }

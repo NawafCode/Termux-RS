@@ -131,5 +131,5 @@ the whole text, `sendDataToOutputStream()` sends it with one call.
 - Java keeps the dialogs and notifications of the installer, the links in
   `~/storage` (paths from Android, one system call each), the loop that accepts
   clients (callbacks of the public API) and the `am` command, a Java library.
-- Ported as it is: a failed `am` command gets a second result with the exit code
-  0 after the first one, because `processAmClient()` does not return.
+- A failed `am` command got a second result with the exit code 0 after the first
+  one. Fixed afterwards in its own commit.
