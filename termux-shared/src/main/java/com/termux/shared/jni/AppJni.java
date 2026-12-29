@@ -69,6 +69,30 @@ public final class AppJni {
     @NonNull
     public static native String[] systemProperties(@NonNull String output);
 
+    /** Get the name of a user, {@code null} if it has none. */
+    @Nullable
+    public static native String userName(int uid);
+
+    /** Get the SELinux context of a process, or of this one for {@code 0}. {@code null} if it cannot be read. */
+    @Nullable
+    public static native String processContext(int pid);
+
+    /** Get the SELinux context of a file, {@code null} if it cannot be read. */
+    @Nullable
+    public static native String fileContext(@NonNull String path);
+
+    /** Replace {@code $PREFIX} or {@code ~/} at the start of a path. */
+    @NonNull
+    public static native String expandPath(@NonNull String path, @NonNull String prefix, @NonNull String home);
+
+    /** The opposite of {@link #expandPath(String, String, String)}, for paths inside of the two directories. */
+    @NonNull
+    public static native String unexpandPath(@NonNull String path, @NonNull String prefix, @NonNull String home);
+
+    /** Get the directory in which a working directory may be created at a path. */
+    @NonNull
+    public static native String workingDirectoryParent(@NonNull String path, @NonNull String files, @NonNull String storage, @NonNull String externalStorage);
+
     // Called by the native code
 
     @Keep

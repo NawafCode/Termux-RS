@@ -6,8 +6,10 @@
 pub mod bootstrap;
 pub mod documents;
 pub mod files;
+pub mod identity;
 pub mod results;
 pub mod settings;
+pub mod termux_paths;
 
 // Ported from Java and verified with rust-anything, see `rust/MAP.md`.
 

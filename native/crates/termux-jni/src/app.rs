@@ -7,7 +7,7 @@ use jni::sys::{jboolean, jint, jobjectArray, jstring};
 use jni::JNIEnv;
 
 use termux_app::documents::{self, Document};
-use termux_app::{service_logic, system_properties};
+use termux_app::{identity, service_logic, system_properties, termux_paths};
 
 use crate::text_utils::{guarded, new_string, new_string_array, text_argument};
 
@@ -176,5 +176,98 @@ pub extern "system" fn Java_com_termux_shared_jni_AppJni_systemProperties<'local
     guarded(&mut env, ptr::null_mut(), |env| {
         let properties = system_properties::parse(text_argument(env, &output)?)?;
         new_string_array(env, &properties)
+    })
+}
+
+fn optional_string(env: &mut JNIEnv, text: Option<String>) -> Result<jstring, String> {
+    text.map_or(Ok(ptr::null_mut()), |text| new_string(env, &text))
+}
+
+/// Returns null for a user without a name.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_userName<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    uid: jint,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let name = u32::try_from(uid).ok().and_then(identity::user_name);
+        optional_string(env, name)
+    })
+}
+
+/// Returns null if the context cannot be read. A `pid` of 0 is this process.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_processContext<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    pid: jint,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        optional_string(env, identity::process_context((pid != 0).then_some(pid)))
+    })
+}
+
+/// Returns null if the context cannot be read.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_fileContext<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    path: JString<'local>,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let path = text_argument(env, &path)?;
+        optional_string(env, identity::file_context(&path))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_expandPath<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    path: JString<'local>,
+    prefix: JString<'local>,
+    home: JString<'local>,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let path = text_argument(env, &path)?;
+        let prefix = text_argument(env, &prefix)?;
+        let home = text_argument(env, &home)?;
+        new_string(env, &termux_paths::expand(&path, &prefix, &home))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_unexpandPath<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    path: JString<'local>,
+    prefix: JString<'local>,
+    home: JString<'local>,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let path = text_argument(env, &path)?;
+        let prefix = text_argument(env, &prefix)?;
+        let home = text_argument(env, &home)?;
+        new_string(env, &termux_paths::unexpand(&path, &prefix, &home))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_shared_jni_AppJni_workingDirectoryParent<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    path: JString<'local>,
+    files: JString<'local>,
+    storage: JString<'local>,
+    external_storage: JString<'local>,
+) -> jstring {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        let path = text_argument(env, &path)?;
+        let files = text_argument(env, &files)?;
+        let storage = text_argument(env, &storage)?;
+        let external = text_argument(env, &external_storage)?;
+        let parent = termux_paths::working_directory_parent(&path, &files, &storage, &external);
+        new_string(env, parent)
     })
 }

@@ -16,7 +16,7 @@ pub(crate) mod simd;
 pub(crate) mod sixel;
 mod state;
 
-pub use colors::TerminalColors;
+pub use colors::{cursor_color_for_background, update_color_scheme, TerminalColors};
 pub use iterm_image::ITermImage;
 pub use key_handler::get_code_from_termcap;
 pub use machine::TerminalEmulator;

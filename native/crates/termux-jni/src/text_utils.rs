@@ -1,5 +1,5 @@
-//! JNI bindings of the text functions behind `KeyHandler`, `ArgumentTokenizer`,
-//! `DataUtils`, `FilePermissions` and `UrlUtils`.
+//! JNI bindings of the functions behind `KeyHandler`, `WcWidth`, `TerminalColors`,
+//! `TerminalColorScheme`, `ArgumentTokenizer` and `DataUtils`.
 //!
 //! The Java classes keep their API and call `com.termux.shared.jni.TextUtilsJni`
 //! or `com.termux.terminal.JNI`.
@@ -7,13 +7,14 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
-use jni::objects::{JByteArray, JClass, JObject, JString, JValue};
-use jni::sys::{jboolean, jfloat, jint, jobjectArray, jsize, jstring};
+use jni::objects::{JByteArray, JClass, JIntArray, JObject, JObjectArray, JString, JValue};
+use jni::sys::{jboolean, jbyteArray, jfloat, jint, jobjectArray, jsize, jstring};
 use jni::JNIEnv;
 
-use termux_core::{arguments, conversions, emulator, key_codes};
+use termux_core::emulator::{self, TerminalColors};
+use termux_core::{arguments, conversions, key_codes, wcwidth};
 
-use crate::{read_java_string, throw_runtime};
+use crate::{read_java_string, read_string_array, throw_runtime};
 
 /// Exceptions a port can name at the start of its error, as `Name: message`.
 const EXCEPTIONS: [&str; 4] = [
@@ -132,6 +133,77 @@ pub extern "system" fn Java_com_termux_terminal_JNI_keyHandlerGetCodeFromTermcap
         emulator::get_code_from_termcap(&termcap, cursor_app != 0, keypad_application != 0)
             .map_or(Ok(ptr::null_mut()), |code| new_string(env, &code))
     })
+}
+
+/// Returns the widths of all code points, see [`wcwidth::packed_widths`].
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_characterWidths(
+    mut env: JNIEnv,
+    _class: JClass,
+) -> jbyteArray {
+    guarded(&mut env, ptr::null_mut(), |env| {
+        env.byte_array_from_slice(&wcwidth::packed_widths())
+            .map(JByteArray::into_raw)
+            .map_err(|error| error.to_string())
+    })
+}
+
+/// Returns 0 for a text that is not a color. Colors are never 0.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_parseColor(
+    mut env: JNIEnv,
+    _class: JClass,
+    text: JString,
+) -> jint {
+    guarded(&mut env, 0, |env| {
+        Ok(TerminalColors::parse(&text_argument(env, &text)?).unwrap_or(0))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_perceivedBrightness(
+    mut env: JNIEnv,
+    _class: JClass,
+    color: jint,
+) -> jint {
+    guarded(&mut env, 0, |_| {
+        Ok(TerminalColors::perceived_brightness(color))
+    })
+}
+
+/// Returns `cursor` if it is visible on the background.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_cursorColor(
+    mut env: JNIEnv,
+    _class: JClass,
+    background: jint,
+    cursor: jint,
+) -> jint {
+    guarded(&mut env, cursor, |_| {
+        Ok(emulator::cursor_color_for_background(background).unwrap_or(cursor))
+    })
+}
+
+/// Sets `colors` from keys that are followed by their value. Also sets them if
+/// an entry is invalid, up to that one.
+#[no_mangle]
+pub extern "system" fn Java_com_termux_terminal_JNI_updateColorScheme(
+    mut env: JNIEnv,
+    _class: JClass,
+    entries: JObjectArray,
+    colors: JIntArray,
+) {
+    guarded(&mut env, (), |env| {
+        let entries = read_string_array(env, &entries)?;
+        let mut scheme = *TerminalColors::default_colors();
+        let entries = entries
+            .chunks_exact(2)
+            .map(|entry| (entry[0].as_str(), entry[1].as_str()));
+        let result = emulator::update_color_scheme(&mut scheme, entries);
+        env.set_int_array_region(&colors, 0, &scheme)
+            .map_err(|error| error.to_string())?;
+        result
+    });
 }
 
 #[no_mangle]

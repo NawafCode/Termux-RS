@@ -1,5 +1,6 @@
 apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
+apply from: rootProject.file('gradle/rust-android.gradle')
 
 android {
     namespace "com.termux.view"
@@ -42,6 +43,8 @@ dependencies {
     androidTestImplementation "androidx.test:runner:1.6.2"
     androidTestImplementation "junit:junit:4.13.2"
 }
+
+useRustLibraryInUnitTests()
 
 task sourceJar(type: Jar) {
     from android.sourceSets.main.java.srcDirs

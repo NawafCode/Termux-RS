@@ -43,9 +43,6 @@ thin layer over the Rust core.
   `libtermux-bootstrap.so` holds, without a copy in the Java heap.
   `BootstrapParityTest` compares it with the Java original.
 
-Generated files (`wcwidth` tables, color schemes) are produced by the scripts
-in [`tools/`](tools/) from the Java sources; do not edit them by hand.
-
 * **Ports checked by rust-anything** (`urls`, `key_codes`, `arguments`,
   `conversions`, and in `termux-app`
   `properties`, `preferences`, `messages`, `file_names`, `shell_text`,

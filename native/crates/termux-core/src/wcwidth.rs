@@ -1,29 +1,31 @@
 //! Terminal display widths (`wcwidth`) — port of `WcWidth.java`.
 //!
 //! Character width in terminal cells: 0 (zero width, e.g. combining marks),
-//! 1 or 2 (wide East Asian characters). The tables are extracted verbatim
-//! from the Java source by `native/tools/generate_wcwidth_tables.py`.
+//! 1 or 2 (wide East Asian characters). `WcWidth.java` reads the widths from
+//! [`packed_widths`].
 
 use crate::wcwidth_tables::{WIDE_EASTASIAN, ZERO_WIDTH};
+
+/// Code points without a width that are not in `ZERO_WIDTH`.
+const ZERO_WIDTH_SPECIAL: [(u32, u32); 6] = [
+    // C0/C1 control characters. Termux returns 0 instead of the traditional
+    // wcwidth -1.
+    (0, 0x1F),
+    (0x7F, 0x9F),
+    (0x034F, 0x034F),
+    (0x200B, 0x200F),
+    (0x2028, 0x202E),
+    (0x2060, 0x2063),
+];
 
 /// The terminal display width of a code point: 0, 1 or 2.
 pub fn width(c: char) -> usize {
     let ucs = c as u32;
 
-    if ucs == 0
-        || ucs == 0x034F
-        || (0x200B..=0x200F).contains(&ucs)
-        || ucs == 0x2028
-        || ucs == 0x2029
-        || (0x202A..=0x202E).contains(&ucs)
-        || (0x2060..=0x2063).contains(&ucs)
+    if ZERO_WIDTH_SPECIAL
+        .iter()
+        .any(|&(start, end)| (start..=end).contains(&ucs))
     {
-        return 0;
-    }
-
-    // C0/C1 control characters. Termux returns 0 instead of the traditional
-    // wcwidth -1.
-    if ucs < 32 || (0x7F..0xA0).contains(&ucs) {
         return 0;
     }
 
@@ -37,6 +39,28 @@ pub fn width(c: char) -> usize {
     } else {
         1
     }
+}
+
+/// The widths of all code points, with four of them in each byte and the lowest
+/// in its lowest bits.
+///
+/// Java looks widths up in here, since a native call for every character would
+/// cost more than the lookup.
+pub fn packed_widths() -> Vec<u8> {
+    let mut widths = vec![0b01_01_01_01; (char::MAX as usize + 1) / 4];
+    let mut set = |ranges: &[(u32, u32)], width: u8| {
+        for &(start, end) in ranges {
+            for code_point in start..=end {
+                let shift = (code_point % 4) * 2;
+                let byte = &mut widths[code_point as usize / 4];
+                *byte = *byte & !(0b11 << shift) | width << shift;
+            }
+        }
+    };
+    set(WIDE_EASTASIAN, 2);
+    set(ZERO_WIDTH, 0);
+    set(&ZERO_WIDTH_SPECIAL, 0);
+    widths
 }
 
 /// The number of zero-width code points in `text[start..end]`.
@@ -83,6 +107,18 @@ mod tests {
     fn assert_width_is(expected: usize, code_point: u32) {
         let c = char::from_u32(code_point).expect("valid code point");
         assert_eq!(expected, width(c), "U+{code_point:04X}");
+    }
+
+    #[test]
+    fn packed_widths_match() {
+        let widths = packed_widths();
+        assert_eq!(0x11_0000 / 4, widths.len());
+        for code_point in 0..=char::MAX as u32 {
+            let packed = widths[code_point as usize / 4] >> ((code_point % 4) * 2) & 0b11;
+            // Half a surrogate pair takes a cell, as in Java.
+            let expected = char::from_u32(code_point).map_or(1, width);
+            assert_eq!(expected, packed.into(), "U+{code_point:04X}");
+        }
     }
 
     #[test]
@@ -162,55 +198,5 @@ mod tests {
         assert_eq!(zero_width_chars_count(&text, 3, 4), 0);
         assert_eq!(zero_width_chars_count(&text, 4, 9), 0);
         assert_eq!(zero_width_chars_count(&text, 9, 10), 0);
-    }
-
-    #[test]
-    fn tables_match_java_wcwidth_source() {
-        let java_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../terminal-emulator/src/main/java/com/termux/terminal/WcWidth.java");
-        let Ok(src) = std::fs::read_to_string(&java_path) else {
-            return;
-        };
-
-        fn parse_java_table(src: &str, name: &str) -> Vec<(u32, u32)> {
-            let marker = format!("int[][] {name}");
-            let start = src
-                .find(&marker)
-                .unwrap_or_else(|| panic!("missing {name} in WcWidth.java"));
-            let body_start = start + src[start..].find('{').unwrap() + 1;
-            let body_end = body_start + src[body_start..].find("};").unwrap();
-            let body = &src[body_start..body_end];
-            let mut pairs = Vec::new();
-            let mut cursor = body;
-            while let Some(open) = cursor.find('{') {
-                cursor = &cursor[open + 1..];
-                let close = cursor.find('}').unwrap();
-                let entry = &cursor[..close];
-                let mut parts = entry.split(',').map(|p| {
-                    let s = p.trim();
-                    let hex = s
-                        .strip_prefix("0x")
-                        .or_else(|| s.strip_prefix("0X"))
-                        .unwrap();
-                    u32::from_str_radix(hex, 16).unwrap()
-                });
-                let lo = parts.next().unwrap();
-                let hi = parts.next().unwrap();
-                pairs.push((lo, hi));
-                cursor = &cursor[close + 1..];
-            }
-            pairs
-        }
-
-        assert_eq!(
-            parse_java_table(&src, "ZERO_WIDTH"),
-            ZERO_WIDTH,
-            "ZERO_WIDTH out of sync with WcWidth.java — re-run native/tools/generate_wcwidth_tables.py"
-        );
-        assert_eq!(
-            parse_java_table(&src, "WIDE_EASTASIAN"),
-            WIDE_EASTASIAN,
-            "WIDE_EASTASIAN out of sync with WcWidth.java — re-run native/tools/generate_wcwidth_tables.py"
-        );
     }
 }

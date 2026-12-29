@@ -1,8 +1,64 @@
 //! Current terminal colors — port of `TerminalColors.java` and the default
-//! color table of `TerminalColorScheme.java`.
+//! color scheme of `TerminalColorScheme.java`.
 
 use super::color_scheme_defaults::DEFAULT_COLORSCHEME;
-use crate::screen::text_style::NUM_INDEXED_COLORS;
+use crate::conversions::parse_int;
+use crate::screen::text_style::{
+    COLOR_INDEX_BACKGROUND, COLOR_INDEX_CURSOR, COLOR_INDEX_FOREGROUND, NUM_INDEXED_COLORS,
+};
+
+const COLOR_COUNT: usize = NUM_INDEXED_COLORS as usize;
+
+/// Sets `colors` to the defaults and then to the keys and values of `colors.properties`.
+///
+/// Without a `cursor` entry, the cursor gets a color that is visible on the background.
+/// An invalid entry ends the update, and the entries before it stay.
+pub fn update_color_scheme<'a>(
+    colors: &mut [i32; COLOR_COUNT],
+    entries: impl IntoIterator<Item = (&'a str, &'a str)>,
+) -> Result<(), String> {
+    *colors = DEFAULT_COLORSCHEME;
+    let mut has_cursor = false;
+    for (key, value) in entries {
+        let invalid_key = || format!("IllegalArgumentException: Invalid property: '{key}'");
+        let index = match key {
+            "foreground" => COLOR_INDEX_FOREGROUND,
+            "background" => COLOR_INDEX_BACKGROUND,
+            "cursor" => {
+                has_cursor = true;
+                COLOR_INDEX_CURSOR
+            }
+            _ => key
+                .strip_prefix("color")
+                .and_then(parse_int)
+                .ok_or_else(invalid_key)?,
+        };
+        let color = TerminalColors::parse(value).ok_or_else(|| {
+            format!("IllegalArgumentException: Property '{key}' has invalid color: '{value}'")
+        })?;
+        *usize::try_from(index)
+            .ok()
+            .and_then(|index| colors.get_mut(index))
+            .ok_or_else(invalid_key)? = color;
+    }
+    if !has_cursor {
+        let background = colors[COLOR_INDEX_BACKGROUND as usize];
+        if let Some(color) = cursor_color_for_background(background) {
+            colors[COLOR_INDEX_CURSOR as usize] = color;
+        }
+    }
+    Ok(())
+}
+
+/// White for a dark and black for a bright background. `None` for black, on which the
+/// cursor keeps its color.
+pub fn cursor_color_for_background(background: i32) -> Option<i32> {
+    match TerminalColors::perceived_brightness(background) {
+        0 => None,
+        1..130 => Some(0xFFFF_FFFF_u32 as i32),
+        _ => Some(0xFF00_0000_u32 as i32),
+    }
+}
 
 /// Current terminal colors (if different from default).
 pub struct TerminalColors {
@@ -153,6 +209,58 @@ mod tests {
         assert_eq!(None, TerminalColors::parse("rgb:"));
         assert_eq!(None, TerminalColors::parse("rgb:x"));
         assert_eq!(None, TerminalColors::parse("#"));
+    }
+
+    fn updated(entries: &[(&str, &str)]) -> ([i32; COLOR_COUNT], Result<(), String>) {
+        let mut colors = [0; COLOR_COUNT];
+        let result = update_color_scheme(&mut colors, entries.iter().copied());
+        (colors, result)
+    }
+
+    #[test]
+    fn scheme_starts_with_the_defaults() {
+        assert_eq!((DEFAULT_COLORSCHEME, Ok(())), updated(&[]));
+    }
+
+    #[test]
+    fn scheme_takes_named_and_numbered_colors() {
+        let (colors, result) = updated(&[
+            ("foreground", "#010203"),
+            ("background", "#ffffff"),
+            ("color0", "#040506"),
+            ("color255", "rgb:0/8/f"),
+        ]);
+        assert_eq!(Ok(()), result);
+        assert_eq!(0xFF01_0203_u32 as i32, colors[256]);
+        assert_eq!(-1, colors[257]);
+        // Black on a bright background.
+        assert_eq!(0xFF00_0000_u32 as i32, colors[258]);
+        assert_eq!(0xFF04_0506_u32 as i32, colors[0]);
+        assert_eq!(0xFF00_88FF_u32 as i32, colors[255]);
+    }
+
+    #[test]
+    fn scheme_keeps_the_cursor_of_the_user() {
+        let (colors, _) = updated(&[("cursor", "#123456"), ("background", "#ffffff")]);
+        assert_eq!(0xFF12_3456_u32 as i32, colors[258]);
+    }
+
+    #[test]
+    fn scheme_reports_invalid_entries_and_keeps_those_before() {
+        for key in ["colour1", "color", "colorx", "color259", "color-1"] {
+            let (colors, result) = updated(&[("color1", "#123456"), (key, "#000000")]);
+            assert_eq!(
+                Err(format!(
+                    "IllegalArgumentException: Invalid property: '{key}'"
+                )),
+                result
+            );
+            assert_eq!(0xFF12_3456_u32 as i32, colors[1]);
+        }
+        assert_eq!(
+            Err("IllegalArgumentException: Property 'color1' has invalid color: 'red'".to_owned()),
+            updated(&[("color1", "red")]).1
+        );
     }
 
     #[test]

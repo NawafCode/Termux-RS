@@ -13,6 +13,7 @@ import com.termux.shared.markdown.MarkdownUtils;
 import com.termux.shared.shell.command.ExecutionCommand;
 import com.termux.shared.errors.Error;
 import com.termux.shared.file.FileUtilsErrno;
+import com.termux.shared.jni.AppJni;
 import com.termux.shared.termux.shell.command.environment.TermuxShellEnvironment;
 import com.termux.shared.shell.command.runner.app.AppShell;
 import com.termux.shared.android.AndroidUtils;
@@ -22,7 +23,6 @@ import com.termux.shared.termux.TermuxUtils;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 public class TermuxFileUtils {
 
@@ -52,14 +52,8 @@ public class TermuxFileUtils {
      * @return Returns the {@code expand path}.
      */
     public static String getExpandedTermuxPath(String path) {
-        if (path != null && !path.isEmpty()) {
-            path = path.replaceAll("^\\$PREFIX$", TermuxConstants.TERMUX_PREFIX_DIR_PATH);
-            path = path.replaceAll("^\\$PREFIX/", TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/");
-            path = path.replaceAll("^~/$", TermuxConstants.TERMUX_HOME_DIR_PATH);
-            path = path.replaceAll("^~/", TermuxConstants.TERMUX_HOME_DIR_PATH + "/");
-        }
-
-        return path;
+        if (path == null) return null;
+        return AppJni.expandPath(path, TermuxConstants.TERMUX_PREFIX_DIR_PATH, TermuxConstants.TERMUX_HOME_DIR_PATH);
     }
 
     /**
@@ -86,12 +80,8 @@ public class TermuxFileUtils {
      * @return Returns the {@code unexpand path}.
      */
     public static String getUnExpandedTermuxPath(String path) {
-        if (path != null && !path.isEmpty()) {
-            path = path.replaceAll("^" + Pattern.quote(TermuxConstants.TERMUX_PREFIX_DIR_PATH) + "/", "\\$PREFIX/");
-            path = path.replaceAll("^" + Pattern.quote(TermuxConstants.TERMUX_HOME_DIR_PATH) + "/", "~/");
-        }
-
-        return path;
+        if (path == null) return null;
+        return AppJni.unexpandPath(path, TermuxConstants.TERMUX_PREFIX_DIR_PATH, TermuxConstants.TERMUX_HOME_DIR_PATH);
     }
 
     /**
@@ -125,17 +115,9 @@ public class TermuxFileUtils {
      * @return Returns the allowed path if it {@code path} is under it, otherwise {@link TermuxConstants#TERMUX_FILES_DIR_PATH}.
      */
     public static String getMatchedAllowedTermuxWorkingDirectoryParentPathForPath(String path) {
-        if (path == null || path.isEmpty()) return TermuxConstants.TERMUX_FILES_DIR_PATH;
-
-        if (path.startsWith(TermuxConstants.TERMUX_STORAGE_HOME_DIR_PATH + "/")) {
-            return TermuxConstants.TERMUX_STORAGE_HOME_DIR_PATH;
-        } if (path.startsWith(Environment.getExternalStorageDirectory().getAbsolutePath() + "/")) {
-            return Environment.getExternalStorageDirectory().getAbsolutePath();
-        } else if (path.startsWith("/sdcard/")) {
-            return "/sdcard";
-        } else {
-            return TermuxConstants.TERMUX_FILES_DIR_PATH;
-        }
+        if (path == null) return TermuxConstants.TERMUX_FILES_DIR_PATH;
+        return AppJni.workingDirectoryParent(path, TermuxConstants.TERMUX_FILES_DIR_PATH,
+            TermuxConstants.TERMUX_STORAGE_HOME_DIR_PATH, Environment.getExternalStorageDirectory().getAbsolutePath());
     }
 
     /**

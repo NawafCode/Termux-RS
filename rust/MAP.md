@@ -14,6 +14,7 @@ in [DECISIONS.md](DECISIONS.md), port rules in [RULES.md](RULES.md), terms in
 | 4 | UI prototype with Slint, then a go/no-go decision | done 2026-12-26: no, Android views stay, see ADR-014 |
 | 5 | Decisions of the UI | done 2026-12-26, see [Phase 5](#phase-5) |
 | 6 | Removal of unused Java | done 2026-12-26, see ADR-019 for what was kept |
+| 7 | Logic that was left in Java or in both languages | done 2026-12-28, see [Phase 7](#phase-7) |
 
 ## Phase 2
 
@@ -27,7 +28,7 @@ The Java classes keep their API and call the port through JNI
 | `ArgumentTokenizer.tokenize` | `argument-tokenizer-rs` | `arguments` |
 | `DataUtils.getIntFromString`, `getFloatFromString`, `bytesToHex` | `data-utils-rs` | `conversions` |
 
-Still in Java, for the reasons in ADR-007: the rest of `DataUtils`, and `WcWidth`.
+Still in Java, for the reasons in ADR-007: the rest of `DataUtils`.
 `FilePermissions` and `UrlUtils` were ported too, and removed in phase 6 because
 nothing used them, see ADR-019.
 
@@ -77,6 +78,17 @@ also stay, for apps that use the library.
 | `ExtraKeysView`, `TerminalExtraKeys`, `TermuxTerminalViewClient`, `TermuxTerminalSessionActivityClient`, `TermuxSessionsListViewController` (decisions) | `interface-logic-rs` | `interface_logic` in `termux_app` |
 | `AndroidUtils.getSystemProperties` (device info in reports) | `system-properties-rs` | `system_properties` in `termux_app` |
 | `TermuxActivityRootView`, `FullScreenWorkAround` (margin and height for the keyboard) | `layout-logic-rs` | `layout_logic` in `termux_app` |
+
+## Phase 7
+
+See ADR-021. None of these has a rust-anything unit.
+
+| Java | Module |
+|---|---|
+| `WcWidth` (tables) | `wcwidth` in `termux_core` |
+| `TerminalColorScheme`, `TerminalColors` (defaults, parsing, cursor color) | `emulator::colors` in `termux_core` |
+| `TermuxFileUtils` (`$PREFIX` and `~/`, parents of working directories) | `termux_paths` in `termux_app` |
+| `SELinuxUtils`, `UserUtils.getNameForUidFromLibcore` | `identity` in `termux_app` |
 
 ## Contracts that must not change
 

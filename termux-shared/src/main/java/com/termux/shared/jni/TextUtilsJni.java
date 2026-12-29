@@ -22,4 +22,7 @@ public final class TextUtilsJni {
 
     public static native String bytesToHex(byte[] bytes);
 
+    /** Get the distinct URLs of a text in order of appearance. */
+    public static native String[] findUrls(String text);
+
 }

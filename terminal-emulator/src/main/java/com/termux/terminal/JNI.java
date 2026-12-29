@@ -39,6 +39,20 @@ final class JNI {
     /** See {@link KeyHandler#getCodeFromTermcap(String, boolean, boolean)}. */
     static native String keyHandlerGetCodeFromTermcap(String termcap, boolean cursorApp, boolean keypadApplication);
 
+    /** Returns the widths of all code points, with four of them in each byte and the lowest in its lowest bits. */
+    static native byte[] characterWidths();
+
+    /** Returns 0 for a text that is not a color. */
+    static native int parseColor(String text);
+
+    static native int perceivedBrightness(int color);
+
+    /** Returns a cursor color that is visible on a background, which can be the given one. */
+    static native int cursorColor(int background, int cursor);
+
+    /** Sets {@code colors} to the defaults, and then to those of keys that are followed by their value. */
+    static native void updateColorScheme(String[] entries, int[] colors);
+
     /*
      * Native facade for the Rust terminal emulator (see native/crates/termux-jni/src/emulator.rs).
      * The Java `TerminalEmulator` keeps the public API and delegates to these functions.

@@ -50,6 +50,7 @@ Status: accepted (2026-12-26)
   than the cost of a JNI call.
 - Methods that take a `Bundle`, a `URL`, a generic type or the logger.
 - `WcWidth`: called for every character, so a JNI call costs more than its work.
+  Since ADR-021 its tables come from Rust.
 
 ## ADR-008: Settings are interpreted in Rust, stored by Android
 Status: accepted (2026-12-26)
@@ -281,3 +282,30 @@ change, or if only the time of the directory changed.
 
 Known and left as in the original: moving a directory to another file system copies
 the targets of its links, and `createSymlinkFile()` deletes the destination first.
+
+## ADR-021: No second copy of logic in Java, no hidden API for what the kernel tells
+Status: accepted (2026-12-28)
+Context: the owner asked for everything except the user interface in Rust. A review
+of the remaining Java found the tables of `WcWidth`, the color scheme and the URL
+search written in both languages, the latter as a fallback against ADR-006. SELinux
+contexts and user names were read through reflection on hidden classes of Android.
+Decision: Java asks Rust for all of these.
+- `WcWidth` copies the widths of all code points once (272 KB) and looks them up.
+  The Rust tables are now the source, so the scripts that generated them are gone.
+- `TerminalColorScheme.updateWith()` throws an `IllegalArgumentException` for a
+  color with an index that does not exist (`color300`), no longer an
+  `ArrayIndexOutOfBoundsException`.
+- `identity` reads `/proc/<pid>/attr/current` and the attribute `security.selinux`,
+  and calls `getpwuid_r()`, like Android itself. `SystemIdentityParityTest` compares
+  them with the hidden API. It was not run on a device yet.
+- `termux_paths` has the rules for `$PREFIX` and `~/`, which were regular expressions.
+- `TerminalColors::parse` panicked for `rgb:x`, which any program can send with OSC 4,
+  10 or 11, and so ended the app. Java returned "no color", as Rust does now.
+- `find-urls-rs` was recorded from `TermuxUrlUtils.findUrls()`, now
+  `FindUrlsReference` in `reference/`. Its `rust-anything.json` still names the old
+  place and has to be changed before it is recorded again.
+
+What stays in Java besides the user interface: components that Android starts by
+name, calls to its API (packages, permissions, intents, preferences, notifications),
+the objects of the public API with their one line texts (ADR-009, ADR-011), and the
+exceptions of ADR-007. Moving these would only add JNI calls back into Java.

@@ -1,5 +1,3 @@
-// Generated from TerminalColorScheme.java by native/tools/generate_color_scheme.py.
-// Do not edit by hand; regenerate when TerminalColorScheme.java changes.
 // xterm 256-color chart with a brighter blue.
 
 pub(crate) const DEFAULT_COLORSCHEME: [i32; 259] = [

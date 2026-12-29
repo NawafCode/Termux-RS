@@ -1,5 +1,5 @@
-// Generated from WcWidth.java by native/tools/generate_wcwidth_tables.py.
-// Do not edit by hand; regenerate when WcWidth.java changes.
+// Must be kept in sync with https://github.com/termux/wcwidth, libandroid-support
+// and its package in termux-packages, which programs in the terminal use.
 // Tables from jquast/wcwidth (Unicode 15), commit 1b9b658.
 
 pub(crate) const ZERO_WIDTH: &[(u32, u32)] = &[

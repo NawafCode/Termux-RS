@@ -1,4 +1,4 @@
-//! JNI binding of `com.termux.shared.termux.data.TermuxUrlUtils`.
+//! JNI binding of `com.termux.shared.jni.TextUtilsJni.findUrls`.
 
 use std::ptr;
 
@@ -12,7 +12,7 @@ use crate::text_utils::{guarded, new_string_array, text_argument};
 
 /// Returns the distinct URLs of `text` as a `String[]`, in order of appearance.
 #[no_mangle]
-pub extern "system" fn Java_com_termux_shared_termux_data_TermuxUrlUtils_findUrlsNative(
+pub extern "system" fn Java_com_termux_shared_jni_TextUtilsJni_findUrls(
     mut env: JNIEnv,
     _class: JClass,
     text: JString,
