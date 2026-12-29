@@ -73,7 +73,7 @@ impl TerminalColors {
             return None;
         }
 
-        let chars_for_colors = chars.len() - skip_initial - 2 * skip_between;
+        let chars_for_colors = chars.len().checked_sub(skip_initial + 2 * skip_between)?;
         if chars_for_colors % 3 != 0 {
             return None; // Unequal lengths.
         }
@@ -93,9 +93,9 @@ impl TerminalColors {
             .iter()
             .collect();
 
-        let r = (u32::from_str_radix(&r_string, 16).ok()? as f64 * mult) as i32;
-        let g = (u32::from_str_radix(&g_string, 16).ok()? as f64 * mult) as i32;
-        let b = (u32::from_str_radix(&b_string, 16).ok()? as f64 * mult) as i32;
+        let r = (i32::from_str_radix(&r_string, 16).ok()? as f64 * mult) as i32;
+        let g = (i32::from_str_radix(&g_string, 16).ok()? as f64 * mult) as i32;
+        let b = (i32::from_str_radix(&b_string, 16).ok()? as f64 * mult) as i32;
 
         Some((0xFFu32 << 24) as i32 | r << 16 | g << 8 | b)
     }
@@ -149,6 +149,10 @@ mod tests {
         assert_eq!(None, TerminalColors::parse("#12"));
         assert_eq!(None, TerminalColors::parse("red"));
         assert_eq!(None, TerminalColors::parse("rgb:00/11"));
+        // Too short for its separators.
+        assert_eq!(None, TerminalColors::parse("rgb:"));
+        assert_eq!(None, TerminalColors::parse("rgb:x"));
+        assert_eq!(None, TerminalColors::parse("#"));
     }
 
     #[test]

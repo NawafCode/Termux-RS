@@ -250,3 +250,14 @@ fn report_special_colors() {
         "\u{001B}]10;rgb:abab/cdcd/0000\u{001B}\\",
     );
 }
+
+#[test]
+fn color_too_short_for_its_separators_is_ignored() {
+    let mut t = TerminalTestCase::with_terminal_sized(3, 3);
+    let colors = t.terminal.colors.current_colors;
+    for spec in ["rgb:", "rgb:x", "rgb:/"] {
+        t.enter_string(&format!("\u{1b}]4;1;{spec}\u{7}"));
+        t.enter_string(&format!("\u{1b}]11;{spec}\u{7}"));
+    }
+    assert_eq!(colors, t.terminal.colors.current_colors);
+}
