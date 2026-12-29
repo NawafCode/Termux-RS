@@ -6,6 +6,7 @@
 
 pub mod byte_queue;
 pub mod emulator;
+pub mod fair_mutex;
 pub mod local_socket;
 pub mod process;
 pub mod pty;

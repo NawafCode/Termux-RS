@@ -323,3 +323,15 @@ Decision: it parses 8 KB at a time, and `FairMutex` lets a waiting thread go fir
   any part. Before, it could end after any read, so programs see no new behaviour.
 - The render thread leaves out a frame that looks like the one it shows. It relies on
   the generation of a row, which every write to the row has to change.
+
+## ADR-023: Reading the PTY and parsing run on two threads
+Status: accepted (2026-12-29)
+Context: a program had to wait for the parser whenever the buffer of the PTY was
+full, because one thread did both. That halved the speed of colored text.
+Decision: the reader only fills the queue of 64 KB that already existed for sessions
+without an emulator, and a parser thread empties it.
+- The order of the output needs two locks, `read_lock` and `feed_lock`. Whoever wants
+  to read the PTY itself (`flush_attached`) takes both, in this order.
+- The parser thread alone keeps the time limit of synchronized output.
+- A key press takes one more change of threads until its echo is drawn, less than
+  0.1 ms on a computer.

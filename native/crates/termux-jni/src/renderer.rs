@@ -14,6 +14,7 @@ use jni::objects::{JClass, JFloatArray, JObject, JString};
 use jni::sys::{jboolean, jfloat, jint, jlong};
 use jni::JNIEnv;
 
+use termux_core::fair_mutex::FairMutex;
 use termux_core::session::TerminalSession;
 use termux_render::{
     release_native_window, CapturedScreen, EmulatorSource, FontMetrics, GpuRendererHandle,
@@ -21,7 +22,6 @@ use termux_render::{
 };
 
 use crate::emulator::{lookup_emulator, NativeEmulator};
-use crate::fair_mutex::FairMutex;
 use crate::session::lookup_registered;
 use crate::{read_java_string, throw_runtime};
 
@@ -209,7 +209,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_rendererCreate(
     }
 }
 
-/// Connects a `TerminalSession` so its Rust PTY reader thread wakes this GPU
+/// Connects a `TerminalSession` so its Rust parser thread wakes this GPU
 /// renderer directly without crossing JNI. Pass `session = 0` to detach.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_rendererAttachSession(

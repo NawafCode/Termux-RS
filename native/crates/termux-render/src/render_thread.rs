@@ -1,6 +1,6 @@
 //! Dedicated native OpenGL ES 3.0 render thread with zero-JNI dirty wakeups.
 //!
-//! When the Rust PTY reader thread finishes parsing a batch of terminal bytes,
+//! When the Rust parser thread finishes parsing a batch of terminal bytes,
 //! it calls [`GpuRendererHandle::notify_dirty`] directly inside Rust—waking
 //! this render thread in microseconds without touching the Android main thread.
 

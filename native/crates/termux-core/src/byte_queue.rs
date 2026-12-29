@@ -2,6 +2,7 @@
 //! port of `ByteQueue.java`.
 
 use std::sync::{Condvar, Mutex};
+use std::time::Duration;
 
 struct ByteQueueInner {
     buffer: Vec<u8>,
@@ -35,6 +36,26 @@ impl ByteQueue {
         let mut inner = self.inner.lock().unwrap();
         inner.open = false;
         self.condvar.notify_all();
+    }
+
+    /// Waits until there is something to read or the queue is closed, at most for
+    /// `timeout`. Returns `false` if the time is over.
+    pub fn wait_readable(&self, timeout: Option<Duration>) -> bool {
+        let inner = self.inner.lock().unwrap();
+        let is_waiting = |inner: &mut ByteQueueInner| inner.stored == 0 && inner.open;
+        match timeout {
+            Some(timeout) => {
+                let (_inner, result) = self
+                    .condvar
+                    .wait_timeout_while(inner, timeout, is_waiting)
+                    .unwrap();
+                !result.timed_out()
+            }
+            None => {
+                let _inner = self.condvar.wait_while(inner, is_waiting).unwrap();
+                true
+            }
+        }
     }
 
     /// Reads into `buffer`, blocking when `block` is set and the queue is
@@ -189,6 +210,22 @@ mod tests {
         let q = ByteQueue::new(10);
         q.close();
         assert!(!q.write(&[1, 2, 3], 0, 3));
+    }
+
+    #[test]
+    fn wait_readable() {
+        let q = ByteQueue::new(10);
+        assert!(!q.wait_readable(Some(Duration::from_millis(1))));
+        std::thread::scope(|scope| {
+            scope.spawn(|| q.write(&[1], 0, 1));
+            assert!(q.wait_readable(None));
+        });
+        assert_eq!(1, q.read(&mut [0], false));
+        std::thread::scope(|scope| {
+            scope.spawn(|| q.close());
+            assert!(q.wait_readable(None));
+        });
+        assert_eq!(-1, q.read(&mut [0], false));
     }
 
     #[test]

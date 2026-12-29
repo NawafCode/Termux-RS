@@ -4,24 +4,24 @@
 //!
 //! # Threads
 //!
-//! * **Reader**: polls the PTY master and a cancellation descriptor, appends
-//!   the received bytes to a [`ByteQueue`] and signals `InputAvailable`.
+//! * **Reader**: polls the PTY master and a cancellation descriptor, and appends
+//!   the received bytes to a [`ByteQueue`].
+//! * **Parser**: started by [`TerminalSession::attach_emulator`]. It feeds the
+//!   queued bytes to the emulator, so a program can go on printing meanwhile.
 //! * **Writer**: receives bytes from [`TerminalSession::write`] and writes
 //!   them to the PTY master.
 //! * **Waiter**: blocks in `waitpid` and reports the exit status.
 //!
-//! # Main thread contract
+//! # Without an attached emulator
 //!
-//! Emulation still runs on the embedder's main thread, exactly like the Java
-//! implementation: the embedder pulls the queued bytes with
-//! [`TerminalSession::read_available`] and feeds them to its terminal
-//! emulator, so all emulator callbacks stay on the main thread.
+//! The reader signals `InputAvailable`, and the embedder pulls the queued bytes with
+//! [`TerminalSession::read_available`].
 //!
 //! # Shutdown
 //!
 //! [`TerminalSession::shutdown`] signals the reader through the cancellation
 //! descriptor, kills the child if it is still running, releases the writer
-//! channel, joins all three threads and closes the descriptors. It is
+//! channel, joins all threads and closes the descriptors. It is
 //! idempotent, so it can be called both from the exit handler and from the
 //! destructor of the owning handle.
 
@@ -34,17 +34,16 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::byte_queue::ByteQueue;
+use crate::fair_mutex::FairMutex;
 use crate::pty;
 
-/// The size of the queue buffering PTY output until the main thread reads it
-/// (used in standalone/unattached mode).
+/// The size of the queue buffering PTY output until it is parsed or the main thread
+/// reads it.
 const INPUT_QUEUE_SIZE: usize = 64 * 1024;
 
-/// The maximum number of bytes read from the PTY per syscall.
-const READ_BUFFER_SIZE: usize = INPUT_QUEUE_SIZE;
-
-/// Maximum bytes batched per emulator lock in attached background-VT mode.
-const MAX_ATTACHED_BATCH_SIZE: usize = 256 * 1024;
+/// The maximum number of bytes that [`TerminalSession::flush_attached`] takes
+/// from the PTY itself.
+const MAX_FLUSH_SIZE: usize = 256 * 1024;
 
 /// Result returned after feeding PTY output into an [`AttachedEmulator`].
 #[derive(Debug, Default, Clone, Copy)]
@@ -57,8 +56,8 @@ pub struct AttachedFeedResult {
     pub callbacks_pending: bool,
 }
 
-/// Sink attached to a [`TerminalSession`] to parse PTY output directly on the
-/// background reader thread instead of forwarding raw bytes to the UI thread.
+/// Sink attached to a [`TerminalSession`] to parse PTY output on a
+/// background thread instead of forwarding raw bytes to the UI thread.
 pub trait AttachedEmulator: Send + Sync {
     /// Parses `bytes` into the emulator, appends any synchronous terminal
     /// response bytes (DA/DSR/CPR) into `reply_out`, and returns state flags.
@@ -69,7 +68,7 @@ pub trait AttachedEmulator: Send + Sync {
     fn expire_synchronized_output(&self) -> bool;
 }
 
-/// Callback invoked directly from the background PTY reader thread whenever an
+/// Callback invoked directly from the background parser thread whenever an
 /// attached emulator produces a dirty frame (used by the native GPU renderer).
 pub type FrameWakeCallback = Arc<dyn Fn() + Send + Sync>;
 
@@ -88,17 +87,15 @@ pub enum SessionEvent {
     CallbacksPending,
 }
 
-/// Shared state connecting the PTY reader thread, attached emulator, and embedder.
+/// Shared state connecting the IO threads, attached emulator, and embedder.
 struct AttachedState {
     sink: Mutex<Option<Arc<dyn AttachedEmulator>>>,
-    /// Serializes draining the fallback queue and feeding PTY reads into the
-    /// attached emulator so byte order is strictly FIFO across `attach_emulator`
-    /// and `flush_attached`.
+    /// Held from reading the PTY until the bytes are in the queue. To read the PTY
+    /// elsewhere and keep the order, take this lock and then `feed_lock`. A program
+    /// that prints without a pause must not keep others from it.
+    read_lock: FairMutex<()>,
+    /// Held from taking bytes out of the queue until the emulator has parsed them.
     feed_lock: Mutex<()>,
-    /// Shared deadline when synchronized output (Mode 2026) is active on the
-    /// attached emulator, so `attach_emulator` can transfer timeout ownership
-    /// to the reader thread's `poll()` loop.
-    sync_deadline: Mutex<Option<Instant>>,
     frame_dirty: AtomicBool,
     callbacks_dirty: AtomicBool,
     frame_wake: Mutex<Option<FrameWakeCallback>>,
@@ -108,8 +105,8 @@ impl AttachedState {
     fn new() -> Self {
         Self {
             sink: Mutex::new(None),
+            read_lock: FairMutex::new(()),
             feed_lock: Mutex::new(()),
-            sync_deadline: Mutex::new(None),
             frame_dirty: AtomicBool::new(false),
             callbacks_dirty: AtomicBool::new(false),
             frame_wake: Mutex::new(None),
@@ -140,16 +137,13 @@ pub struct TerminalSession {
     /// The cancellation descriptor waking the reader and writer threads;
     /// dropped (and closed) on shutdown after joining the IO threads.
     cancel_fd: Mutex<Option<OwnedFd>>,
-    /// Auxiliary non-blocking eventfd waking the reader thread on attachment or
-    /// Mode 2026 deadline updates without shutting it down.
-    wake_fd: Mutex<Option<OwnedFd>>,
     /// The writer channel; released on shutdown so the writer thread exits.
     writer_tx: Arc<Mutex<Option<Sender<Vec<u8>>>>>,
     /// The child process id, or -1 once the waiter has reaped it.
     pid: Arc<AtomicI32>,
     /// The waitpid status, valid once the process has been reaped.
     exit_status: Arc<AtomicI32>,
-    /// Bytes read from the PTY in unattached mode, waiting for the caller.
+    /// Bytes read from the PTY, waiting for the parser thread or the caller.
     input: Arc<ByteQueue>,
     /// Optional attached background-VT emulator and coalesced dirty flags.
     attached: Arc<AttachedState>,
@@ -172,8 +166,6 @@ impl TerminalSession {
         set_nonblocking(master_fd)?;
         let cancel_fd = create_cancel_descriptor()?;
         let cancel_raw = cancel_fd.as_raw_fd();
-        let wake_fd = create_nonblocking_eventfd()?;
-        let wake_raw = wake_fd.as_raw_fd();
         let (writer_tx_raw, writer_rx) = mpsc::channel::<Vec<u8>>();
         let writer_tx = Arc::new(Mutex::new(Some(writer_tx_raw)));
         let (events_tx, events_rx) = mpsc::channel();
@@ -187,10 +179,8 @@ impl TerminalSession {
             start_reader(
                 master_fd,
                 cancel_raw,
-                wake_raw,
                 input.clone(),
                 attached.clone(),
-                writer_tx.clone(),
                 events_tx.clone(),
             ),
             start_writer(master_fd, cancel_raw, writer_rx),
@@ -205,7 +195,6 @@ impl TerminalSession {
         Ok(Self {
             master: Mutex::new(Some(master)),
             cancel_fd: Mutex::new(Some(cancel_fd)),
-            wake_fd: Mutex::new(Some(wake_fd)),
             writer_tx,
             pid,
             exit_status,
@@ -218,45 +207,21 @@ impl TerminalSession {
         })
     }
 
-    /// Attaches an emulator sink so the background PTY reader thread parses
-    /// VT/ANSI bytes directly without routing output through the UI thread.
+    /// Attaches an emulator sink and starts the thread that feeds it, so VT/ANSI bytes
+    /// are parsed without routing output through the UI thread.
     ///
-    /// Any bytes already buffered in the fallback queue before attachment are
-    /// drained into `sink` immediately in FIFO order.
+    /// Bytes that are still queued go to `sink` first.
     pub fn attach_emulator(&self, sink: Arc<dyn AttachedEmulator>) {
+        // Not while a batch is parsed, so `sink` gets everything after that batch.
         let _guard = self.attached.feed_lock.lock().unwrap();
-        *self.attached.sink.lock().unwrap() = Some(sink.clone());
-
-        let mut leftover = Vec::new();
-        drain_byte_queue(&self.input, &mut leftover);
-        if !leftover.is_empty() {
-            let mut reply = Vec::new();
-            let result = sink.feed(&leftover, &mut reply);
-            forward_replies(&self.writer_tx, reply);
-            if result.callbacks_pending {
-                self.attached.notify_callbacks_pending(&self.events_tx);
-            }
-            if result.synchronized_output {
-                let remaining = result
-                    .sync_remaining
-                    .unwrap_or_else(|| Duration::from_millis(1));
-                *self.attached.sync_deadline.lock().unwrap() = Some(Instant::now() + remaining);
-            } else {
-                *self.attached.sync_deadline.lock().unwrap() = None;
-                self.attached.notify_frame_ready(&self.events_tx);
-            }
-        }
-        // Wake the reader thread so it immediately drains any concurrently
-        // arriving bytes and arms any Mode 2026 deadline.
-        if let Some(wake) = self.wake_fd.lock().unwrap().as_ref() {
-            let value: u64 = 1;
-            let _ = unsafe {
-                libc::write(
-                    wake.as_raw_fd(),
-                    (&value as *const u64).cast(),
-                    std::mem::size_of::<u64>(),
-                )
-            };
+        let is_first = self.attached.sink.lock().unwrap().replace(sink).is_none();
+        if let (true, Some(threads)) = (is_first, self.threads.lock().unwrap().as_mut()) {
+            threads.push(start_parser(
+                self.input.clone(),
+                self.attached.clone(),
+                self.writer_tx.clone(),
+                self.events_tx.clone(),
+            ));
         }
     }
 
@@ -267,7 +232,7 @@ impl TerminalSession {
     }
 
     /// Clears the coalesced dirty-frame flag. Call before snapshotting/drawing
-    /// so concurrent updates from the reader thread always trigger a new event.
+    /// so concurrent updates from the parser thread always trigger a new event.
     pub fn ack_frame(&self) {
         self.attached.frame_dirty.store(false, Ordering::Release);
     }
@@ -282,11 +247,13 @@ impl TerminalSession {
     /// Drains any remaining buffered or non-blocking readable PTY bytes into
     /// the attached emulator before teardown (for example on process exit).
     pub fn flush_attached(&self) {
-        let _guard = self.attached.feed_lock.lock().unwrap();
-        let sink = match self.attached.sink.lock().unwrap().clone() {
-            Some(sink) => sink,
-            None => return,
+        let Some(sink) = self.attached.sink.lock().unwrap().clone() else {
+            return;
         };
+        // The reader may wait for space in the queue, so the parser has to go on until
+        // the reader is done.
+        let _reading = self.attached.read_lock.lock().unwrap();
+        let _feeding = self.attached.feed_lock.lock().unwrap();
 
         let mut pending = Vec::new();
         drain_byte_queue(&self.input, &mut pending);
@@ -294,7 +261,7 @@ impl TerminalSession {
         if let Some(master) = self.master.lock().unwrap().as_ref() {
             let fd = master.as_raw_fd();
             let mut tmp = [0u8; 8192];
-            while pending.len() < MAX_ATTACHED_BATCH_SIZE {
+            while pending.len() < MAX_FLUSH_SIZE {
                 let n = unsafe { libc::read(fd, tmp.as_mut_ptr().cast(), tmp.len()) };
                 if n > 0 {
                     pending.extend_from_slice(&tmp[..n as usize]);
@@ -348,9 +315,12 @@ impl TerminalSession {
     }
 
     /// Copies queued PTY output into `buffer` without blocking. Returns the
-    /// number of bytes copied, or 0 if the queue is empty. The caller keeps
-    /// calling until it gets 0.
+    /// number of bytes copied, or 0 if the queue is empty or belongs to an attached
+    /// emulator. The caller keeps calling until it gets 0.
     pub fn read_available(&self, buffer: &mut [u8]) -> i32 {
+        if self.attached.sink.lock().unwrap().is_some() {
+            return 0;
+        }
         self.input.read(buffer, false)
     }
 
@@ -413,8 +383,8 @@ impl TerminalSession {
             kill_session_process(pid);
         }
 
-        // Close the input queue so a reader blocked on a full queue (the main
-        // thread may be the one draining it, right now) wakes up and exits.
+        // Close the input queue so the parser and a reader blocked on a full queue
+        // (the main thread may be the one draining it, right now) wake up and exit.
         self.input.close();
 
         // Wake the reader and writer threads. Because eventfd stays readable
@@ -434,10 +404,11 @@ impl TerminalSession {
         self.writer_tx.lock().unwrap().take();
 
         // Join all IO threads.
-        if let Some(threads) = self.threads.lock().unwrap().take() {
-            for handle in threads {
-                let _ = handle.join();
-            }
+        // Without holding the lock, which `attach_emulator` takes while the parser
+        // thread waits for it.
+        let threads = self.threads.lock().unwrap().take();
+        for handle in threads.into_iter().flatten() {
+            let _ = handle.join();
         }
 
         // Clear direct native callbacks and detach sink after joining threads.
@@ -447,7 +418,6 @@ impl TerminalSession {
         // Close the descriptors now that no IO thread references them.
         self.master.lock().unwrap().take();
         self.cancel_fd.lock().unwrap().take();
-        self.wake_fd.lock().unwrap().take();
     }
 }
 
@@ -494,15 +464,6 @@ fn create_cancel_descriptor() -> io::Result<OwnedFd> {
     Ok(unsafe { OwnedFd::from_raw_fd(fd) })
 }
 
-fn create_nonblocking_eventfd() -> io::Result<OwnedFd> {
-    let fd = unsafe { libc::eventfd(0, libc::EFD_CLOEXEC | libc::EFD_NONBLOCK) };
-    if fd < 0 {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: `eventfd` returned a fresh valid descriptor.
-    Ok(unsafe { OwnedFd::from_raw_fd(fd) })
-}
-
 fn drain_byte_queue(queue: &ByteQueue, dst: &mut Vec<u8>) {
     let mut tmp = [0u8; 8192];
     loop {
@@ -524,41 +485,19 @@ fn forward_replies(writer_tx: &Arc<Mutex<Option<Sender<Vec<u8>>>>>, reply: Vec<u
     }
 }
 
-/// Spawns the reader thread.
-///
-/// * In **attached mode** (default on Android): reads up to 256 KB per batch
-///   directly into the attached Rust `TerminalEmulator`, forwards terminal
-///   responses straight to the PTY writer, honors DEC Mode 2026 synchronized
-///   output (with safety timeout), and coalesces dirty-frame notifications.
-/// * In **unattached mode** (used by standalone session tests): appends bytes
-///   to `input` and sends `SessionEvent::InputAvailable`.
+/// Spawns the reader thread, which appends output to `input`. Without an attached
+/// emulator it also sends `SessionEvent::InputAvailable`.
 fn start_reader(
     master_fd: RawFd,
     cancel_fd: RawFd,
-    wake_fd: RawFd,
     input: Arc<ByteQueue>,
     attached: Arc<AttachedState>,
-    writer_tx: Arc<Mutex<Option<Sender<Vec<u8>>>>>,
     events: Sender<SessionEvent>,
 ) -> JoinHandle<()> {
     std::thread::spawn(move || {
-        let mut buffer = vec![0u8; READ_BUFFER_SIZE];
-        let mut batch = Vec::with_capacity(READ_BUFFER_SIZE);
-        let mut reply = Vec::new();
-
-        loop {
-            // Compute remaining Mode 2026 safety deadline (if any).
-            let poll_timeout_ms: libc::c_int = {
-                let deadline_opt = *attached.sync_deadline.lock().unwrap();
-                match deadline_opt {
-                    None => -1,
-                    Some(deadline) => match deadline.checked_duration_since(Instant::now()) {
-                        Some(rem) => rem.as_millis().clamp(1, 200) as libc::c_int,
-                        None => 0,
-                    },
-                }
-            };
-
+        let mut buffer = vec![0u8; INPUT_QUEUE_SIZE];
+        let mut is_open = true;
+        while is_open {
             let mut fds = [
                 libc::pollfd {
                     fd: master_fd,
@@ -570,14 +509,8 @@ fn start_reader(
                     events: libc::POLLIN,
                     revents: 0,
                 },
-                libc::pollfd {
-                    fd: wake_fd,
-                    events: libc::POLLIN,
-                    revents: 0,
-                },
             ];
-            let result =
-                unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, poll_timeout_ms) };
+            let result = unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, -1) };
             if result < 0 {
                 if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
                     continue;
@@ -588,153 +521,90 @@ fn start_reader(
                 // Shutdown requested.
                 break;
             }
-            let woke_from_event = (fds[2].revents & libc::POLLIN) != 0;
-            if woke_from_event {
-                let mut counter: u64 = 0;
-                let _ = unsafe {
-                    libc::read(
-                        wake_fd,
-                        (&mut counter as *mut u64).cast(),
-                        std::mem::size_of::<u64>(),
-                    )
-                };
-            }
-            if result == 0 {
-                // Mode 2026 safety deadline elapsed: flush deferred frame.
-                let expired = {
-                    let mut guard = attached.sync_deadline.lock().unwrap();
-                    if guard.is_some_and(|d| Instant::now() >= d) {
-                        *guard = None;
-                        true
-                    } else {
-                        false
-                    }
-                };
-                if expired {
-                    let sink = attached.sink.lock().unwrap().clone();
-                    if let Some(sink) = sink {
-                        sink.expire_synchronized_output();
-                    }
-                    attached.notify_frame_ready(&events);
-                }
-                continue;
-            }
 
-            let pty_ready = (fds[0].revents & (libc::POLLIN | libc::POLLHUP | libc::POLLERR)) != 0;
-            if !pty_ready && !woke_from_event {
-                continue;
-            }
-
-            // Decide attached vs unattached while holding `feed_lock` so an
-            // `attach_emulator` call cannot race with fallback queueing.
-            let unattached_bytes = {
-                let _feed_guard = attached.feed_lock.lock().unwrap();
-                let sink = attached.sink.lock().unwrap().clone();
-                if let Some(sink) = sink {
-                    batch.clear();
-                    drain_byte_queue(&input, &mut batch);
-
-                    let mut hit_eof = false;
-                    if pty_ready {
-                        while batch.len() < MAX_ATTACHED_BATCH_SIZE {
-                            let space = (MAX_ATTACHED_BATCH_SIZE - batch.len()).min(buffer.len());
-                            let bytes_read =
-                                unsafe { libc::read(master_fd, buffer.as_mut_ptr().cast(), space) };
-                            match bytes_read {
-                                0 => {
-                                    hit_eof = true;
-                                    break;
-                                }
-                                n if n > 0 => {
-                                    batch.extend_from_slice(&buffer[..n as usize]);
-                                }
-                                _ => {
-                                    let error = io::Error::last_os_error();
-                                    match error.kind() {
-                                        io::ErrorKind::Interrupted => continue,
-                                        io::ErrorKind::WouldBlock => break,
-                                        _ => {
-                                            hit_eof = true;
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if !batch.is_empty() {
-                        reply.clear();
-                        let feed_result = sink.feed(&batch, &mut reply);
-                        if !reply.is_empty() {
-                            forward_replies(&writer_tx, std::mem::take(&mut reply));
-                        }
-                        if feed_result.callbacks_pending {
-                            attached.notify_callbacks_pending(&events);
-                        }
-                        if feed_result.synchronized_output && !hit_eof {
-                            let remaining = feed_result
-                                .sync_remaining
-                                .unwrap_or_else(|| Duration::from_millis(1));
-                            *attached.sync_deadline.lock().unwrap() =
-                                Some(Instant::now() + remaining);
-                        } else {
-                            *attached.sync_deadline.lock().unwrap() = None;
-                            attached.notify_frame_ready(&events);
-                        }
-                    }
-
-                    if hit_eof {
-                        if attached.sync_deadline.lock().unwrap().take().is_some() {
-                            sink.expire_synchronized_output();
-                            attached.notify_frame_ready(&events);
-                        }
+            let _guard = attached.read_lock.lock().unwrap();
+            // The kernel returns at most a page at a time.
+            let mut length = 0;
+            while length < buffer.len() {
+                let free = &mut buffer[length..];
+                match unsafe { libc::read(master_fd, free.as_mut_ptr().cast(), free.len()) } {
+                    n if n > 0 => length += n as usize,
+                    0 => {
+                        is_open = false; // EOF: the child side closed.
                         break;
                     }
-                    continue;
-                }
-
-                if !pty_ready {
-                    continue;
-                }
-
-                let bytes_read =
-                    unsafe { libc::read(master_fd, buffer.as_mut_ptr().cast(), buffer.len()) };
-                match bytes_read {
-                    0 => break, // EOF: the child side closed.
-                    n if n > 0 => Some(n as usize),
-                    _ => {
-                        let error = io::Error::last_os_error();
-                        if matches!(
-                            error.kind(),
-                            io::ErrorKind::Interrupted | io::ErrorKind::WouldBlock
-                        ) {
-                            continue;
+                    _ => match io::Error::last_os_error().kind() {
+                        io::ErrorKind::Interrupted => {}
+                        io::ErrorKind::WouldBlock => break,
+                        _ => {
+                            is_open = false;
+                            break;
                         }
-                        break;
-                    }
+                    },
                 }
+            }
+            if length == 0 {
+                continue;
+            }
+            if !input.write(&buffer, 0, length) {
+                break;
+            }
+            if attached.sink.lock().unwrap().is_none()
+                && events.send(SessionEvent::InputAvailable).is_err()
+            {
+                break;
+            }
+        }
+    })
+}
+
+/// Spawns the parser thread, which feeds `input` to the attached emulator, forwards
+/// its responses straight to the PTY writer, honors DEC Mode 2026 synchronized output
+/// (with safety timeout), and coalesces dirty-frame notifications.
+fn start_parser(
+    input: Arc<ByteQueue>,
+    attached: Arc<AttachedState>,
+    writer_tx: Arc<Mutex<Option<Sender<Vec<u8>>>>>,
+    events: Sender<SessionEvent>,
+) -> JoinHandle<()> {
+    std::thread::spawn(move || {
+        let mut batch = vec![0u8; INPUT_QUEUE_SIZE];
+        // When to show synchronized output even though the program did not end it.
+        let mut sync_deadline: Option<Instant> = None;
+        loop {
+            let timeout =
+                sync_deadline.map(|deadline| deadline.saturating_duration_since(Instant::now()));
+            let is_readable = input.wait_readable(timeout);
+
+            let _guard = attached.feed_lock.lock().unwrap();
+            let Some(sink) = attached.sink.lock().unwrap().clone() else {
+                break;
+            };
+            if !is_readable {
+                sync_deadline = None;
+                sink.expire_synchronized_output();
+                attached.notify_frame_ready(&events);
+                continue;
+            }
+            let length = match input.read(&mut batch, false) {
+                0 => continue, // Flushed meanwhile.
+                n if n > 0 => n as usize,
+                _ => break, // Shutdown requested.
             };
 
-            if let Some(n) = unattached_bytes {
-                if !input.write(&buffer[..n], 0, n) {
-                    break;
-                }
-                // If an emulator attached while `input.write` was blocked, wake
-                // ourselves to drain the bytes into the attached sink right away.
-                if attached.sink.lock().unwrap().is_some() {
-                    let value: u64 = 1;
-                    let _ = unsafe {
-                        libc::write(
-                            wake_fd,
-                            (&value as *const u64).cast(),
-                            std::mem::size_of::<u64>(),
-                        )
-                    };
-                } else if events.send(SessionEvent::InputAvailable).is_err() {
-                    break;
-                }
+            let mut reply = Vec::new();
+            let result = sink.feed(&batch[..length], &mut reply);
+            forward_replies(&writer_tx, reply);
+            if result.callbacks_pending {
+                attached.notify_callbacks_pending(&events);
             }
+            sync_deadline = if result.synchronized_output {
+                let remaining = result.sync_remaining.unwrap_or(Duration::from_millis(1));
+                Some(Instant::now() + remaining)
+            } else {
+                attached.notify_frame_ready(&events);
+                None
+            };
         }
     })
 }

@@ -9,7 +9,7 @@
 //!   renderer (`emulatorSyncRowInternal`).
 //!
 //! Every emulator is owned by a global registry keyed by a `jlong` handle.
-//! Calls may arrive from the session reader thread and the UI thread, so each
+//! Calls may arrive from the session parser thread and the UI thread, so each
 //! emulator is wrapped in a mutex.
 
 use std::collections::HashMap;
@@ -25,9 +25,9 @@ use jni::sys::{jboolean, jint, jlong, jstring};
 use jni::JNIEnv;
 
 use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator, TerminalOutput};
+use termux_core::fair_mutex::FairMutex;
 use termux_core::session::{AttachedEmulator, AttachedFeedResult};
 
-use crate::fair_mutex::FairMutex;
 use crate::{read_java_string, throw_runtime};
 
 /// Bitmask flags returned by mutating emulator JNI calls so Java only
@@ -101,7 +101,7 @@ impl NativeEmulator {
 }
 
 /// Adapter letting a [`termux_core::session::TerminalSession`] feed PTY output
-/// directly into a registered [`NativeEmulator`] on the background reader thread.
+/// directly into a registered [`NativeEmulator`] on the background parser thread.
 pub(crate) struct NativeAttachedEmulator(pub(crate) Arc<FairMutex<NativeEmulator>>);
 
 impl AttachedEmulator for NativeAttachedEmulator {
@@ -355,7 +355,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppend(
 }
 
 /// Appends input bytes from a direct `ByteBuffer` (the fast path used by the
-/// session reader thread) and returns pending event flags.
+/// session parser thread) and returns pending event flags.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_emulatorAppendBuffer(
     mut env: JNIEnv,

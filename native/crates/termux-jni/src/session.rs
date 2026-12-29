@@ -23,10 +23,10 @@ use jni::objects::{JByteArray, JByteBuffer, JClass, JObject};
 use jni::sys::{jint, jlong};
 use jni::JNIEnv;
 
+use termux_core::fair_mutex::FairMutex;
 use termux_core::session::{SessionEvent, TerminalSession};
 
 use crate::emulator::{lookup_emulator, NativeAttachedEmulator, NativeEmulator};
-use crate::fair_mutex::FairMutex;
 use crate::throw_runtime;
 
 /// Event codes returned by `sessionWaitEvent`, mirrored in
@@ -309,7 +309,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_sessionDestroy(
 }
 
 /// Attaches a native emulator to this session so PTY parsing happens on the
-/// Rust background reader thread.
+/// Rust background parser thread.
 #[no_mangle]
 pub extern "system" fn Java_com_termux_terminal_JNI_sessionAttachEmulator(
     mut env: JNIEnv,

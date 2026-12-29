@@ -296,7 +296,7 @@ final class JNI {
     public static native void sessionDestroy(long session);
 
     /**
-     * Attaches a native emulator to this session so the Rust PTY reader thread
+     * Attaches a native emulator to this session so the Rust parser thread
      * parses VT/ANSI bytes directly on the background thread, forwards terminal
      * replies directly to the PTY writer, coalesces dirty frames (honoring DEC
      * Mode 2026), and emits {@link #EVENT_FRAME_READY} and

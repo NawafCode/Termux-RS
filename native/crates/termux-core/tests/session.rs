@@ -451,3 +451,103 @@ fn attached_emulator_coalesces_dirty_frames_and_honors_mode_2026() {
     session.shutdown();
     wait_for_closed(&events);
 }
+
+/// Records what it is fed, slower than a program can print it.
+#[derive(Default)]
+struct SlowRecorder(Mutex<Vec<u8>>);
+
+impl AttachedEmulator for SlowRecorder {
+    fn feed(&self, bytes: &[u8], _reply_out: &mut Vec<u8>) -> AttachedFeedResult {
+        std::thread::sleep(Duration::from_millis(1));
+        self.0.lock().unwrap().extend_from_slice(bytes);
+        AttachedFeedResult::default()
+    }
+
+    fn expire_synchronized_output(&self) -> bool {
+        false
+    }
+}
+
+fn wait_for_exit(events: &Receiver<SessionEvent>) {
+    let deadline = Instant::now() + 4 * TEST_TIMEOUT;
+    while !matches!(
+        events.recv_timeout(deadline.saturating_duration_since(Instant::now())),
+        Ok(SessionEvent::Exited(_))
+    ) {
+        assert!(Instant::now() < deadline, "timed out waiting for the exit");
+    }
+}
+
+#[test]
+fn attached_emulator_gets_all_output_in_order() {
+    let expected: String = (1..=200_000).map(|n| format!("{n}\r\n")).collect();
+    // Attached before the first output, and while the queue is full.
+    for delay in [0, 50] {
+        let (session, events) = spawn_session("seq 1 200000");
+        let recorder = Arc::new(SlowRecorder::default());
+        std::thread::sleep(Duration::from_millis(delay));
+        session.attach_emulator(recorder.clone());
+        wait_for_exit(&events);
+        session.flush_attached();
+        assert!(
+            expected.as_bytes() == *recorder.0.lock().unwrap(),
+            "output is missing or out of order (delay {delay} ms)"
+        );
+        // Everything went to the emulator.
+        assert_eq!(0, session.read_available(&mut [0; 16]));
+        session.shutdown();
+    }
+}
+
+#[test]
+fn flush_and_shutdown_do_not_wait_for_endless_output() {
+    let (session, events) = spawn_session("yes");
+    let recorder = Arc::new(SlowRecorder::default());
+    session.attach_emulator(recorder.clone());
+    let start = Instant::now();
+    for _ in 0..20 {
+        session.flush_attached();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    session.shutdown();
+    assert!(
+        start.elapsed() < Duration::from_secs(3),
+        "stalled for {:?}",
+        start.elapsed()
+    );
+    wait_for_closed(&events);
+    let output = recorder.0.lock().unwrap();
+    assert!(output.len() > 1000);
+    assert!(output.chunks_exact(3).all(|line| line == b"y\r\n"));
+}
+
+#[test]
+fn attaching_during_shutdown_is_safe() {
+    for _ in 0..50 {
+        let (session, _events) = spawn_session("yes");
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                session.attach_emulator(Arc::new(SlowRecorder::default()));
+                session.attach_emulator(Arc::new(SlowRecorder::default()));
+            });
+            session.shutdown();
+        });
+    }
+}
+
+#[test]
+fn synchronized_output_without_an_end_is_shown_after_a_while() {
+    let (session, events) = spawn_session("printf '\\033[?2026hBODY'; read dummy");
+    let attached = TestAttachedEmulator::new();
+    session.attach_emulator(attached.clone());
+    loop {
+        match events.recv_timeout(TEST_TIMEOUT) {
+            Ok(SessionEvent::FrameReady) => break,
+            Ok(SessionEvent::InputAvailable | SessionEvent::CallbacksPending) => {}
+            other => panic!("expected a frame, got {other:?}"),
+        }
+    }
+    let emulator = attached.emulator.lock().unwrap();
+    assert!(!emulator.is_synchronized_output_active());
+    assert!(emulator.get_screen().get_transcript_text().contains("BODY"));
+}
