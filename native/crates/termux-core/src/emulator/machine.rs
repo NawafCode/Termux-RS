@@ -23,6 +23,7 @@
 )]
 
 use std::collections::VecDeque;
+use std::sync::OnceLock;
 
 use crate::emulator::colors::TerminalColors;
 use crate::emulator::iterm_image::ITermImage;
@@ -31,6 +32,32 @@ use crate::emulator::{EmulatorClient, TerminalOutput};
 use crate::screen::{text_style, TerminalBuffer};
 use crate::wcwidth;
 use unicode_properties::UnicodeGeneralCategory;
+
+/// Whether Unicode has no character for `c`.
+///
+/// Looking up the category takes as long as the rest of the work on a character, so
+/// the answers are kept, for 256 characters at a time once one of them is printed.
+#[inline]
+fn is_unassigned(c: char) -> bool {
+    const BLOCK: usize = 256;
+    static BLOCKS: [OnceLock<[u64; BLOCK / 64]>; (char::MAX as usize + 1) / BLOCK] =
+        [const { OnceLock::new() }; (char::MAX as usize + 1) / BLOCK];
+
+    let index = c as usize % BLOCK;
+    let block = BLOCKS[c as usize / BLOCK].get_or_init(|| {
+        let mut unassigned = [0; BLOCK / 64];
+        let first = c as u32 - index as u32;
+        for offset in 0..BLOCK {
+            if char::from_u32(first + offset as u32).is_some_and(|c| {
+                c.general_category() == unicode_properties::GeneralCategory::Unassigned
+            }) {
+                unassigned[offset / 64] |= 1 << (offset % 64);
+            }
+        }
+        unassigned
+    });
+    block[index / 64] >> (index % 64) & 1 != 0
+}
 
 pub struct TerminalEmulator {
     pub(super) session: Box<dyn TerminalOutput>,
@@ -683,10 +710,7 @@ impl TerminalEmulator {
                         // Mirror Character.getType(): unassigned code points
                         // and surrogates are replaced with U+FFFD.
                         match char::from_u32(code_point) {
-                            Some(c)
-                                if c.general_category()
-                                    == unicode_properties::GeneralCategory::Unassigned =>
-                            {
+                            Some(c) if is_unassigned(c) => {
                                 self.emit_code_point(UNICODE_REPLACEMENT_CHAR)
                             }
                             Some(c) => self.process_code_point(c),
@@ -1683,5 +1707,22 @@ impl TerminalEmulator {
 
     pub(super) fn write_string(&mut self, s: &str) {
         self.session.write(s.as_bytes());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unassigned_characters_match_their_category() {
+        for c in '\0'..=char::MAX {
+            assert_eq!(
+                c.general_category() == unicode_properties::GeneralCategory::Unassigned,
+                is_unassigned(c),
+                "U+{:04X}",
+                c as u32
+            );
+        }
     }
 }

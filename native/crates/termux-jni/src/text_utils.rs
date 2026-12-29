@@ -142,7 +142,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_characterWidths(
     _class: JClass,
 ) -> jbyteArray {
     guarded(&mut env, ptr::null_mut(), |env| {
-        env.byte_array_from_slice(&wcwidth::packed_widths())
+        env.byte_array_from_slice(wcwidth::packed_widths())
             .map(JByteArray::into_raw)
             .map_err(|error| error.to_string())
     })

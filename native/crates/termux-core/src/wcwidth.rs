@@ -4,6 +4,8 @@
 //! 1 or 2 (wide East Asian characters). `WcWidth.java` reads the widths from
 //! [`packed_widths`].
 
+use std::sync::LazyLock;
+
 use crate::wcwidth_tables::{WIDE_EASTASIAN, ZERO_WIDTH};
 
 /// Code points without a width that are not in `ZERO_WIDTH`.
@@ -19,48 +21,38 @@ const ZERO_WIDTH_SPECIAL: [(u32, u32); 6] = [
 ];
 
 /// The terminal display width of a code point: 0, 1 or 2.
+#[inline]
 pub fn width(c: char) -> usize {
-    let ucs = c as u32;
-
-    if ZERO_WIDTH_SPECIAL
-        .iter()
-        .any(|&(start, end)| (start..=end).contains(&ucs))
-    {
-        return 0;
+    if matches!(c, ' '..='~') {
+        return 1;
     }
-
-    // Combining characters with zero width.
-    if intable(ZERO_WIDTH, ucs) {
-        return 0;
-    }
-
-    if intable(WIDE_EASTASIAN, ucs) {
-        2
-    } else {
-        1
-    }
+    let c = c as usize;
+    usize::from(packed_widths()[c / 4] >> ((c % 4) * 2) & 0b11)
 }
 
 /// The widths of all code points, with four of them in each byte and the lowest
 /// in its lowest bits.
 ///
-/// Java looks widths up in here, since a native call for every character would
-/// cost more than the lookup.
-pub fn packed_widths() -> Vec<u8> {
-    let mut widths = vec![0b01_01_01_01; (char::MAX as usize + 1) / 4];
-    let mut set = |ranges: &[(u32, u32)], width: u8| {
-        for &(start, end) in ranges {
-            for code_point in start..=end {
-                let shift = (code_point % 4) * 2;
-                let byte = &mut widths[code_point as usize / 4];
-                *byte = *byte & !(0b11 << shift) | width << shift;
+/// Java keeps a copy to look widths up in, since a native call for every character
+/// would cost more than the lookup.
+pub fn packed_widths() -> &'static [u8] {
+    static WIDTHS: LazyLock<Vec<u8>> = LazyLock::new(|| {
+        let mut widths = vec![0b01_01_01_01; (char::MAX as usize + 1) / 4];
+        let mut set = |ranges: &[(u32, u32)], width: u8| {
+            for &(start, end) in ranges {
+                for code_point in start..=end {
+                    let shift = (code_point % 4) * 2;
+                    let byte = &mut widths[code_point as usize / 4];
+                    *byte = *byte & !(0b11 << shift) | width << shift;
+                }
             }
-        }
-    };
-    set(WIDE_EASTASIAN, 2);
-    set(ZERO_WIDTH, 0);
-    set(&ZERO_WIDTH_SPECIAL, 0);
-    widths
+        };
+        set(WIDE_EASTASIAN, 2);
+        set(ZERO_WIDTH, 0);
+        set(&ZERO_WIDTH_SPECIAL, 0);
+        widths
+    });
+    &WIDTHS
 }
 
 /// The number of zero-width code points in `text[start..end]`.
@@ -78,28 +70,6 @@ pub fn zero_width_chars_count(text: &[char], start: usize, end: usize) -> usize 
     count
 }
 
-/// Binary search over a sorted `(start, end)` range table.
-fn intable(table: &[(u32, u32)], c: u32) -> bool {
-    if table.is_empty() || c < table[0].0 {
-        return false;
-    }
-
-    let mut low = 0usize;
-    let mut high = table.len();
-    while low < high {
-        let mid = low + (high - low) / 2;
-        let (start, end) = table[mid];
-        if end < c {
-            low = mid + 1;
-        } else if start > c {
-            high = mid;
-        } else {
-            return true;
-        }
-    }
-    false
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -110,15 +80,37 @@ mod tests {
     }
 
     #[test]
-    fn packed_widths_match() {
-        let widths = packed_widths();
-        assert_eq!(0x11_0000 / 4, widths.len());
-        for code_point in 0..=char::MAX as u32 {
-            let packed = widths[code_point as usize / 4] >> ((code_point % 4) * 2) & 0b11;
-            // Half a surrogate pair takes a cell, as in Java.
-            let expected = char::from_u32(code_point).map_or(1, width);
-            assert_eq!(expected, packed.into(), "U+{code_point:04X}");
+    fn widths_match_the_tables() {
+        let within = |table: &[(u32, u32)], code_point: u32| {
+            table
+                .binary_search_by(|&(start, end)| {
+                    if end < code_point {
+                        std::cmp::Ordering::Less
+                    } else if start > code_point {
+                        std::cmp::Ordering::Greater
+                    } else {
+                        std::cmp::Ordering::Equal
+                    }
+                })
+                .is_ok()
+        };
+        assert_eq!(0x11_0000 / 4, packed_widths().len());
+        for c in '\0'..=char::MAX {
+            let code_point = c as u32;
+            let expected =
+                if within(&ZERO_WIDTH_SPECIAL, code_point) || within(ZERO_WIDTH, code_point) {
+                    0
+                } else if within(WIDE_EASTASIAN, code_point) {
+                    2
+                } else {
+                    1
+                };
+            assert_eq!(expected, width(c), "U+{code_point:04X}");
         }
+        // Half a surrogate pair takes a cell, as in Java.
+        assert!(packed_widths()[0xD800 / 4..0xE000 / 4]
+            .iter()
+            .all(|&widths| widths == 0b01_01_01_01));
     }
 
     #[test]
