@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package_variant: [ apt-android-7, apt-android-5 ]
+        package_variant: [ apt-android-7 ]
     env:
       BUILD_TOOLS_VERSION: '36.0.0'
       RELEASE_TAG: ${{ github.event.release.tag_name }}

@@ -16,9 +16,8 @@ has the required `contents: write` permission.
 
 ## Signed releases
 
-**Build and Publish Signed APKs** builds Release APKs for both `apt-android-7`
-and `apt-android-5`, with four architecture-specific APKs and one universal APK
-per variant. It verifies signatures and ZIP alignment and creates SHA-256
+**Build and Publish Signed APKs** builds Release APKs for `apt-android-7`, with
+four architecture-specific APKs and one universal APK. It verifies signatures and ZIP alignment and creates SHA-256
 checksums and public certificates before uploading anything.
 
 Configure these repository Actions secrets:
