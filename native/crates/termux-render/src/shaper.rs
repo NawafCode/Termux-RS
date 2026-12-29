@@ -3,13 +3,15 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use rustybuzz::{Direction, Face, UnicodeBuffer};
+use rustybuzz::{script, Direction, Face, Script, ShapePlan, UnicodeBuffer};
 
 use crate::atlas::GlyphAtlas;
 use crate::fonts::{wants_bold, wants_italic, FontCatalog};
 use crate::types::{AtlasEntry, BidiRun};
 
-const MAX_CACHED_SHAPED_RUNS: usize = 256;
+/// More than the runs of a whole screen on which Arabic and Latin words alternate. With
+/// less space every frame would shape all of them again.
+const MAX_CACHED_SHAPED_RUNS: usize = 1024;
 
 /// One shaped glyph inside a [`ShapedRun`], linked back to its logical cell index.
 #[derive(Debug, Clone, Copy)]
@@ -35,6 +37,40 @@ pub struct ShapedRun {
     /// For RTL runs, `cell_edges[0]` sits on the right (`total_advance`) and
     /// `cell_edges[n]` sits on the left (`0.0`), mirroring `TerminalTextLayout.ShapedRun`.
     pub cell_edges: Vec<f32>,
+    /// The cell and glyph indices of all glyphs that may be visible in a cell, in this
+    /// order. Glyphs often reach into the cells next to them.
+    pub overlaps: Vec<(usize, usize)>,
+}
+
+impl ShapedRun {
+    pub fn new(glyphs: Vec<ShapedGlyph>, total_advance: f32, cell_edges: Vec<f32>) -> Self {
+        let cell_count = cell_edges.len() - 1;
+        let is_descending = cell_edges.windows(2).all(|pair| pair[0] >= pair[1]);
+        let mut overlaps = Vec::with_capacity(2 * glyphs.len());
+        for (index, glyph) in glyphs.iter().enumerate() {
+            if glyph.entry.width == 0 || glyph.entry.height == 0 {
+                continue;
+            }
+            let cells = if is_descending && cell_count > 0 {
+                // Ink that reaches out of the run belongs to its first or last cell.
+                let left = glyph.x_pos + glyph.entry.bearing_x;
+                let right = left + glyph.entry.width as f32;
+                let first = cell_edges[1..cell_count].partition_point(|&edge| edge >= right);
+                let end = 1 + cell_edges[1..cell_count].partition_point(|&edge| edge > left);
+                first..end
+            } else {
+                0..cell_count
+            };
+            overlaps.extend(cells.map(|cell| (cell, index)));
+        }
+        overlaps.sort_unstable();
+        Self {
+            glyphs,
+            total_advance,
+            cell_edges,
+            overlaps,
+        }
+    }
 }
 
 type ShaperCacheKey = (u64, usize, u8, u32, u64);
@@ -45,6 +81,8 @@ type ShaperCacheKey = (u64, usize, u8, u32, u64);
 pub struct RowShaper {
     cache: HashMap<ShaperCacheKey, ShapedRun>,
     order: VecDeque<ShaperCacheKey>,
+    /// By font, script and direction. Making one takes as long as shaping a short text.
+    plans: Vec<((usize, Script, Direction), ShapePlan)>,
     last_atlas_epoch: u64,
     last_size_bits: u32,
 }
@@ -60,6 +98,7 @@ impl RowShaper {
         Self {
             cache: HashMap::with_capacity(64),
             order: VecDeque::with_capacity(64),
+            plans: Vec::new(),
             last_atlas_epoch: 0,
             last_size_bits: 0,
         }
@@ -68,6 +107,7 @@ impl RowShaper {
     pub fn clear_cache(&mut self) {
         self.cache.clear();
         self.order.clear();
+        self.plans.clear();
     }
 
     /// Returns a cached [`ShapedRun`] for `(row_generation, run_index, style_bits,
@@ -103,7 +143,7 @@ impl RowShaper {
             return &self.cache[&key];
         }
 
-        let shaped = compute_shaped_run(fonts, atlas, text, run, style_bits);
+        let shaped = compute_shaped_run(fonts, atlas, &mut self.plans, text, run, style_bits);
         let post_epoch = atlas.epoch();
         let store_key = (
             row_generation,
@@ -142,17 +182,14 @@ fn is_stripped_bidi_control(c: char) -> bool {
 fn compute_shaped_run(
     fonts: &mut FontCatalog,
     atlas: &mut GlyphAtlas,
+    plans: &mut Vec<((usize, Script, Direction), ShapePlan)>,
     text: &[char],
     run: &BidiRun,
     style_bits: u8,
 ) -> ShapedRun {
     let cell_count = run.cells.len();
     if cell_count == 0 {
-        return ShapedRun {
-            glyphs: Vec::new(),
-            total_advance: 0.0,
-            cell_edges: vec![0.0],
-        };
+        return ShapedRun::new(Vec::new(), 0.0, vec![0.0]);
     }
 
     // Build a plain string preview to select the best covering font (e.g. Arabic
@@ -177,7 +214,7 @@ fn compute_shaped_run(
     // cursive joining and ligatures (e.g. لا).
     if let Some(font_id) = fonts.font_for_text(&preview, style_bits) {
         if let Some(shaped) = shape_with_face(
-            fonts, atlas, font_id, text, run, style_bits, is_rtl, size_px,
+            fonts, atlas, plans, font_id, text, run, style_bits, is_rtl, size_px,
         ) {
             return shaped;
         }
@@ -209,17 +246,14 @@ fn compute_shaped_run(
         pen_x += cell_w;
     }
     cell_edges[cell_count] = pen_x;
-    ShapedRun {
-        glyphs,
-        total_advance: pen_x,
-        cell_edges,
-    }
+    ShapedRun::new(glyphs, pen_x, cell_edges)
 }
 
 #[allow(clippy::too_many_arguments)]
 fn shape_with_face(
     fonts: &mut FontCatalog,
     atlas: &mut GlyphAtlas,
+    plans: &mut Vec<((usize, Script, Direction), ShapePlan)>,
     font_id: usize,
     text: &[char],
     run: &BidiRun,
@@ -253,7 +287,19 @@ fn shape_with_face(
             }
         }
 
-        let output = rustybuzz::shape(&face, &[], buffer);
+        buffer.guess_segment_properties();
+        let key = (font_id, buffer.script(), buffer.direction());
+        let plan_index = plans
+            .iter()
+            .position(|(other, _)| *other == key)
+            .unwrap_or_else(|| {
+                let script = Some(key.1).filter(|&script| script != script::UNKNOWN);
+                let language = buffer.language();
+                let plan = ShapePlan::new(&face, key.2, script, language.as_ref(), &[]);
+                plans.push((key, plan));
+                plans.len() - 1
+            });
+        let output = rustybuzz::shape_with_plan(&face, &plans[plan_index].1, buffer);
         let items: Vec<(u16, usize, i32, i32, i32)> = output
             .glyph_infos()
             .iter()
@@ -365,11 +411,7 @@ fn shape_with_face(
         i = limit;
     }
 
-    Some(ShapedRun {
-        glyphs,
-        total_advance,
-        cell_edges,
-    })
+    Some(ShapedRun::new(glyphs, total_advance, cell_edges))
 }
 
 #[cfg(test)]

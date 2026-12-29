@@ -335,3 +335,13 @@ without an emulator, and a parser thread empties it.
 - The parser thread alone keeps the time limit of synchronized output.
 - A key press takes one more change of threads until its echo is drawn, less than
   0.1 ms on a computer.
+
+## ADR-024: Shaped rows are cached, finished frames are not
+Status: accepted (2026-12-29)
+Context: a frame of Arabic took five to seven times as long as one of English, although
+all its rows were in the cache: every cell looked at every glyph of its run.
+Decision: `ShapedRun` knows which glyphs reach into which cells, and the cache has room
+for the runs of a whole screen of mixed text. Plans of HarfBuzz are kept for each font.
+Rejected: keeping the draw instances of unchanged rows. A cached frame of Arabic now
+costs about as much as one of English, less than 0.1 ms on a computer, and the cursor,
+the selection and the colors would all have to be part of the key.
