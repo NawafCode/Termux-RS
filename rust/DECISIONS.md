@@ -309,3 +309,17 @@ What stays in Java besides the user interface: components that Android starts by
 name, calls to its API (packages, permissions, intents, preferences, notifications),
 the objects of the public API with their one line texts (ADR-009, ADR-011), and the
 exceptions of ADR-007. Moving these would only add JNI calls back into Java.
+
+## ADR-022: The reader thread shares the emulator while it parses
+Status: accepted (2026-12-28)
+Context: the reader thread locked the emulator for up to 256 KB of output. Drawing
+and touches waited for all of it, several milliseconds with much output. Unlocking
+in between is not enough, since the reader locks again before a waiting thread is
+awake.
+Decision: it parses 8 KB at a time, and `FairMutex` lets a waiting thread go first.
+- Synchronized output (mode 2026) is still parsed without a break, up to the end of
+  what was read.
+- A frame can show output of a program that does not use this mode up to the end of
+  any part. Before, it could end after any read, so programs see no new behaviour.
+- The render thread leaves out a frame that looks like the one it shows. It relies on
+  the generation of a row, which every write to the row has to change.

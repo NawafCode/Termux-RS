@@ -26,6 +26,7 @@ use jni::JNIEnv;
 use termux_core::session::{SessionEvent, TerminalSession};
 
 use crate::emulator::{lookup_emulator, NativeAttachedEmulator, NativeEmulator};
+use crate::fair_mutex::FairMutex;
 use crate::throw_runtime;
 
 /// Event codes returned by `sessionWaitEvent`, mirrored in
@@ -39,7 +40,7 @@ pub const EVENT_CALLBACKS_PENDING: jint = 4;
 /// Registered session together with its optional attached emulator handle.
 pub(crate) struct RegisteredSession {
     pub(crate) session: Arc<TerminalSession>,
-    pub(crate) attached_emulator: Mutex<Option<Arc<Mutex<NativeEmulator>>>>,
+    pub(crate) attached_emulator: Mutex<Option<Arc<FairMutex<NativeEmulator>>>>,
 }
 
 fn registry() -> &'static Mutex<HashMap<i64, Arc<RegisteredSession>>> {

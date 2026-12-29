@@ -17,6 +17,7 @@
 mod android_log;
 mod app;
 mod emulator;
+mod fair_mutex;
 mod files;
 mod interface;
 mod local_socket;

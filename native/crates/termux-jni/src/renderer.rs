@@ -21,10 +21,11 @@ use termux_render::{
 };
 
 use crate::emulator::{lookup_emulator, NativeEmulator};
+use crate::fair_mutex::FairMutex;
 use crate::session::lookup_registered;
 use crate::{read_java_string, throw_runtime};
 
-struct NativeEmulatorSource(Arc<Mutex<NativeEmulator>>);
+struct NativeEmulatorSource(Arc<FairMutex<NativeEmulator>>);
 
 impl EmulatorSource for NativeEmulatorSource {
     fn capture_screen(

@@ -27,6 +27,7 @@ use jni::JNIEnv;
 use termux_core::emulator::{BufferedOutput, NoopClient, TerminalEmulator, TerminalOutput};
 use termux_core::session::{AttachedEmulator, AttachedFeedResult};
 
+use crate::fair_mutex::FairMutex;
 use crate::{read_java_string, throw_runtime};
 
 /// Bitmask flags returned by mutating emulator JNI calls so Java only
@@ -57,6 +58,10 @@ const SNAPSHOT_HEADER_FLAG_CURSOR_ENABLED: i32 = 1 << 2;
 const SNAPSHOT_HEADER_FLAG_ALT_BUFFER: i32 = 1 << 3;
 
 const SNAPSHOT_HEADER_BYTES: usize = 56;
+
+/// How much output is parsed before other threads get their turn. This takes well
+/// below a millisecond, even for text that is slow to parse.
+const FEED_CHUNK_BYTES: usize = 8 * 1024;
 
 /// One registered native emulator with its pull-based output buffer.
 pub(crate) struct NativeEmulator {
@@ -97,32 +102,43 @@ impl NativeEmulator {
 
 /// Adapter letting a [`termux_core::session::TerminalSession`] feed PTY output
 /// directly into a registered [`NativeEmulator`] on the background reader thread.
-pub(crate) struct NativeAttachedEmulator(pub(crate) Arc<Mutex<NativeEmulator>>);
+pub(crate) struct NativeAttachedEmulator(pub(crate) Arc<FairMutex<NativeEmulator>>);
 
 impl AttachedEmulator for NativeAttachedEmulator {
     fn feed(&self, bytes: &[u8], reply_out: &mut Vec<u8>) -> AttachedFeedResult {
-        let Ok(mut native) = self.0.lock() else {
-            return AttachedFeedResult::default();
-        };
-        native.emulator.append(bytes);
-        let callbacks_pending = {
-            let mut out = native.output.lock().unwrap();
-            if out.has_output() {
-                reply_out.extend_from_slice(&out.take_output());
+        let mut result = AttachedFeedResult::default();
+        let mut chunks = bytes.chunks(FEED_CHUNK_BYTES).peekable();
+        while chunks.peek().is_some() {
+            let Ok(mut native) = self.0.lock() else {
+                return result;
+            };
+            // Nobody should see half of a synchronized update.
+            for chunk in chunks.by_ref() {
+                native.emulator.append(chunk);
+                if !native.emulator.is_synchronized_output_active() {
+                    break;
+                }
             }
-            let cursor_changed =
-                native.emulator.is_cursor_enabled() != native.last_reported_cursor_enabled;
-            out.has_bell()
-                || out.has_clipboard()
-                || out.has_colors_changed()
-                || out.has_title_changed()
-                || cursor_changed
-        };
-        AttachedFeedResult {
-            synchronized_output: native.emulator.is_synchronized_output_active(),
-            sync_remaining: native.emulator.sync_output_remaining(),
-            callbacks_pending,
+            let callbacks_pending = {
+                let mut out = native.output.lock().unwrap();
+                if out.has_output() {
+                    reply_out.extend_from_slice(&out.take_output());
+                }
+                let cursor_changed =
+                    native.emulator.is_cursor_enabled() != native.last_reported_cursor_enabled;
+                out.has_bell()
+                    || out.has_clipboard()
+                    || out.has_colors_changed()
+                    || out.has_title_changed()
+                    || cursor_changed
+            };
+            result = AttachedFeedResult {
+                synchronized_output: native.emulator.is_synchronized_output_active(),
+                sync_remaining: native.emulator.sync_output_remaining(),
+                callbacks_pending,
+            };
         }
+        result
     }
 
     fn expire_synchronized_output(&self) -> bool {
@@ -160,15 +176,16 @@ impl TerminalOutput for SharedOutput {
     }
 }
 
-fn registry() -> &'static Mutex<HashMap<i64, Arc<Mutex<NativeEmulator>>>> {
-    static REGISTRY: OnceLock<Mutex<HashMap<i64, Arc<Mutex<NativeEmulator>>>>> = OnceLock::new();
+fn registry() -> &'static Mutex<HashMap<i64, Arc<FairMutex<NativeEmulator>>>> {
+    static REGISTRY: OnceLock<Mutex<HashMap<i64, Arc<FairMutex<NativeEmulator>>>>> =
+        OnceLock::new();
     REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
 
 /// Looks up a registered native emulator handle without locking it.
-pub(crate) fn lookup_emulator(handle: i64) -> Result<Arc<Mutex<NativeEmulator>>, String> {
+pub(crate) fn lookup_emulator(handle: i64) -> Result<Arc<FairMutex<NativeEmulator>>, String> {
     registry()
         .lock()
         .map_err(|_| "the emulator registry lock is poisoned".to_string())?
@@ -267,7 +284,7 @@ pub extern "system" fn Java_com_termux_terminal_JNI_createEmulator(
         let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
         registry().lock().unwrap().insert(
             handle,
-            Arc::new(Mutex::new(NativeEmulator {
+            Arc::new(FairMutex::new(NativeEmulator {
                 emulator,
                 output,
                 last_reported_cursor_enabled,
@@ -1483,4 +1500,91 @@ pub extern "system" fn Java_com_termux_terminal_JNI_emulatorCaptureFrameSnapshot
     let result =
         result.unwrap_or_else(|_| Err("native panic while capturing frame snapshot".to_string()));
     call_or_throw(&mut env, result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn attached() -> NativeAttachedEmulator {
+        let output = Arc::new(Mutex::new(BufferedOutput::default()));
+        let emulator = TerminalEmulator::new(
+            Box::new(SharedOutput(output.clone())),
+            80,
+            24,
+            10,
+            20,
+            Some(2000),
+            Box::new(NoopClient),
+        );
+        NativeAttachedEmulator(Arc::new(FairMutex::new(NativeEmulator {
+            emulator,
+            output,
+            last_reported_cursor_enabled: true,
+        })))
+    }
+
+    #[test]
+    fn feeding_in_parts_is_like_feeding_at_once() {
+        // The length of a line has no common divisor with the size of a part, so parts
+        // end inside of characters and escape sequences.
+        let line = "\x1b[1;38;2;10;20;30mمرحبا\x1b[0m 中文 text\x1b[6n\r\n";
+        let bytes = line.repeat(3 * FEED_CHUNK_BYTES / line.len()).into_bytes();
+        let (parts, whole) = (attached(), attached());
+
+        let mut replies = Vec::new();
+        parts.feed(&bytes, &mut replies);
+        let parts = parts.0.lock().unwrap();
+        let mut whole = whole.0.lock().unwrap();
+        whole.emulator.append(&bytes);
+
+        assert_eq!(whole.output.lock().unwrap().take_output(), replies);
+        let (parts, whole) = (&parts.emulator, &whole.emulator);
+        assert_eq!(
+            whole.get_screen().get_transcript_text(),
+            parts.get_screen().get_transcript_text()
+        );
+        for row in 0..24 {
+            let styles = |emulator: &TerminalEmulator| {
+                let screen = emulator.get_screen();
+                let row = screen.row_at(screen.external_to_internal_row(row)).unwrap();
+                row.styles().to_vec()
+            };
+            assert_eq!(styles(whole), styles(parts), "row {row}");
+        }
+    }
+
+    /// Feeds `bytes` while another thread waits for the emulator, and returns the text
+    /// that the other thread sees once it gets its turn.
+    fn seen_while_feeding(bytes: &[u8]) -> String {
+        let attached = attached();
+        std::thread::scope(|scope| {
+            let guard = attached.0.lock().unwrap();
+            let feeding = scope.spawn(|| attached.feed(bytes, &mut Vec::new()));
+            while !attached.0.has_waiter() {
+                std::thread::yield_now();
+            }
+            // Gets in line behind the feeding thread, which may only have one turn.
+            let seeing = scope.spawn(|| {
+                let native = attached.0.lock().unwrap();
+                native.emulator.get_screen().get_transcript_text()
+            });
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            drop(guard);
+            feeding.join().unwrap();
+            seeing.join().unwrap()
+        })
+    }
+
+    #[test]
+    fn other_threads_get_a_turn_between_two_parts() {
+        let mut bytes = b"start".to_vec();
+        bytes.resize(40 * FEED_CHUNK_BYTES, 0);
+        bytes.extend_from_slice(b"end");
+        assert_eq!("start", seen_while_feeding(&bytes));
+
+        // Synchronized output is not interrupted.
+        bytes.splice(0..0, *b"\x1b[?2026h");
+        assert_eq!("startend", seen_while_feeding(&bytes));
+    }
 }
