@@ -13,7 +13,7 @@ use crate::atlas::GlyphAtlas;
 use crate::bidi::BidiLayout;
 use crate::egl::{release_native_window, EglState, NativeWindowPtr, SwapOutcome};
 use crate::fonts::FontCatalog;
-use crate::frame_builder::{CapturedScreen, FrameBuilder};
+use crate::frame_builder::{CapturedScreen, FrameBuilder, ScreenSignature};
 use crate::gles::{GlesBackend, PreparedFrame};
 use crate::shaper::RowShaper;
 use crate::sixel_tex::SixelTextureCache;
@@ -311,6 +311,9 @@ fn run_render_loop(
 
     let _ = init_tx.send(Ok(fonts.metrics()));
 
+    // The screen that the surface shows, if it was drawn with the current state.
+    let mut shown: Option<ScreenSignature> = None;
+
     loop {
         // Wait until either a command arrived, dirty was raised, or shutdown requested.
         {
@@ -406,6 +409,7 @@ fn run_render_loop(
                 }
                 RenderCommand::DetachSurface(reply) => {
                     egl.detach_surface();
+                    shown = None;
                     let _ = reply.send(());
                 }
                 RenderCommand::Shutdown => {
@@ -416,6 +420,9 @@ fn run_render_loop(
 
         if should_exit {
             break;
+        }
+        if force_redraw {
+            shown = None;
         }
 
         if !egl.has_surface() || gles.is_none() || width == 0 || height == 0 {
@@ -449,6 +456,7 @@ fn run_render_loop(
                 sixel_draws: &[],
                 glyph_instances: &[],
             };
+            shown = None;
             gles_ref.render_frame(&blank);
             let _ = egl.swap_buffers();
             continue;
@@ -458,6 +466,13 @@ fn run_render_loop(
             wake.dirty.store(true, Ordering::Release);
             continue;
         };
+
+        // Output wakes this thread directly and once more through the view, which
+        // may have to scroll. Most of the time the second frame would be the same.
+        let signature = screen.signature();
+        if screen.new_sixel_images.is_empty() && shown.as_ref() == Some(&signature) {
+            continue;
+        }
 
         builder.build_frame(
             &screen,
@@ -485,8 +500,9 @@ fn run_render_loop(
         };
 
         gles_ref.render_frame(&frame);
+        shown = None;
         match egl.swap_buffers() {
-            SwapOutcome::Presented => {}
+            SwapOutcome::Presented => shown = Some(signature),
             SwapOutcome::SurfaceLost => {
                 egl.detach_surface();
                 wake.dirty.store(true, Ordering::Release);
