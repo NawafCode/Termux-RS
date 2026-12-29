@@ -259,7 +259,8 @@ fn resizes_the_pty_window() {
             Err(_) => panic!("timed out waiting for session events"),
         }
     };
-    drain(&session, &mut output);
+    // The exit can be reported before the last output.
+    drain_until_settled(&session, &mut output);
 
     assert_eq!(exit_status, 0);
     assert_eq!(normalize(&output).trim(), "40 100");
