@@ -13,3 +13,7 @@ rustybuzz = "0.20"
 swash = "0.2"
 termux-core = { path = "../termux-core" }
 unicode-bidi = "0.3"
+
+[[bench]]
+name = "frame"
+harness = false
