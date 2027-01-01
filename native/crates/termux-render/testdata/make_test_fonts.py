@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Makes TestColorEmoji.ttf, a small COLR version 1 font for the tests of `colr.rs`.
+"""Makes two small fonts for the tests: TestColorEmoji.ttf, which has the format
+COLR version 1, and TestSymbols.ttf without color.
 
-Needs fontTools. Run it from any folder: python3 make_colr_font.py
+Needs fontTools. Run it from any folder: python3 make_test_fonts.py
 """
 from pathlib import Path
 
@@ -73,19 +74,29 @@ paints = {
 order = list(shapes) + list(paints) + ["H"]
 empty = TTGlyphPen(None).glyph()
 
-fb = FontBuilder(1000, isTTF=True)
-fb.setupGlyphOrder(order)
-fb.setupCharacterMap({0x1F680: "A"} | {ord(name): name for name in order if len(name) == 1})
-fb.setupGlyf({name: shapes.get(name, empty) for name in order})
-fb.setupHorizontalMetrics({name: (1000, 0) for name in order})
-fb.setupHorizontalHeader(ascent=1000, descent=-200)
-fb.setupNameTable({"familyName": "Termux COLR Test", "styleName": "Regular"})
-fb.setupOS2(sTypoAscender=1000, sTypoDescender=-200)
-fb.setupPost()
+
+def font(family, cmap):
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(order)
+    fb.setupCharacterMap(cmap)
+    fb.setupGlyf({name: shapes.get(name, empty) for name in order})
+    fb.setupHorizontalMetrics({name: (1000, 0) for name in order})
+    fb.setupHorizontalHeader(ascent=1000, descent=-200)
+    fb.setupNameTable({"familyName": family, "styleName": "Regular"})
+    fb.setupOS2(sTypoAscender=1000, sTypoDescender=-200)
+    fb.setupPost()
+    fb.font.recalcTimestamp = False
+    fb.font["head"].created = fb.font["head"].modified = 0
+    return fb
+
+
+letters = {ord(name): name for name in order if len(name) == 1}
+emoji = font("Termux Color Test", letters | {ord(c): "A" for c in "🚀❤✔✅❌"})
 # G has no clip box, so that the other way to get the size is tested too.
 boxes = {name: (0, 0, 1000, 1000) for name in paints if name != "G"}
-fb.font["COLR"] = buildCOLR(paints, version=1, glyphMap=fb.font.getReverseGlyphMap(), clipBoxes=boxes)
-fb.font["CPAL"] = buildCPAL([PALETTE])
-fb.font.recalcTimestamp = False
-fb.font["head"].created = fb.font["head"].modified = 0
-fb.save(Path(__file__).with_name("TestColorEmoji.ttf"))
+emoji.font["COLR"] = buildCOLR(paints, version=1, glyphMap=emoji.font.getReverseGlyphMap(), clipBoxes=boxes)
+emoji.font["CPAL"] = buildCPAL([PALETTE])
+emoji.save(Path(__file__).with_name("TestColorEmoji.ttf"))
+
+font("Termux Symbols Test", {ord(c): "square" for c in "X❤✔✅❌⭐"}).save(
+    Path(__file__).with_name("TestSymbols.ttf"))

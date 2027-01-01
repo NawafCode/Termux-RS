@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 
 use swash::scale::{image::Content, Render, ScaleContext, Source, StrikeWith};
 use swash::zeno::Format;
-use swash::{CacheKey, FontRef};
+use swash::{tag_from_bytes, CacheKey, FontRef};
+use unicode_properties::{EmojiStatus, UnicodeEmoji};
 
 use crate::colr;
 use crate::types::{AtlasKind, FontMetrics, FONT_STYLE_BOLD, FONT_STYLE_ITALIC};
@@ -30,6 +31,7 @@ struct LoadedFont {
     key: CacheKey,
     is_bold: bool,
     is_italic: bool,
+    has_color: bool,
 }
 
 impl LoadedFont {
@@ -118,11 +120,19 @@ impl FontCatalog {
     }
 
     /// Maps `c` to `(font_id, glyph_id)`, probing the primary font first and
-    /// lazily loading fallback fonts until one contains a glyph for `c`.
+    /// lazily loading fallback fonts until one contains a glyph for `c`. Emojis
+    /// like ✅ come from a color font, even if a font before it has them too.
     pub fn font_for_char(&mut self, c: char, style_bits: u8) -> Option<(usize, u16)> {
         let key = (c, style_bits & 3);
         if let Some(&cached) = self.char_cache.get(&key) {
             return cached;
+        }
+
+        if is_color_by_default(c) {
+            if let Some(result) = self.color_font_for_char(c) {
+                self.char_cache.insert(key, Some(result));
+                return Some(result);
+            }
         }
 
         // Probe already-loaded fonts first.
@@ -154,6 +164,28 @@ impl FontCatalog {
 
         self.char_cache.insert(key, None);
         None
+    }
+
+    /// Finds a color font for `c`. Fonts are loaded in the same order as for other
+    /// characters, because that order decides which font those get.
+    fn color_font_for_char(&mut self, c: char) -> Option<(usize, u16)> {
+        let mut next = 0;
+        loop {
+            for (idx, font) in self.fonts.iter().enumerate().skip(next) {
+                if font.has_color {
+                    let gid = font.as_ref().map_or(0, |fref| fref.charmap().map(c));
+                    if gid != 0 {
+                        return Some((idx, gid));
+                    }
+                }
+            }
+            next = self.fonts.len();
+            if !self.pending_fallbacks.iter().any(|(p, _)| is_emoji_font(p)) {
+                return None;
+            }
+            let (path, face_index) = self.pending_fallbacks.pop()?;
+            self.try_load_font_file(&path, face_index, false, false);
+        }
     }
 
     /// Chooses the best `font_id` covering the first visible character in
@@ -322,9 +354,12 @@ impl FontCatalog {
         let Ok(data) = fs::read(path) else {
             return false;
         };
-        if FontRef::from_index(&data, face_index as usize).is_none() {
+        let Some(fref) = FontRef::from_index(&data, face_index as usize) else {
             return false;
-        }
+        };
+        let has_color = [b"COLR", b"CBDT", b"sbix"]
+            .into_iter()
+            .any(|tag| fref.table(tag_from_bytes(tag)).is_some());
         self.loaded_faces.insert(face_key);
         self.fonts.push(LoadedFont {
             data,
@@ -332,6 +367,7 @@ impl FontCatalog {
             key: CacheKey::new(),
             is_bold,
             is_italic,
+            has_color,
         });
         true
     }
@@ -409,6 +445,24 @@ fn is_bidi_control(c: char) -> bool {
         c as u32,
         0x061C | 0x200E | 0x200F | 0x202A..=0x202E | 0x2066..=0x2069
     )
+}
+
+/// Whether Unicode shows `c` in color when no variation selector follows. The
+/// letters that flags are made of are left out, as they are no emojis alone.
+fn is_color_by_default(c: char) -> bool {
+    !matches!(c, '\u{1F1E6}'..='\u{1F1FF}')
+        && matches!(
+            c.emoji_status(),
+            EmojiStatus::EmojiPresentation
+                | EmojiStatus::EmojiPresentationAndModifierBase
+                | EmojiStatus::EmojiPresentationAndEmojiComponent
+                | EmojiStatus::EmojiPresentationAndModifierAndEmojiComponent
+        )
+}
+
+fn is_emoji_font(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|name| name.to_string_lossy().contains("Emoji"))
 }
 
 /// Synthetic 1-pixel horizontal emboldening for monospace fonts without a
@@ -631,6 +685,40 @@ mod tests {
         assert_eq!((glyph.width, glyph.height), (24, 24));
         assert_eq!(glyph.pixels.len(), 24 * 24 * 4);
         assert_eq!(glyph.pixels[..4], [255, 0, 0, 255]);
+    }
+
+    #[test]
+    fn emojis_come_from_the_color_font_and_symbols_do_not() {
+        let testdata = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata");
+        let plain = testdata.join("TestSymbols.ttf");
+        let mut catalog = FontCatalog::new(plain.to_str(), 24.0);
+        // The last one is the first to be loaded.
+        let other = PathBuf::from("/no/such/font.ttf");
+        catalog.pending_fallbacks = vec![
+            (other.clone(), 0),
+            (testdata.join("TestColorEmoji.ttf"), 0),
+            (other.clone(), 0),
+        ];
+
+        // Both fonts have all of these.
+        assert_eq!(catalog.font_for_char('❤', 0).unwrap().0, 0);
+        assert_eq!(catalog.font_for_char('✅', 0).unwrap().0, 1);
+        assert_eq!(catalog.font_for_char('❌', 0).unwrap().0, 1);
+        assert_eq!(catalog.font_for_char('✔', 0).unwrap().0, 0);
+        // No font after the last emoji font was needed.
+        assert_eq!(catalog.pending_fallbacks, [(other, 0)]);
+        // Only the plain font has this one.
+        assert_eq!(catalog.font_for_char('⭐', 0).unwrap().0, 0);
+    }
+
+    #[test]
+    fn unicode_decides_what_is_in_color() {
+        for c in "✅❌⭐⚡✨🚀👍🏽".chars() {
+            assert!(is_color_by_default(c), "{c}");
+        }
+        for c in "❤✔☀©1#aب漢🇸".chars() {
+            assert!(!is_color_by_default(c), "{c}");
+        }
     }
 
     #[test]

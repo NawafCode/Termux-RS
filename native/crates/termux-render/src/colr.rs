@@ -469,7 +469,7 @@ fn blend_mode(mode: CompositeMode) -> BlendMode {
 mod tests {
     use super::*;
 
-    /// Made by `testdata/make_colr_font.py`, which says what each letter shows.
+    /// Made by `testdata/make_test_fonts.py`, which says what each letter shows.
     const FONT: &[u8] = include_bytes!("../testdata/TestColorEmoji.ttf");
     const NO_LIMITS: Limits = Limits {
         advance: 1000.0,

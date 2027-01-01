@@ -605,6 +605,7 @@ dependencies = [
  "termux-core",
  "tiny-skia",
  "unicode-bidi",
+ "unicode-properties",
 ]
 
 [[package]]
