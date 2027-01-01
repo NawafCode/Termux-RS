@@ -408,9 +408,160 @@ impl TerminalRow {
             return;
         }
 
-        for (offset, &b) in bytes.iter().enumerate() {
-            self.set_char(start_col + offset, b as char, style);
+        const PART: usize = 64;
+        for (part, bytes) in bytes.chunks(PART).enumerate() {
+            let start_col = start_col + part * PART;
+            let mut text = [' '; PART];
+            for (dst, &b) in text.iter_mut().zip(bytes) {
+                *dst = b as char;
+            }
+            if !self.set_run(
+                start_col,
+                &text[..bytes.len()],
+                &[1; PART][..bytes.len()],
+                style,
+            ) {
+                for (offset, &b) in bytes.iter().enumerate() {
+                    self.set_char(start_col + offset, b as char, style);
+                }
+            }
         }
+    }
+
+    /// Writes `text` from `start_col` on with the same result as [`Self::set_char`] for
+    /// each character, but moves the rest of the row only once. `widths` are the display
+    /// widths of `text`. The first one must not be zero, and the text has to fit.
+    ///
+    /// Returns `false` without a change to the row if the text needs special care, like
+    /// when it covers half of a wide character. Then use [`Self::set_char`].
+    pub fn set_run(&mut self, start_col: usize, text: &[char], widths: &[u8], style: u64) -> bool {
+        let mut cells = 0;
+        let mut combining = 0;
+        let mut has_wide = false;
+        for &width in widths {
+            if width == 0 {
+                combining += 1;
+                if combining > MAX_COMBINING_CHARACTERS_PER_COLUMN {
+                    return false;
+                }
+            } else {
+                combining = 0;
+            }
+            has_wide |= width == 2;
+            cells += usize::from(width);
+        }
+        let end_col = start_col + cells;
+        debug_assert!(text.len() == widths.len() && widths[0] != 0);
+        assert!(
+            end_col <= self.columns,
+            "TerminalRow.set_run(): start_col={start_col}, cells={cells}, columns={}",
+            self.columns
+        );
+        let all_width_one = !has_wide && cells == text.len();
+
+        // The part of `self.text` to replace.
+        let mut start = start_col;
+        let mut end = end_col;
+        if self.has_non_one_width_chars {
+            let Some(index) = self.cell_boundary(start_col) else {
+                return false;
+            };
+            start = index;
+            let mut column = start_col;
+            let mut new_cells = widths.iter().filter(|&&width| width != 0);
+            let mut new_column = start_col;
+            end = start;
+            while column < end_col {
+                let width = wcwidth::width(self.text[end]);
+                if has_wide {
+                    // `set_char` keeps the marks of a cell that becomes the second half of
+                    // a wide character, and styles this half if a wide one started there.
+                    if width == 0 {
+                        return false;
+                    }
+                    while new_column < column {
+                        new_column += usize::from(*new_cells.next().unwrap());
+                    }
+                    if width == 2 && new_column > column {
+                        return false;
+                    }
+                }
+                column += width;
+                end += 1;
+            }
+            if column > end_col {
+                return false;
+            }
+            while end < self.space_used && wcwidth::width(self.text[end]) == 0 {
+                if has_wide {
+                    return false;
+                }
+                end += 1;
+            }
+        }
+
+        self.bump_generation();
+        if text_style::is_terminal_bitmap(style) {
+            self.has_terminal_bitmap = true;
+        }
+        if !self.may_contain_bidi {
+            self.may_contain_bidi = text.iter().any(|&c| char_may_require_bidi(c));
+        }
+        if has_wide {
+            // The style of the second half only changes with a combining character.
+            let mut column = start_col;
+            for &width in widths {
+                let styled = if width == 0 { column - 1 } else { column };
+                self.style[styled] = style;
+                column += usize::from(width);
+            }
+        } else {
+            self.style[start_col..end_col].fill(style);
+        }
+
+        let new_end = start + text.len();
+        if new_end != end {
+            let new_space_used = new_end + (self.space_used - end);
+            if new_space_used > self.text.len() {
+                self.text.resize(new_space_used + self.columns, ' ');
+            }
+            self.text.copy_within(end..self.space_used, new_end);
+            self.space_used = new_space_used;
+        }
+        self.text[start..new_end].copy_from_slice(text);
+
+        if !all_width_one {
+            self.has_non_one_width_chars = true;
+        }
+        if self.has_non_one_width_chars {
+            let last = widths.iter().rposition(|&width| width != 0).unwrap();
+            self.prev_cell_width = usize::from(widths[last]);
+            self.prev_cell_col = end_col - self.prev_cell_width;
+            self.prev_cell_idx = start + last;
+            self.cache_col = end_col;
+            self.cache_idx = new_end;
+            self.cache_valid = true;
+        }
+        true
+    }
+
+    /// The index in `self.text` of the character that starts at `column`, or `None` if
+    /// the column is the second half of a wide character.
+    fn cell_boundary(&self, column: usize) -> Option<usize> {
+        if self.cache_valid && self.cache_col == column {
+            return Some(self.cache_idx);
+        }
+        let mut current = 0;
+        for (index, &c) in self.text[..self.space_used].iter().enumerate() {
+            let width = wcwidth::width(c);
+            if width > 0 {
+                if current >= column {
+                    return (current == column).then_some(index);
+                }
+                current += width;
+            }
+        }
+        None
     }
 
     #[inline]

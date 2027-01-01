@@ -785,6 +785,22 @@ impl TerminalBuffer {
         self.screen_generation = self.screen_generation.wrapping_add(1);
     }
 
+    /// See [`TerminalRow::set_run`].
+    #[inline]
+    pub fn set_run(
+        &mut self,
+        start_col: usize,
+        row: i32,
+        text: &[char],
+        widths: &[u8],
+        style: u64,
+    ) -> bool {
+        let internal_row = self.external_to_internal_row(row);
+        self.screen_generation = self.screen_generation.wrapping_add(1);
+        self.allocate_full_line_if_necessary(internal_row)
+            .set_run(start_col, text, widths, style)
+    }
+
     /// The row at the internal index, if allocated.
     pub fn row_at(&self, internal_row: usize) -> Option<&TerminalRow> {
         self.lines[internal_row].as_deref()

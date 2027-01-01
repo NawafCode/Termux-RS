@@ -59,6 +59,38 @@ fn is_unassigned(c: char) -> bool {
     block[index / 64] >> (index % 64) & 1 != 0
 }
 
+/// The character at the start of `bytes` and its length, unless it is ASCII, incomplete or
+/// not well-formed.
+#[inline]
+fn decode_utf8(bytes: &[u8]) -> Option<(char, usize)> {
+    let continuation = |index: usize| match bytes.get(index) {
+        Some(&b) if b & 0b1100_0000 == 0b1000_0000 => Some(u32::from(b & 0b0011_1111)),
+        _ => None,
+    };
+    let first = u32::from(bytes[0]);
+    let (code_point, length, lowest) = match bytes[0] {
+        0xC2..=0xDF => ((first & 0x1F) << 6 | continuation(1)?, 2, 0x80),
+        0xE0..=0xEF => (
+            (first & 0x0F) << 12 | continuation(1)? << 6 | continuation(2)?,
+            3,
+            0x800,
+        ),
+        0xF0..=0xF4 => (
+            (first & 0x07) << 18
+                | continuation(1)? << 12
+                | continuation(2)? << 6
+                | continuation(3)?,
+            4,
+            0x1_0000,
+        ),
+        _ => return None,
+    };
+    if code_point < lowest {
+        return None;
+    }
+    Some((char::from_u32(code_point)?, length))
+}
+
 pub struct TerminalEmulator {
     pub(super) session: Box<dyn TerminalOutput>,
     pub(super) client: Box<dyn EmulatorClient>,
@@ -582,35 +614,13 @@ impl TerminalEmulator {
         let len = buffer.len();
 
         while i < len {
-            if self.escape_state == EscapeState::None && self.utf8_to_follow == 0 {
-                let b = buffer[i];
-                if (0x20..=0x7E).contains(&b) {
-                    let use_line_drawing = if self.use_line_drawing_uses_g0 {
-                        self.use_line_drawing_g0
-                    } else {
-                        self.use_line_drawing_g1
-                    };
-                    if !self.insert_mode
-                        && !use_line_drawing
-                        && self.cursor_col >= 0
-                        && self.cursor_col < self.right_margin
-                        && self.cursor_row >= 0
-                        && self.cursor_row < self.rows
-                    {
-                        let run_len = super::simd::scan_printable_ascii(&buffer[i..]);
-                        if run_len > 0 {
-                            self.emit_ascii_run(&buffer[i..i + run_len]);
-                            i += run_len;
-                            continue;
-                        }
-                    }
-                } else if b == b'\r' {
-                    self.set_cursor_col(self.left_margin);
-                    i += 1;
-                    continue;
-                } else if b == b'\n' {
-                    self.do_linefeed();
-                    i += 1;
+            if self.utf8_to_follow == 0 {
+                let consumed = match self.escape_state {
+                    EscapeState::None => self.append_fast(&buffer[i..]),
+                    _ => 0,
+                };
+                if consumed > 0 {
+                    i += consumed;
                     continue;
                 }
             }
@@ -623,6 +633,151 @@ impl TerminalEmulator {
         }
     }
 
+    /// Processes as much of the start of `buffer` as possible at once, outside of any
+    /// escape sequence. Returns the number of bytes, 0 if [`Self::process_byte`] has to
+    /// take the first one. Both have the same result.
+    #[inline]
+    fn append_fast(&mut self, buffer: &[u8]) -> usize {
+        match buffer[0] {
+            b'\r' => {
+                self.set_cursor_col(self.left_margin);
+                1
+            }
+            b'\n' => {
+                self.do_linefeed();
+                1
+            }
+            0x20..=0x7E if self.can_write_runs() => {
+                let length = super::simd::scan_printable_ascii(buffer);
+                self.emit_ascii_run(&buffer[..length]);
+                length
+            }
+            0x80..
+                if self.can_write_runs()
+                    && self.is_decset_internal_bit_set(DECSET_BIT_AUTOWRAP) =>
+            {
+                self.emit_utf8_run(buffer)
+            }
+            _ => 0,
+        }
+    }
+
+    /// Whether characters replace those at the cursor, as they are.
+    #[inline]
+    fn can_write_runs(&self) -> bool {
+        let use_line_drawing = if self.use_line_drawing_uses_g0 {
+            self.use_line_drawing_g0
+        } else {
+            self.use_line_drawing_g1
+        };
+        !self.insert_mode
+            && !use_line_drawing
+            && (0..self.right_margin).contains(&self.cursor_col)
+            && (0..self.rows).contains(&self.cursor_row)
+    }
+
+    /// Emits the characters at the start of `buffer`, which are not all ASCII, and returns
+    /// the number of bytes. Stops at anything that is not well-formed or not printable.
+    fn emit_utf8_run(&mut self, buffer: &[u8]) -> usize {
+        const MAX_CHARS: usize = 64;
+        // From here on `emit_ascii_run` is faster.
+        const MAX_ASCII: usize = 16;
+
+        let mut text = [' '; MAX_CHARS];
+        let mut widths = [1u8; MAX_CHARS];
+        let mut count = 0;
+        let mut ascii = 0;
+        let mut offset = 0;
+        while count < MAX_CHARS && offset < buffer.len() && ascii < MAX_ASCII {
+            let b = buffer[offset];
+            if b < 0x80 {
+                if !(0x20..=0x7E).contains(&b) {
+                    break;
+                }
+                text[count] = b as char;
+                ascii += 1;
+                offset += 1;
+            } else {
+                let Some((mut c, length)) = decode_utf8(&buffer[offset..]) else {
+                    break;
+                };
+                if c <= '\u{9F}' {
+                    break; // A control character.
+                }
+                if is_unassigned(c) {
+                    c = UNICODE_REPLACEMENT_CHAR;
+                }
+                text[count] = c;
+                widths[count] = wcwidth::width(c) as u8;
+                ascii = 0;
+                offset += length;
+            }
+            count += 1;
+        }
+        self.emit_run(&text[..count], &widths[..count]);
+        offset
+    }
+
+    /// Like [`Self::emit_code_point`] for each character of `text`, which has the display
+    /// widths `widths`. Needs auto wrap and [`Self::can_write_runs`].
+    fn emit_run(&mut self, text: &[char], widths: &[u8]) {
+        let style = self.get_style();
+        let mut start = 0;
+        while start < text.len() {
+            let is_last_column = self.cursor_col == self.right_margin - 1;
+            if is_last_column
+                && (widths[start] == 2 || (widths[start] == 1 && self.about_to_auto_wrap))
+            {
+                self.wrap_line();
+            }
+
+            let available = (self.right_margin - self.cursor_col) as usize;
+            let mut cells = 0;
+            let mut end = start;
+            if widths[start] != 0 {
+                while end < text.len() && cells + usize::from(widths[end]) <= available {
+                    cells += usize::from(widths[end]);
+                    end += 1;
+                }
+            }
+            if end == start {
+                // Belongs to what was written before, or does not fit at all.
+                self.emit_code_point(text[start]);
+                start += 1;
+                continue;
+            }
+
+            let (cursor_col, cursor_row) = (self.cursor_col as usize, self.cursor_row);
+            let (run, run_widths) = (&text[start..end], &widths[start..end]);
+            if self
+                .screen_mut()
+                .set_run(cursor_col, cursor_row, run, run_widths, style)
+            {
+                self.last_emitted_code_point = run.last().copied();
+                self.about_to_auto_wrap = cells == available;
+                self.cursor_col = i32::min(self.cursor_col + cells as i32, self.right_margin - 1);
+            } else {
+                for &c in run {
+                    self.emit_code_point(c);
+                }
+            }
+            start = end;
+        }
+    }
+
+    /// Goes on in the next line, as the current one is full.
+    fn wrap_line(&mut self) {
+        let cursor_row = self.cursor_row;
+        self.screen_mut().set_line_wrap(cursor_row);
+        self.cursor_col = self.left_margin;
+        if cursor_row + 1 < self.bottom_margin {
+            self.cursor_row += 1;
+        } else {
+            self.scroll_down_one_line();
+        }
+        self.about_to_auto_wrap = false;
+    }
+
     /// Fast path for emitting a contiguous run of printable ASCII (`0x20..=0x7E`)
     /// when in `EscapeState::None`, not in insert mode, and not using DEC line drawing.
     fn emit_ascii_run(&mut self, mut run: &[u8]) {
@@ -631,15 +786,7 @@ impl TerminalEmulator {
 
         while !run.is_empty() {
             if auto_wrap && self.about_to_auto_wrap && self.cursor_col == self.right_margin - 1 {
-                let cursor_row = self.cursor_row;
-                self.screen_mut().set_line_wrap(cursor_row);
-                self.cursor_col = self.left_margin;
-                if cursor_row + 1 < self.bottom_margin {
-                    self.cursor_row += 1;
-                } else {
-                    self.scroll_down_one_line();
-                }
-                self.about_to_auto_wrap = false;
+                self.wrap_line();
             }
 
             if self.cursor_col >= self.right_margin {
