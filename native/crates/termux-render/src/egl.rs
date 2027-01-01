@@ -191,8 +191,7 @@ mod imp {
                     return Err(format!("eglMakeCurrent failed: 0x{err:x}"));
                 }
 
-                // Sync swaps with display VSync; Choreographer pacing avoids
-                // back-pressure stalls on 90/120/144Hz panels.
+                // Sync swaps with display VSync. Nothing else paces the frames (ADR-025).
                 let _ = eglSwapInterval(display, 1);
 
                 Ok(Self {

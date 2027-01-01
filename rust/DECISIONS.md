@@ -345,3 +345,22 @@ for the runs of a whole screen of mixed text. Plans of HarfBuzz are kept for eac
 Rejected: keeping the draw instances of unchanged rows. A cached frame of Arabic now
 costs about as much as one of English, less than 0.1 ms on a computer, and the cursor,
 the selection and the colors would all have to be part of the key.
+
+## ADR-025: The parser takes whole characters and sequences, frames stay as they are
+Status: accepted (2027-01-01)
+Context: `kitten __benchmark__` showed that text which is not ASCII, control sequences
+and long strings took two to four times as long as in kitty 0.51.1. Each byte went
+through the state machine.
+Decision: complete characters and sequences are read from the buffer at once. All
+others, like those split between two reads, go through the state machine as before.
+- `fast_path_test` compares random output at once and byte by byte. Code that is
+  added to one path has to give the same result on the other one.
+- `cargo run --release -p termux-core --example pty_speed` measures it.
+
+Rejected after measuring, on a computer and an emulator with 60 Hz:
+- Copying only the rows that changed: the copy of the screen takes 1 µs.
+- Timing frames with `Choreographer`: no frames wait in a queue. They are shown 6 to
+  10 ms after they are drawn, and output 16 to 20 ms after it is written.
+- Other priorities of threads: the render thread already has -10 from the thread of
+  the interface, and a busy processor made no difference.
+A phone, above all one with 120 Hz, can give other results.
