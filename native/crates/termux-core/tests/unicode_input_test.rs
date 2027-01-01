@@ -205,3 +205,12 @@ fn history_with_scroll_region() {
     t.assert_lines_are(&["111", "IJK", "LMN", "444"]);
     t.assert_history_starts_with(&["FGH", "CDE"]);
 }
+
+/// The mark of an overwritten letter stays, and then belongs to the wide character. What
+/// is written next has to go behind it.
+#[test]
+fn wide_character_over_a_letter_with_a_mark() {
+    let mut terminal = TerminalTestCase::with_terminal_sized(5, 2);
+    terminal.enter_string("ab\u{301}cde\r漢xyz");
+    terminal.assert_line_is(0, "漢\u{301}xyz");
+}

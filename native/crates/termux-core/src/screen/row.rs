@@ -635,6 +635,7 @@ impl TerminalRow {
                 0
             }] = code_point;
 
+        let mut leaves_combining = false;
         if old_code_point_display_width == 2 && new_code_point_display_width == 1 {
             // Replace second half of wide char with a space, which means that
             // we actually add a ' ' character.
@@ -672,6 +673,10 @@ impl TerminalRow {
                     new_next_column_index,
                 );
                 self.space_used -= next_len;
+                // Its combining characters stay and now belong to the wide character, so
+                // the next column does not start here.
+                leaves_combining = new_next_column_index < self.space_used
+                    && wcwidth::width(self.text[new_next_column_index]) == 0;
             }
         }
 
@@ -689,7 +694,7 @@ impl TerminalRow {
             self.prev_cell_width = new_code_point_display_width;
             self.cache_col = column + new_code_point_display_width;
             self.cache_idx = new_next_column_index;
-            self.cache_valid = true;
+            self.cache_valid = !leaves_combining;
         }
     }
 
