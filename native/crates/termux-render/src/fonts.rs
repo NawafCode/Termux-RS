@@ -9,6 +9,7 @@ use swash::scale::{image::Content, Render, ScaleContext, Source, StrikeWith};
 use swash::zeno::Format;
 use swash::{CacheKey, FontRef};
 
+use crate::colr;
 use crate::types::{AtlasKind, FontMetrics, FONT_STYLE_BOLD, FONT_STYLE_ITALIC};
 
 /// Output of rasterizing a single glyph into CPU pixels ready for atlas upload.
@@ -196,6 +197,24 @@ impl FontCatalog {
         fake_bold: bool,
     ) -> Option<RasterizedGlyph> {
         let font = self.fonts.get(font_id)?;
+
+        // `swash` returns an empty glyph for these.
+        let limits = colr::Limits {
+            advance: self.metrics.cell_width * 2.0,
+            side: self.metrics.line_spacing.max(12) as f32 * 1.15,
+        };
+        if let Some(image) = colr::render(&font.data, font.index, glyph_id, size_px, limits) {
+            return Some(RasterizedGlyph {
+                kind: AtlasKind::Color,
+                width: image.width,
+                height: image.height,
+                bearing_x: image.left as f32,
+                bearing_y: image.top as f32,
+                advance: image.advance,
+                pixels: image.pixels,
+            });
+        }
+
         let fref = font.as_ref()?;
         let advance = fref
             .glyph_metrics(&[])
@@ -598,6 +617,20 @@ mod tests {
                 ("NotoColorEmoji.ttf", 0),
             ]
         );
+    }
+
+    #[test]
+    fn catalog_draws_color_outlines_of_version_1() {
+        let font = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/TestColorEmoji.ttf");
+        let mut catalog = FontCatalog::new(Some(font), 24.0);
+        let (font_id, glyph_id) = catalog.font_for_char('A', 0).unwrap();
+        let glyph = catalog
+            .rasterize_glyph(font_id, glyph_id, 24.0, false)
+            .unwrap();
+        assert_eq!(glyph.kind, AtlasKind::Color);
+        assert_eq!((glyph.width, glyph.height), (24, 24));
+        assert_eq!(glyph.pixels.len(), 24 * 24 * 4);
+        assert_eq!(glyph.pixels[..4], [255, 0, 0, 255]);
     }
 
     #[test]

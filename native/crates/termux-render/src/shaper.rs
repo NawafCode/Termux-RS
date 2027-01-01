@@ -352,7 +352,13 @@ fn shape_with_face(
             if !cell.bitmap && cell.start < cell.end.min(text.len()) {
                 let ch = text[cell.start];
                 if let Some(entry) = atlas.get_or_insert_char(fonts, ch, style_bits) {
-                    let fb_adv = if adv_px > 0.0 { adv_px } else { entry.advance };
+                    // `adv_px` is that of the box for missing glyphs in the font of the
+                    // run. With it this glyph would be stretched over its neighbors.
+                    let fb_adv = if entry.advance > 0.0 {
+                        entry.advance
+                    } else {
+                        adv_px
+                    };
                     glyphs.push(ShapedGlyph {
                         entry,
                         x_pos: pen_x + x_off_px,
@@ -441,5 +447,25 @@ mod tests {
         // Second call with the same generation hits cache.
         let cached = shaper.shape_run(&mut fonts, &mut atlas, 42, 0, &text, rtl_run, 0);
         assert_eq!(cached.cell_edges.len(), first_len);
+    }
+
+    #[test]
+    fn emoji_in_arabic_text_keeps_its_own_width() {
+        let font = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/TestColorEmoji.ttf");
+        let mut fonts = FontCatalog::new(Some(font), 24.0);
+        let mut atlas = GlyphAtlas::new();
+        let text: Vec<char> = "ب🚀ب".chars().collect();
+        let layout = BidiLayout::compute(&text, &[text_style::NORMAL; 4], 4).expect("bidi");
+        let run = &layout.runs()[0];
+        let emoji = run
+            .cells
+            .iter()
+            .position(|cell| text[cell.start] == '🚀')
+            .unwrap();
+
+        let mut shaper = RowShaper::new();
+        let shaped = shaper.shape_run(&mut fonts, &mut atlas, 1, 0, &text, run, 0);
+        let width = shaped.cell_edges[emoji] - shaped.cell_edges[emoji + 1];
+        assert!((width - 24.0).abs() < 0.01, "{width}");
     }
 }

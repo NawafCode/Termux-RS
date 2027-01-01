@@ -3,6 +3,7 @@
 
 pub mod atlas;
 pub mod bidi;
+pub mod colr;
 pub mod egl;
 pub mod fonts;
 pub mod frame_builder;

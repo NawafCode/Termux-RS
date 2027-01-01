@@ -10,8 +10,10 @@ rust-version.workspace = true
 libc = "0.2"
 log = "0.4"
 rustybuzz = "0.20"
+skrifa = { version = "0.50", default-features = false, features = ["std"] }
 swash = "0.2"
 termux-core = { path = "../termux-core" }
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
 unicode-bidi = "0.3"
 
 [[bench]]
