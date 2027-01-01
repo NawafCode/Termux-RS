@@ -745,10 +745,7 @@ impl TerminalEmulator {
             b if b == 'b' as u32 => {
                 // Repeat the preceding graphic character Ps times (REP).
                 if let Some(last) = self.last_emitted_code_point {
-                    let num_repeat = self.get_arg0(1);
-                    for _ in 0..num_repeat {
-                        self.emit_code_point(last);
-                    }
+                    self.repeat_code_point(last, self.get_arg0(1) as usize);
                 }
             }
             b if b == 'c' as u32 => {

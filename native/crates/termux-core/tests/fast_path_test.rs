@@ -216,3 +216,41 @@ fn output_at_once_and_byte_by_byte_lead_to_the_same_screen() {
     }
     assert!(unsupported < 20, "{unsupported} panics");
 }
+
+#[test]
+fn long_strings_end_at_the_same_length() {
+    for length in [16_370, 16_384, 16_385, 20_000] {
+        for start in ["\x1b]2;", "\x1b]2;a:", "\x1b]52;c;:"] {
+            let bytes = format!("{start}{}\x07after", "x".repeat(length));
+            let (mut slow, mut fast) = (Terminal::new(20), Terminal::new(20));
+            for &b in bytes.as_bytes() {
+                slow.emulator.append(&[b]);
+            }
+            fast.emulator.append(bytes.as_bytes());
+            assert_eq!(slow.state(), fast.state(), "{start:?} {length}");
+        }
+    }
+}
+
+/// Both paths repeat a character in the same way, so compare with writing it again.
+#[test]
+fn repeated_characters_are_like_written_ones() {
+    for c in ["a", "é", "漢", "م", "\u{301}"] {
+        for start in ["", "漢", "\x1b[?7l", "\x1b[4h", "\x1b[6;1H", "\x1b[3G"] {
+            for count in [1, 3, 30, 200] {
+                let (mut repeated, mut written) = (Terminal::new(11), Terminal::new(11));
+                let first = format!("{start}x漢字y\r{c}");
+                repeated
+                    .emulator
+                    .append(format!("{first}\x1b[{count}b").as_bytes());
+                written.emulator.append(first.as_bytes());
+                for _ in 0..count {
+                    for &b in c.as_bytes() {
+                        written.emulator.append(&[b]);
+                    }
+                }
+                assert_eq!(written.state(), repeated.state(), "{c:?} {start:?} {count}");
+            }
+        }
+    }
+}

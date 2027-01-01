@@ -617,6 +617,7 @@ impl TerminalEmulator {
             if self.utf8_to_follow == 0 {
                 let consumed = match self.escape_state {
                     EscapeState::None => self.append_fast(&buffer[i..]),
+                    EscapeState::Osc => self.collect_osc_run(&buffer[i..]),
                     _ => 0,
                 };
                 if consumed > 0 {
@@ -647,6 +648,7 @@ impl TerminalEmulator {
                 self.do_linefeed();
                 1
             }
+            0x1B => self.process_csi(buffer),
             0x20..=0x7E if self.can_write_runs() => {
                 let length = super::simd::scan_printable_ascii(buffer);
                 self.emit_ascii_run(&buffer[..length]);
@@ -674,6 +676,59 @@ impl TerminalEmulator {
             && !use_line_drawing
             && (0..self.right_margin).contains(&self.cursor_col)
             && (0..self.rows).contains(&self.cursor_row)
+    }
+
+    /// Processes the control sequence at the start of `buffer`, if it is complete and has
+    /// nothing but parameters, maybe after a question mark. Returns its length or 0.
+    fn process_csi(&mut self, buffer: &[u8]) -> usize {
+        if buffer.get(1) != Some(&b'[') {
+            return 0;
+        }
+        // If the sequence turns out to be another one, it is started again and these are
+        // reset.
+        self.start_escape_sequence();
+        self.escape_state = EscapeState::None;
+        let is_private = buffer.get(2) == Some(&b'?');
+        let mut index = 0;
+        let mut value = -1;
+        for (offset, &b) in buffer.iter().enumerate().skip(2 + usize::from(is_private)) {
+            match b {
+                b'0'..=b'9' => value = i32::min(value.max(0) * 10 + i32::from(b - b'0'), 9999),
+                b';' | b':' => {
+                    if index + 1 == MAX_ESCAPE_PARAMETERS {
+                        return 0;
+                    }
+                    self.args[index] = value;
+                    value = -1;
+                    index += 1;
+                    if b == b':' {
+                        self.args_sub_params_bitset |= 1 << index;
+                    }
+                }
+                0x40..=0x7E => {
+                    self.args[index] = value;
+                    self.arg_index = index;
+                    if b == b'm' && !is_private {
+                        self.select_graphic_rendition();
+                    } else {
+                        self.continue_sequence = false;
+                        if is_private {
+                            self.escape_state = EscapeState::CsiQuestionMark;
+                            self.do_csi_question_mark(b.into());
+                        } else {
+                            self.escape_state = EscapeState::Csi;
+                            self.do_csi(b.into());
+                        }
+                        if !self.continue_sequence {
+                            self.escape_state = EscapeState::None;
+                        }
+                    }
+                    return offset + 1;
+                }
+                _ => return 0,
+            }
+        }
+        0
     }
 
     /// Emits the characters at the start of `buffer`, which are not all ASCII, and returns
@@ -762,6 +817,23 @@ impl TerminalEmulator {
                 }
             }
             start = end;
+        }
+    }
+
+    /// Emits `c` `count` times.
+    pub(super) fn repeat_code_point(&mut self, c: char, count: usize) {
+        const PART: usize = 64;
+        let mut count = count;
+        if self.is_decset_internal_bit_set(DECSET_BIT_AUTOWRAP) && self.can_write_runs() {
+            let (text, widths) = ([c; PART], [wcwidth::width(c) as u8; PART]);
+            while count > 0 {
+                let part = count.min(PART);
+                self.emit_run(&text[..part], &widths[..part]);
+                count -= part;
+            }
+        }
+        for _ in 0..count {
+            self.emit_code_point(c);
         }
     }
 

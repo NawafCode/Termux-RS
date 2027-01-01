@@ -73,6 +73,32 @@ impl TerminalEmulator {
         }
     }
 
+    /// Collects the printable ASCII at the start of `buffer` while in the
+    /// `EscapeState::Osc` state, and returns its length. Returns 0 if
+    /// [`Self::receive_osc`] has to take the first byte.
+    pub(super) fn collect_osc_run(&mut self, buffer: &[u8]) -> usize {
+        let free = self
+            .terminal_control_args_max_length
+            .saturating_sub(self.terminal_control_args.len());
+        let buffer = &buffer[..buffer.len().min(free)];
+        let mut run = &buffer[..super::simd::scan_printable_ascii(buffer)];
+        if self.osc_type == -1 {
+            // The type, which can change the maximum length, is looked for from the
+            // first colon on.
+            if let Some(colon) = run.iter().position(|&b| b == b':') {
+                run = &run[..=colon];
+            }
+        }
+        let Ok(text) = std::str::from_utf8(run) else {
+            return 0;
+        };
+        self.terminal_control_args.push_str(text);
+        if self.osc_type == -1 && run.last() == Some(&b':') {
+            self.set_osc_type_variables();
+        }
+        run.len()
+    }
+
     /// Receives a code point while in the `EscapeState::OscEsc` state.
     pub(super) fn receive_osc_esc(&mut self, b: u32) {
         match b {
